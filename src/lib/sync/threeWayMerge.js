@@ -134,6 +134,6 @@ export function mergeSyncedState(base, local, remote) {
   return merged
 }
 
-export function mergeAppToggles(baseFingerprint, local, remote) {
-  return mergeNode(baseFingerprint, local, remote, 1) ?? {}
+export function mergeAppToggles(baseFingerprint, local, remote, depth) {
+  return mergeNode(baseFingerprint, local, remote, depth) ?? {}
 }

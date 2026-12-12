@@ -9,7 +9,8 @@ import { foldSemesterIntoAvg } from '@/lib/gradeUtils'
 import { buildClassIdMap, remapCarriedTasks, remapCarriedEvents } from '@/lib/semesterTransition'
 import { cacheCollabUserId } from '@/lib/collab/identity'
 import { mergeAppToggles, mergeSyncedState } from '@/lib/sync/threeWayMerge'
-import { APP_TOGGLES_KEY, createSyncBase, syncBaseFor } from '@/lib/sync/syncBase'
+import { APP_TOGGLES_DEPTH, APP_TOGGLES_KEY, createSyncBase, syncBaseFor } from '@/lib/sync/syncBase'
+import { readAppToggles, writeAppToggles } from '@/lib/sync/appToggles'
 import { createFocusTomato } from '@/lib/focus/focusCycle'
 import { planPomodoroRecovery, recoveryIntervalSecs } from '@/lib/focus/pomodoroRecovery'
 import { getPeriodPomodoros } from '@/components/focus/pomodoro/utils'
@@ -96,10 +97,12 @@ function unionApps(localApps, remoteApps) {
   return merged
 }
 
-function mergeApps(base, localApps, remoteApps) {
-  const baseApps = base?.[APP_TOGGLES_KEY]
-  if (!baseApps) return unionApps(localApps, remoteApps)
-  return mergeAppToggles(baseApps, localApps, remoteApps)
+function mergeLocalSettings(base, localSettings, remoteSettings) {
+  const settings = { ...remoteSettings, ...localSettings }
+  const baseToggles = base?.[APP_TOGGLES_KEY]
+  if (!baseToggles) return { ...settings, apps: unionApps(localSettings?.apps, remoteSettings?.apps) }
+  const toggles = mergeAppToggles(baseToggles, readAppToggles(localSettings), readAppToggles(remoteSettings), APP_TOGGLES_DEPTH)
+  return writeAppToggles(settings, toggles)
 }
 
 function latestPresetUpdates(localUpdates, remoteUpdates) {
@@ -1182,7 +1185,7 @@ export const useStore = create((set, get) => ({
       }
     })
     const settings = preferLocalSettings && s.hydrated
-      ? { ...next.settings, ...s.settings, apps: mergeApps(base, s.settings?.apps, next.settings?.apps) }
+      ? mergeLocalSettings(base, s.settings, next.settings)
       : next.settings
     const notes = mergeNotesOnImport(s.notes, next.notes)
     // The synced identity wins. Mirroring it into the device cache stops a

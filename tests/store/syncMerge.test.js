@@ -126,6 +126,46 @@ describe('sync pull with app toggles', () => {
     expect(useStore.getState().settings.apps.habits).toBe(true)
   })
 
+  async function loadWithSetting(key, enabled) {
+    const { useStore, synced } = await loadSyncedStore()
+    useStore.getState().updateSettings({ [key]: { ...useStore.getState().settings[key], enabled } })
+    const settings = useStore.getState().settings
+    const remote = { ...synced, settings }
+    useStore.getState().importData(remote, { syncScope: SCOPE })
+    return { useStore, remote }
+  }
+
+  function withEnabled(remote, key, enabled) {
+    return { ...remote, settings: { ...remote.settings, [key]: { ...remote.settings[key], enabled } } }
+  }
+
+  it.each(['pomodoro', 'standby', 'breakActivity'])('disables %s when another device turned it off', async key => {
+    const { useStore, remote } = await loadWithSetting(key, true)
+
+    useStore.getState().importData(withEnabled(remote, key, false), { syncScope: SCOPE })
+
+    expect(useStore.getState().settings[key].enabled).toBe(false)
+  })
+
+  it.each(['pomodoro', 'standby', 'breakActivity'])('keeps %s off on this device when the remote still has it on', async key => {
+    const { useStore, remote } = await loadWithSetting(key, true)
+    useStore.getState().updateSettings({ [key]: { ...useStore.getState().settings[key], enabled: false } })
+
+    useStore.getState().importData(remote, { syncScope: SCOPE })
+
+    expect(useStore.getState().settings[key].enabled).toBe(false)
+  })
+
+  it('keeps this device’s other pomodoro settings when another device toggles it', async () => {
+    const { useStore, remote } = await loadWithSetting('pomodoro', true)
+    const localPomodoro = { ...useStore.getState().settings.pomodoro, workMinutes: 50 }
+    useStore.getState().updateSettings({ pomodoro: localPomodoro })
+
+    useStore.getState().importData(withEnabled(remote, 'pomodoro', false), { syncScope: SCOPE })
+
+    expect(useStore.getState().settings.pomodoro).toEqual({ ...localPomodoro, enabled: false })
+  })
+
   it('reports a local app toggle as unsynced so it gets pushed', async () => {
     const { useStore } = await loadWithApps({ today: true })
     const { hasUnsyncedChanges } = await import('../../src/lib/sync/syncBase.js')
