@@ -63,7 +63,7 @@ export function hashValue(value) {
   return (hash >>> 0).toString(HASH_RADIX)
 }
 
-function fingerprintNode(value, depth) {
+export function fingerprintNode(value, depth) {
   if (depth <= 0 || !isPlainObject(value)) return hashValue(value)
   const node = {}
   for (const [key, child] of Object.entries(value)) {

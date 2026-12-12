@@ -1,15 +1,24 @@
 import { DATA_SLICES, META_KEYS } from '@/lib/crypto/sliceCodec'
-import { fingerprintState, stableStringify } from './fingerprint'
+import { fingerprintNode, fingerprintState, stableStringify } from './fingerprint'
 
 const SYNCED_KEYS = [...META_KEYS, ...DATA_SLICES]
+export const APP_TOGGLES_KEY = 'settingsApps'
 
 export function toSyncedView(state) {
   const notes = (state?.notes ?? []).filter(note => !note?.offlineOnly)
   return { ...state, notes }
 }
 
+function fingerprintSynced(state) {
+  const view = toSyncedView(state)
+  const fingerprints = fingerprintState(view)
+  const apps = view.settings?.apps
+  if (apps === undefined) return fingerprints
+  return { ...fingerprints, [APP_TOGGLES_KEY]: fingerprintNode(apps, 1) }
+}
+
 export function createSyncBase(scope, state) {
-  return { scope, slices: fingerprintState(toSyncedView(state)) }
+  return { scope, slices: fingerprintSynced(state) }
 }
 
 export function syncBaseFor(syncBase, scope) {
@@ -20,7 +29,7 @@ export function syncBaseFor(syncBase, scope) {
 export function hasUnsyncedChanges(syncBase, scope, state) {
   const base = syncBaseFor(syncBase, scope)
   if (!base) return true
-  return stableStringify(fingerprintState(toSyncedView(state))) !== stableStringify(base)
+  return stableStringify(fingerprintSynced(state)) !== stableStringify(base)
 }
 
 export function syncedContentChanged(state, previous) {

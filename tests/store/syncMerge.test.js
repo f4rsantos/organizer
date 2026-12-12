@@ -91,6 +91,51 @@ describe('sync pull merges instead of replacing local state', () => {
   })
 })
 
+describe('sync pull with app toggles', () => {
+  async function loadWithApps(apps) {
+    const { useStore, synced } = await loadSyncedStore()
+    const remote = { ...synced, settings: { ...useStore.getState().settings, apps: { ...useStore.getState().settings.apps, ...apps } } }
+    useStore.getState().importData(remote, { syncScope: SCOPE })
+    return { useStore, remote }
+  }
+
+  it('keeps an app disabled on this device when the remote still has it enabled from before', async () => {
+    const { useStore, remote } = await loadWithApps({ today: true })
+    useStore.getState().updateSettings({ apps: { ...useStore.getState().settings.apps, today: false } })
+
+    useStore.getState().importData(remote, { syncScope: SCOPE })
+
+    expect(useStore.getState().settings.apps.today).toBe(false)
+  })
+
+  it('disables an app that another device turned off', async () => {
+    const { useStore, remote } = await loadWithApps({ today: true })
+
+    const disabledElsewhere = { ...remote, settings: { ...remote.settings, apps: { ...remote.settings.apps, today: false } } }
+    useStore.getState().importData(disabledElsewhere, { syncScope: SCOPE })
+
+    expect(useStore.getState().settings.apps.today).toBe(false)
+  })
+
+  it('enables an app that another device turned on', async () => {
+    const { useStore, remote } = await loadWithApps({ habits: false })
+
+    const enabledElsewhere = { ...remote, settings: { ...remote.settings, apps: { ...remote.settings.apps, habits: true } } }
+    useStore.getState().importData(enabledElsewhere, { syncScope: SCOPE })
+
+    expect(useStore.getState().settings.apps.habits).toBe(true)
+  })
+
+  it('reports a local app toggle as unsynced so it gets pushed', async () => {
+    const { useStore } = await loadWithApps({ today: true })
+    const { hasUnsyncedChanges } = await import('../../src/lib/sync/syncBase.js')
+    useStore.getState().updateSettings({ apps: { ...useStore.getState().settings.apps, today: false } })
+
+    const state = useStore.getState()
+    expect(hasUnsyncedChanges(state.syncBase, SCOPE, state)).toBe(true)
+  })
+})
+
 describe('sync pull settles after a push', () => {
   async function pushed(useStore) {
     const { stripLocalSlices, stripTransient } = await import('../../src/lib/crypto/sliceCodec.js')

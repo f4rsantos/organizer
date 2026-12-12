@@ -8,8 +8,8 @@ import { sortByOrder } from '@/lib/utils'
 import { foldSemesterIntoAvg } from '@/lib/gradeUtils'
 import { buildClassIdMap, remapCarriedTasks, remapCarriedEvents } from '@/lib/semesterTransition'
 import { cacheCollabUserId } from '@/lib/collab/identity'
-import { mergeSyncedState } from '@/lib/sync/threeWayMerge'
-import { createSyncBase, syncBaseFor } from '@/lib/sync/syncBase'
+import { mergeAppToggles, mergeSyncedState } from '@/lib/sync/threeWayMerge'
+import { APP_TOGGLES_KEY, createSyncBase, syncBaseFor } from '@/lib/sync/syncBase'
 import { createFocusTomato } from '@/lib/focus/focusCycle'
 import { planPomodoroRecovery, recoveryIntervalSecs } from '@/lib/focus/pomodoroRecovery'
 import { getPeriodPomodoros } from '@/components/focus/pomodoro/utils'
@@ -94,6 +94,12 @@ function unionApps(localApps, remoteApps) {
     merged[id] = localValue !== undefined ? localValue : remoteValue
   }
   return merged
+}
+
+function mergeApps(base, localApps, remoteApps) {
+  const baseApps = base?.[APP_TOGGLES_KEY]
+  if (!baseApps) return unionApps(localApps, remoteApps)
+  return mergeAppToggles(baseApps, localApps, remoteApps)
 }
 
 function latestPresetUpdates(localUpdates, remoteUpdates) {
@@ -1176,7 +1182,7 @@ export const useStore = create((set, get) => ({
       }
     })
     const settings = preferLocalSettings && s.hydrated
-      ? { ...next.settings, ...s.settings, apps: unionApps(s.settings?.apps, next.settings?.apps) }
+      ? { ...next.settings, ...s.settings, apps: mergeApps(base, s.settings?.apps, next.settings?.apps) }
       : next.settings
     const notes = mergeNotesOnImport(s.notes, next.notes)
     // The synced identity wins. Mirroring it into the device cache stops a
