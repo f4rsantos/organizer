@@ -6,7 +6,7 @@ const ROW_CLASS = 'flex w-full items-center gap-3 px-4 py-2.5 text-left'
 export function TodaySection({ title, children }) {
   return (
     <section className="space-y-2">
-      <h2 className="px-1 text-xs font-medium text-muted-foreground">{title}</h2>
+      <h2 className="px-1 text-sm font-semibold">{title}</h2>
       {children}
     </section>
   )

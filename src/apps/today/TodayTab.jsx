@@ -111,8 +111,8 @@ export function TodayTab() {
       <div className="relative mx-auto max-w-2xl space-y-5 px-4 pt-6 pb-8 md:px-6">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
-            <p className="text-sm text-muted-foreground">{greeting}</p>
-            <h1 className="text-2xl font-semibold tracking-tight">{longDate(t, today)}</h1>
+            {greeting && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{longDate(t, today)}</p>}
+            <h1 className="text-2xl font-semibold tracking-tight">{greeting || longDate(t, today)}</h1>
             {motivation && <p className="text-sm italic text-muted-foreground">{motivation}</p>}
           </div>
           {settings.showWeather && <TodayWeather today={today} />}
