@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, MoreHorizontal, Trash2, User, Users, X } from "lucide-react";
+import { CheckCircle2, MoreHorizontal, Trash2, X } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStrings } from "@/lib/strings";
 import { KanbanBoard } from "./KanbanBoard";
@@ -101,7 +101,7 @@ export function KanbanTab() {
   };
 
   const teamLabel = teamAll
-    ? t.kanbanAllTeams
+    ? t.all
     : buildLabel(filterTeam, t.kanbanAllTeams, (value) =>
         value === "__personal__"
           ? (t.collabPersonal ?? "Personal")
@@ -110,7 +110,7 @@ export function KanbanTab() {
       );
 
   const assigneeLabel = assigneeAll
-    ? t.kanbanAllAssignees
+    ? t.all
     : buildLabel(filterAssignee, t.kanbanAllAssignees, (value) => {
         if (value === "__me__") return t.collabMe ?? "Me";
         if (value === "__unassigned__") return t.collabUnassigned ?? "Unassigned";
@@ -121,7 +121,7 @@ export function KanbanTab() {
       });
 
   const classLabel = classAll
-    ? t.kanbanAllClasses
+    ? t.all
     : buildLabel(filterClass, t.kanbanAllClasses, (value) =>
         value === "__none__"
           ? (t.kanbanNoClass ?? "No class")
@@ -224,9 +224,8 @@ export function KanbanTab() {
             <MultiSelectFilter
               value={filterTeam}
               onValueChange={setFilterTeam}
-              icon={Users}
+              name={t.kanbanFilterTeam}
               label={teamLabel}
-              className="sm:min-w-[110px]"
             >
               <MultiSelectItem value={ALL_VALUE}>
                 {t.kanbanAllTeams}
@@ -246,9 +245,8 @@ export function KanbanTab() {
             <MultiSelectFilter
               value={filterAssignee}
               onValueChange={setFilterAssignee}
-              icon={User}
+              name={t.collabAssignee}
               label={assigneeLabel}
-              className="sm:min-w-[120px]"
             >
               <MultiSelectItem value={ALL_VALUE}>
                 {t.kanbanAllAssignees}
@@ -277,9 +275,8 @@ export function KanbanTab() {
             <MultiSelectFilter
               value={filterClass}
               onValueChange={setFilterClass}
-              icon={BookOpen}
+              name={t.kanbanFilterClass}
               label={classLabel}
-              className="sm:min-w-[110px]"
             >
               <MultiSelectItem value={ALL_VALUE}>
                 {t.kanbanAllClasses}

@@ -31,6 +31,7 @@ function PopoverContent({
     <PopoverPortal>
       <PopoverPrimitive.Positioner
         data-slot="popover-positioner"
+        className="isolate z-50"
         align={align}
         sideOffset={sideOffset}>
         <PopoverPrimitive.Popup

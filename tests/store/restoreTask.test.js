@@ -34,4 +34,15 @@ describe('restoreTask (undo delete)', () => {
 
     expect(useStore.getState().tasks).toEqual([task])
   })
+
+  it('brings back a deleted board card with its column and list view intact', () => {
+    useStore.getState().addTask({ title: 'Card', views: { list: true, kanban: true }, kanban: { boardId: 'sem1', columnId: 'col_doing', order: 0 } })
+    const card = useStore.getState().tasks[0]
+
+    useStore.getState().deleteKanbanCard('sem1', card.id)
+    expect(useStore.getState().tasks[0].views.kanban).toBe(false)
+    useStore.getState().restoreTask(card, 0)
+
+    expect(useStore.getState().tasks).toEqual([card])
+  })
 })

@@ -1,17 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckSquare,
-  Menu,
-  Pencil,
-  Share2,
-  Trash2,
-} from "lucide-react";
+import { CheckSquare } from "lucide-react";
+import { CardActionsMenu } from "./CardActionsMenu";
+import { undoToasts } from "@/lib/undoToast";
+import { useCompactActions } from "@/hooks/useCompactActions";
 import { useStore } from "@/store/useStore";
 import { CardDetailDialog } from "./CardDetailDialog";
 import { cn } from "@/lib/utils";
@@ -20,7 +13,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useStrings } from "@/lib/strings";
 import { useCollabActions } from "@/hooks/useCollabActions";
 import { ShareToTeamDialog } from "@/components/collab/ShareToTeamDialog";
-import { PRIORITY_COLORS as PRIORITY_DOT } from "@/lib/constants";
 import { formatDueDate } from "@/lib/dueDate";
 import { getMemberColor, getMemberList, getMemberDisplayName } from "@/lib/collab/teamColors";
 import { useTeamUserId, entityTeamId } from "@/hooks/useTeamIdentity";
@@ -42,8 +34,8 @@ export function KanbanCard({
   const [detailOpen, setDetailOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareTeamId, setShareTeamId] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
+  const restoreTask = useStore((s) => s.restoreTask);
+  const compactActions = useCompactActions();
   const deleteCard = useStore((s) => s.deleteKanbanCard);
   const moveCard = useStore((s) => s.moveKanbanCard);
   const updateCard = useStore((s) => s.updateKanbanCard);
@@ -112,9 +104,6 @@ export function KanbanCard({
 
   const style = { transform: CSS.Transform.toString(transform), transition };
   const checklist = card.checklist ?? [];
-  const donePct = checklist.length
-    ? checklist.filter((i) => i.done).length / checklist.length
-    : null;
   const showChecklistInline =
     card?.checklistPreview === true ||
     checklistPreviewMode === "all" ||
@@ -141,16 +130,6 @@ export function KanbanCard({
     }
     updateCard(semId, card.id, patch);
   };
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handler = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target))
-        setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [menuOpen]);
 
   const handleMoveLeft = async () => {
     if (!prevColumnId) return;
@@ -185,7 +164,11 @@ export function KanbanCard({
       await deleteSharedCard({ teamId: sharedTeamId, sharedCardId });
       return;
     }
+    const tasks = useStore.getState().tasks;
+    const index = tasks.findIndex((item) => item.id === card.id);
+    const snapshot = tasks[index];
     deleteCard(semId, card.id);
+    if (snapshot) undoToasts.show({ message: t.cardDeleted, undo: () => restoreTask(snapshot, index) });
   };
 
   const handleSave = async (patch) => {
@@ -222,17 +205,14 @@ export function KanbanCard({
     setShareOpen(true);
   };
 
-  const lastTapRef = useRef(0);
   const handleCardClick = (e) => {
-    if (e.target.closest?.("button, input, textarea, a, select, [role='button'], [role='checkbox'], [contenteditable]")) return;
-    const now = Date.now();
-    if (now - lastTapRef.current < 350) {
-      lastTapRef.current = 0;
-      setDetailOpen(true);
-      return;
-    }
-    lastTapRef.current = now;
+    if (e.target.closest?.("button, input, textarea, a, select, [role='checkbox'], [role='menuitem'], [contenteditable]")) return;
+    setDetailOpen(true);
   };
+
+  const isDone = card.done || (doneColumnId && card.columnId === doneColumnId);
+  const checklistDone = checklist.filter((i) => i.done).length;
+  const facts = [classBadgeText, card.dueDate && formatDueDate(card.dueDate), sharedBadgeText].filter(Boolean);
 
   return (
     <>
@@ -240,10 +220,9 @@ export function KanbanCard({
         ref={setNodeRef}
         style={style}
         onClick={handleCardClick}
-        onDoubleClick={() => setDetailOpen(true)}
         className={cn(
-          "relative rounded-2xl bg-card p-3.5 space-y-2 select-none shadow-xs",
-          "transition-shadow hover:shadow-sm",
+          "group relative cursor-pointer space-y-1.5 rounded-2xl bg-card p-3.5 select-none outline-offset-2 has-[[data-own-focus]:focus-visible]:outline-2 has-[[data-own-focus]:focus-visible]:outline-(--focus-ring)",
+          "transition-colors hover:bg-card/70",
           isDragging && "opacity-40",
         )}
       >
@@ -251,153 +230,46 @@ export function KanbanCard({
           {...attributes}
           {...listeners}
           aria-hidden="true"
-          className="absolute left-1/4 top-0 z-0 h-full w-1/2 cursor-grab touch-none active:cursor-grabbing"
+          data-own-focus=""
+          className="absolute left-1/4 top-0 z-0 h-full w-1/2 cursor-grab touch-none outline-none active:cursor-grabbing"
         />
         <div className="flex items-start gap-2">
-          {card.priority && (
-            <span
-              className={cn(
-                "mt-1.5 h-2 w-2 rounded-full shrink-0",
-                PRIORITY_DOT[card.priority],
-              )}
-            />
-          )}
-          <p
-            className={cn(
-              "flex-1 text-sm font-medium leading-snug",
-              (card.done || (doneColumnId && card.columnId === doneColumnId)) && "line-through text-muted-foreground",
-            )}
-          >
+          <p className={cn("flex-1 text-sm font-semibold leading-snug", isDone && "font-normal text-ink-subtle line-through")}>
             {card.title || "Untitled"}
           </p>
-          <div ref={menuRef} className="relative z-10 flex gap-1 shrink-0">
-            {menuOpen ? (
-              <>
-                {prevColumnId && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                    title={t.moveLeft}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => {
-                      handleMoveLeft();
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-                {nextColumnId && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                    title={t.moveRight}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => {
-                      handleMoveRight();
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-                {canShareCard && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => {
-                      openShare();
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <Share2 className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-                {!isSharedRemote && card.views?.list !== true && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 text-muted-foreground hover:text-primary"
-                    title={t.addToTasks}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => {
-                      updateCard(semId, card.id, {
-                        views: { ...card.views, list: true },
-                      });
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <CheckSquare className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => {
-                    setDetailOpen(true);
-                    setMenuOpen(false);
-                  }}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 text-muted-foreground hover:text-destructive"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => {
-                    handleDelete();
-                    setMenuOpen(false);
-                  }}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={() => setMenuOpen(true)}
-              >
-                <Menu className="h-3.5 w-3.5" />
-              </Button>
-            )}
+          <div className="relative z-10" onPointerDown={(e) => e.stopPropagation()}>
+            <CardActionsMenu
+              t={t}
+              alwaysVisible={compactActions}
+              onMoveLeft={prevColumnId ? handleMoveLeft : null}
+              onMoveRight={nextColumnId ? handleMoveRight : null}
+              onAddToTasks={!isSharedRemote && card.views?.list !== true
+                ? () => updateCard(semId, card.id, { views: { ...card.views, list: true } })
+                : null}
+              onShare={canShareCard ? openShare : null}
+              onDelete={handleDelete}
+            />
           </div>
         </div>
-        {(card.dueDate || classBadgeText || sharedBadgeText || assigneeBadge || showUnassignedPill) && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {card.dueDate && (
-              <Badge variant="secondary" className="text-xs h-5">
-                {formatDueDate(card.dueDate)}
-              </Badge>
-            )}
-            {classBadgeText && (
-              <Badge variant="secondary" className="text-xs h-5">
-                {classBadgeText}
-              </Badge>
-            )}
-            {sharedBadgeText && (
-              <Badge variant="outline" className="text-xs h-5">
-                {sharedBadgeText}
-              </Badge>
+        {(facts.length > 0 || checklist.length > 0 || assigneeBadge) && (
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="truncate">{facts.join(" · ")}</span>
+            {checklist.length > 0 && (
+              <span className="flex shrink-0 items-center gap-1 tabular-nums">
+                <CheckSquare className="h-3 w-3" />
+                {checklistDone}/{checklist.length}
+              </span>
             )}
             {assigneeBadge && (
-              <Badge variant="secondary" className="text-xs h-5 gap-1">
-                <span
-                  className="h-2 w-2 rounded-full shrink-0"
-                  style={{ backgroundColor: assigneeBadge.color }}
-                />
+              <span className="flex shrink-0 items-center gap-1">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: assigneeBadge.color }} />
                 {assigneeBadge.alias}
-              </Badge>
+              </span>
             )}
+          </p>
+        )}
+        {showUnassignedPill && (
+          <div className="flex">
             {showUnassignedPill && (
               <Select
                 value="__none__"
@@ -430,19 +302,6 @@ export function KanbanCard({
                 </SelectContent>
               </Select>
             )}
-          </div>
-        )}
-        {checklist.length > 0 && (
-          <div className="flex items-center gap-2">
-            <div className="flex-1 h-1 rounded-full bg-border overflow-hidden">
-              <div
-                className="h-full bg-primary rounded-full transition-all"
-                style={{ width: `${donePct * 100}%` }}
-              />
-            </div>
-            <span className="text-xs text-muted-foreground">
-              {checklist.filter((i) => i.done).length}/{checklist.length}
-            </span>
           </div>
         )}
         {showChecklistInline && checklist.length > 0 && (

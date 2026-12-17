@@ -188,7 +188,7 @@ export function TaskForm({
   const selectedClass = classes.find(c => c.id === form.classId) ?? null
   const assignee = teamMembers.find(m => m.userId === form.assigneeUserId) ?? null
   const priorityLabels = { high: t.high, medium: t.medium, low: t.low }
-  const weekDisplay = t.weekLabel(form.weekStart === form.weekEnd ? form.weekStart : `${form.weekStart}–${form.weekEnd}`)
+  const weekDisplay = form.weekStart === form.weekEnd ? t.weekLabel(form.weekStart) : `W${form.weekStart}–${form.weekEnd}`
   const showTimes = taskTimesEnabled && form.views.calendar && form.dueDate
   const calendarDisplay = form.views.calendar && form.startTime
     ? [form.startTime, form.endTime].filter(Boolean).join(' – ')
@@ -202,7 +202,7 @@ export function TaskForm({
     <form onSubmit={handleSubmit} className="grid gap-4">
       <div className="flex items-center gap-2 border-b border-border transition-colors focus-within:border-primary">
         <input placeholder={t.whatNeedsDone} value={rawTitle} onChange={handleTitleChange} onBlur={handleTitleBlur} autoFocus
-          aria-label={t.task} data-focus-underline=""
+          aria-label={t.task} data-own-focus=""
           className="min-w-0 flex-1 bg-transparent pt-2 pb-3 text-xl font-semibold tracking-tight outline-none placeholder:font-medium placeholder:text-ink-subtle md:text-[22px]" />
         {speechSupported && (
           <Button type="button" variant="ghost" size="icon"
