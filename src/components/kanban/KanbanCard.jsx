@@ -243,6 +243,7 @@ export function KanbanCard({
           <div className="relative z-10" onPointerDown={(e) => e.stopPropagation()}>
             <CardActionsMenu
               t={t}
+              onEdit={() => setDetailOpen(true)}
               alwaysVisible={compactActions}
               onMoveLeft={prevColumnId ? handleMoveLeft : null}
               onMoveRight={nextColumnId ? handleMoveRight : null}

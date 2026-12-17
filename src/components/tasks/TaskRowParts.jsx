@@ -1,4 +1,4 @@
-import { Check, Clock, Kanban, MoreHorizontal, Share2, Trash2, TriangleAlert } from 'lucide-react'
+import { Check, Clock, Kanban, MoreHorizontal, Pencil, Share2, Trash2, TriangleAlert } from 'lucide-react'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
 import { cn } from '@/lib/utils'
 
@@ -48,7 +48,7 @@ export function TaskMetaLine({ facts, assignee }) {
   )
 }
 
-export function TaskActionsMenu({ t, open, onOpenChange, alwaysVisible, onAddToBoard, onShare, onDelete }) {
+export function TaskActionsMenu({ t, open, onOpenChange, alwaysVisible, onEdit, onAddToBoard, onShare, onDelete }) {
   return (
     <Menu open={open} onOpenChange={onOpenChange}>
       <MenuTrigger
@@ -61,9 +61,10 @@ export function TaskActionsMenu({ t, open, onOpenChange, alwaysVisible, onAddToB
         <MoreHorizontal className="h-4 w-4" />
       </MenuTrigger>
       <MenuContent>
+        <MenuItem icon={Pencil} onClick={onEdit}>{t.editTask}</MenuItem>
         {onAddToBoard && <MenuItem icon={Kanban} onClick={onAddToBoard}>{t.addToKanban}</MenuItem>}
         {onShare && <MenuItem icon={Share2} onClick={onShare}>{t.collabShareTask}</MenuItem>}
-        {(onAddToBoard || onShare) && <MenuSeparator />}
+        <MenuSeparator />
         <MenuItem icon={Trash2} danger onClick={onDelete}>{t.delete}</MenuItem>
       </MenuContent>
     </Menu>

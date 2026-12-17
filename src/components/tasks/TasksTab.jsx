@@ -111,7 +111,7 @@ function DesktopLayout({ overall, allDone, groups, byClass, t, weekSelector, onP
   };
 
   return (
-    <div className="hidden md:flex flex-1 overflow-hidden items-start gap-8 px-8 py-6" onWheel={handleWheel}>
+    <div className="hidden md:flex flex-1 overflow-hidden items-center gap-8 px-8 py-6" onWheel={handleWheel}>
       <div className="flex-1 min-h-0 overflow-y-auto space-y-3 max-h-full">
         {left.map(({ cls, tasks }) => (
           <ClassSection
@@ -123,7 +123,7 @@ function DesktopLayout({ overall, allDone, groups, byClass, t, weekSelector, onP
         ))}
       </div>
 
-      <div className="grid shrink-0 self-center justify-items-center gap-2">
+      <div className="grid shrink-0 justify-items-center gap-2">
         <SvgProgressWheel
           pct={overall}
           size={220}

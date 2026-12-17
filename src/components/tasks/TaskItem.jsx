@@ -254,6 +254,7 @@ export function TaskItem({ task }) {
           </div>
           <TaskActionsMenu
             t={t}
+            onEdit={() => setEditOpen(true)}
             open={menuOpen}
             onOpenChange={setMenuOpen}
             alwaysVisible={compactActions}
