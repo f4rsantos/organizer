@@ -197,7 +197,7 @@ function ConnectedView({ config, syncStatus, t, onDisconnect }) {
   const unrecoverable = Boolean(remote?.encrypted && !remote?.hasWraps)
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {syncStatus === 'syncing'
@@ -256,7 +256,7 @@ export function ConnectUnlockPrompt({ t, pending, onUnlocked, onCancel }) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
       <div className="flex items-center gap-2">
         <KeyRound className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium">{t.encUnlockTitle}</span>

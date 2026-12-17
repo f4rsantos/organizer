@@ -5,7 +5,7 @@ export const pirate = {
   tasks: 'Chores', kanban: 'Plank Board', grades: 'Booty', calendar: 'Almanac', focus: 'Steady Aim', settings: "Ship's Orders",
   guides: 'Charts',
   noSemester: 'No voyage charted', goToSettings: "Sail to Ship's Orders to begin.",
-  weekLabel: w => `Fortnight ${w}`, done: 'plundered', timeToRelax: 'Time to swig some grog!',
+  weekLabel: w => `Fortnight ${w}`, previousWeek: 'Last fortnight', nextWeek: 'Next fortnight', decrease: 'Lower yer', increase: 'Raise yer', remove: 'Toss overboard', showNavigation: 'Unfurl the charts', done: 'plundered', timeToRelax: 'Time to swig some grog!',
   addTask: 'New chore', task: 'Chore', class: 'Crew', priority: 'Rank',
   editTask: 'Amend chore', moveLeft: 'Haul larboard', moveRight: 'Haul starboard', markDone: 'Mark plundered',
   calendarCreateNote: 'Scrawl a bound log', calendarOpenNote: 'Unfurl the bound log',

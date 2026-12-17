@@ -3,6 +3,7 @@ import { ALL_VALUE, resolveMultiSelection } from '@/lib/multiSelectFilter'
 import { cn } from '@/lib/utils'
 
 export function MultiSelectFilter({ value, onValueChange, icon: Icon, label, className, children }) {
+  const filtering = !(Array.isArray(value) ? value : [value]).includes(ALL_VALUE)
   return (
     <Select
       multiple
@@ -11,11 +12,12 @@ export function MultiSelectFilter({ value, onValueChange, icon: Icon, label, cla
     >
       <SelectTrigger
         className={cn(
-          '!h-7 text-xs w-auto min-w-0 max-w-[45vw] sm:max-w-none bg-secondary/30 gap-1',
+          '!h-8 w-auto min-w-0 max-w-[45vw] gap-1.5 rounded-full border-transparent px-3 text-xs font-medium sm:max-w-none',
+          filtering ? 'bg-accent text-accent-foreground' : 'bg-card',
           className,
         )}
       >
-        {Icon && <Icon className="h-3 w-3 text-muted-foreground shrink-0" />}
+        {Icon && <Icon className={cn('h-3.5 w-3.5 shrink-0', filtering ? 'text-current' : 'text-muted-foreground')} />}
         <span className="truncate">{label}</span>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>{children}</SelectContent>

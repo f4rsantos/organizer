@@ -11,20 +11,20 @@ export function WeekSelector({ week, weekCount, startDate, onChange, semesterHol
   const weekHolidays = startDate ? getHolidaysForWeek(startDate, week, semesterHolidays) : []
 
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onChange(w => Math.max(1, w - 1))} disabled={week <= 1}>
+    <div className="flex items-center justify-center gap-2">
+      <Button variant="ghost" size="icon" aria-label={t.previousWeek} className="h-9 w-9 rounded-full text-muted-foreground" onClick={() => onChange(w => Math.max(1, w - 1))} disabled={week <= 1}>
         <ChevronLeft className="h-4 w-4" />
       </Button>
-      <div className="flex-1 text-center">
-        <p className="font-semibold text-sm">{t.weekLabel(week)}</p>
+      <div className="min-w-28 text-center">
+        <p className="text-sm font-semibold text-foreground">{t.weekLabel(week)}</p>
         {range && <p className="text-xs text-muted-foreground">{range.start} – {range.end}</p>}
         {weekHolidays.length > 0 && (
-          <p className="text-xs text-amber-500 dark:text-amber-400 font-medium mt-0.5">
+          <p className="mt-0.5 text-xs font-medium text-due">
             {weekHolidays.map(h => h.name).join(', ')}
           </p>
         )}
       </div>
-      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onChange(w => Math.min(weekCount, w + 1))} disabled={week >= weekCount}>
+      <Button variant="ghost" size="icon" aria-label={t.nextWeek} className="h-9 w-9 rounded-full text-muted-foreground" onClick={() => onChange(w => Math.min(weekCount, w + 1))} disabled={week >= weekCount}>
         <ChevronRight className="h-4 w-4" />
       </Button>
     </div>

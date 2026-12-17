@@ -58,7 +58,7 @@ export function KanbanColumn({ col, cards, semId, prevColumnId = null, nextColum
 
   return (
     <div ref={setNodeRef}
-      className={cn('relative flex w-full md:min-w-56 shrink-0 flex-col gap-2 rounded-2xl p-2 transition-colors',
+      className={cn('relative flex w-full md:min-w-60 shrink-0 flex-col gap-2 rounded-3xl p-2.5 transition-colors',
         isBanded ? 'md:grid md:[grid-row:1/-1] md:[grid-template-rows:subgrid] md:gap-0' : 'md:flex-1 md:h-full',
         isOverColumn ? 'bg-accent/60 ring-2 ring-inset ring-primary' : 'bg-board')}>
       <button type="button" onClick={() => setCollapsed(v => !v)}
@@ -70,7 +70,7 @@ export function KanbanColumn({ col, cards, semId, prevColumnId = null, nextColum
           </span>
           <h3 className="text-sm font-semibold">{col.title}</h3>
         </span>
-        <span className="text-xs text-muted-foreground">{cards.length}</span>
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-card px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground">{cards.length}</span>
       </button>
       {!collapsed && (
         <>

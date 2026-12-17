@@ -36,7 +36,7 @@ export function PreviousSemestersSection({ semId }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
+      <div className="rounded-3xl bg-card p-5 space-y-4">
         <div className="flex items-baseline justify-between">
           <div>
             <p className="text-xs text-muted-foreground">{t.semesterAvg}</p>
@@ -91,7 +91,7 @@ export function PreviousSemestersSection({ semId }) {
           <h2 className="px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             {t.previousSemesters}
           </h2>
-          <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-card px-4">
+          <div className="divide-y divide-border/60 overflow-hidden rounded-3xl bg-card px-5">
             {pastSemesters.map((sem) => (
               <div key={sem.id} className="flex items-center justify-between py-3">
                 <p className="text-sm font-medium">{sem.name}</p>

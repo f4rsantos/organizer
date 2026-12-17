@@ -148,7 +148,7 @@ export function SettingsTab({ syncStatus }) {
       <div className="h-full overflow-y-auto">
         <div className="space-y-5 p-4 pt-6 max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
-            <h1 className="text-lg font-semibold">{t.settings}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{t.settings}</h1>
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" aria-label={t.guides} onClick={() => setShowGuides(true)}>
                 <Info className="h-4 w-4" />
@@ -158,7 +158,7 @@ export function SettingsTab({ syncStatus }) {
             </div>
           </div>
           <Accordion type="multiple" defaultValue={[]} className="space-y-2">
-            <AccordionItem value="semester" className="rounded-xl border border-border bg-card px-4">
+            <AccordionItem value="semester" className="rounded-3xl bg-card px-5">
               <AccordionTrigger className="text-sm font-semibold py-3">{t.semester}</AccordionTrigger>
               <AccordionContent className="pb-4 space-y-4">
                 <SemesterDatesForm />
@@ -196,7 +196,7 @@ export function SettingsTab({ syncStatus }) {
     <div className="h-full overflow-y-auto">
       <div className="space-y-5 p-4 pt-6 max-w-2xl mx-auto">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold">{t.settings}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t.settings}</h1>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label={t.guides} onClick={() => setShowGuides(true)}>
               <Info className="h-4 w-4" />
@@ -211,7 +211,7 @@ export function SettingsTab({ syncStatus }) {
         {!searching && (
           <Accordion value={openSections} onValueChange={setOpenSections} className="space-y-5">
             <SettingsGroup label={t.settingsGroupTerm}>
-              <AccordionItem id="settings-section-semester" value="semester" className="px-4">
+              <AccordionItem id="settings-section-semester" value="semester" className="px-5">
                 <SectionTrigger section="semester" summary={summaries.semester}>{t.semester}</SectionTrigger>
                 <AccordionContent className="pb-4 space-y-3">
                   <SemesterDatesForm semester={semester} />
@@ -231,7 +231,7 @@ export function SettingsTab({ syncStatus }) {
               </AccordionItem>
 
               {hasValidDates && (
-                <AccordionItem id="settings-section-classes" value="classes" className="px-4">
+                <AccordionItem id="settings-section-classes" value="classes" className="px-5">
                   <SectionTrigger section="classes" summary={summaries.classes}>{workMode ? t.groups : t.classes}</SectionTrigger>
                   <AccordionContent className="pb-4">
                     <ClassesForm semesterId={activeSemesterId} classes={classes} workMode={workMode} />
@@ -240,7 +240,7 @@ export function SettingsTab({ syncStatus }) {
               )}
 
               {hasValidDates && (
-                <AccordionItem id="settings-section-holidays" value="holidays" className="px-4">
+                <AccordionItem id="settings-section-holidays" value="holidays" className="px-5">
                   <SectionTrigger section="holidays">{t.holidays}</SectionTrigger>
                   <AccordionContent className="pb-4">
                     <HolidaysForm semesterId={activeSemesterId} />
@@ -249,7 +249,7 @@ export function SettingsTab({ syncStatus }) {
               )}
 
               {hasValidDates && hasClasses && !workMode && (
-                <AccordionItem id="settings-section-grades" value="grades" className="px-4">
+                <AccordionItem id="settings-section-grades" value="grades" className="px-5">
                   <SectionTrigger section="grades">{t.gradeComponents}</SectionTrigger>
                   <AccordionContent className="pb-4 space-y-5">
                     <GradeScaleSettings />
@@ -269,7 +269,7 @@ export function SettingsTab({ syncStatus }) {
 
             </SettingsGroup>
             <SettingsGroup label={t.settingsGroupWorkflow}>
-              <AccordionItem id="settings-section-tasks" value="tasks" className="px-4">
+              <AccordionItem id="settings-section-tasks" value="tasks" className="px-5">
                 <SectionTrigger section="tasks">{t.tasks}</SectionTrigger>
                 <AccordionContent className="pb-4">
                   <TaskSettings />
@@ -277,7 +277,7 @@ export function SettingsTab({ syncStatus }) {
               </AccordionItem>
 
               {hasValidDates && (
-                <AccordionItem id="settings-section-kanban" value="kanban" className="px-4">
+                <AccordionItem id="settings-section-kanban" value="kanban" className="px-5">
                   <SectionTrigger section="kanban">{t.kanban}</SectionTrigger>
                   <AccordionContent className="pb-4">
                     <KanbanSettings semesterId={activeSemesterId} columns={kanban[activeSemesterId]?.columns ?? []} />
@@ -285,7 +285,7 @@ export function SettingsTab({ syncStatus }) {
                 </AccordionItem>
               )}
 
-              <AccordionItem id="settings-section-calendar" value="calendar" className="px-4">
+              <AccordionItem id="settings-section-calendar" value="calendar" className="px-5">
                 <SectionTrigger section="calendar">{t.calendar}</SectionTrigger>
                 <AccordionContent className="pb-4">
                   <CalendarSettings
@@ -296,7 +296,7 @@ export function SettingsTab({ syncStatus }) {
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem id="settings-section-focus" value="focus" className="px-4">
+              <AccordionItem id="settings-section-focus" value="focus" className="px-5">
                 <SectionTrigger section="focus">{t.focus}</SectionTrigger>
                 <AccordionContent className="pb-4">
                   <FocusSettings />
@@ -305,21 +305,21 @@ export function SettingsTab({ syncStatus }) {
 
             </SettingsGroup>
             <SettingsGroup label={t.settingsGroupApp}>
-              <AccordionItem id="settings-section-notifications" value="notifications" className="px-4">
+              <AccordionItem id="settings-section-notifications" value="notifications" className="px-5">
                 <SectionTrigger section="notifications">{t.notifications}</SectionTrigger>
                 <AccordionContent className="pb-4 space-y-4">
                   <NotificationBellSettings />
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem id="settings-section-general" value="general" className="px-4">
+              <AccordionItem id="settings-section-general" value="general" className="px-5">
                 <SectionTrigger section="general" summary={summaries.general}>{t.general}</SectionTrigger>
                 <AccordionContent className="pb-4 space-y-4">
                   <GeneralSettings />
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem id="settings-section-navbar" value="navbar" className="px-4">
+              <AccordionItem id="settings-section-navbar" value="navbar" className="px-5">
                 <SectionTrigger section="navbar">{t.navbar}</SectionTrigger>
                 <AccordionContent className="pb-4">
                   <NavbarSettings />
@@ -328,14 +328,14 @@ export function SettingsTab({ syncStatus }) {
 
             </SettingsGroup>
             <SettingsGroup label={t.settingsGroupData}>
-              <AccordionItem id="settings-section-data" value="data" className="px-4">
+              <AccordionItem id="settings-section-data" value="data" className="px-5">
                 <SectionTrigger section="data" summary={summaries.data}>{t.data}</SectionTrigger>
                 <AccordionContent className="pb-4">
                   <DataPanel syncStatus={syncStatus} />
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem id="settings-section-apps" value="apps" className="px-4">
+              <AccordionItem id="settings-section-apps" value="apps" className="px-5">
                 <SectionTrigger section="apps" summary={summaries.apps}>{t.apps}</SectionTrigger>
                 <AccordionContent className="pb-4">
                   <AppsGrid />

@@ -30,7 +30,7 @@ export function HabitHistory({ habit, periods, completion, message, t }) {
           {notes.map(period => {
             const date = parseDayKey(period.key)
             return (
-              <div key={period.key} className="rounded-lg border border-border bg-card p-2.5">
+              <div key={period.key} className="rounded-2xl bg-card p-3">
                 <p className="text-xs text-muted-foreground">{date ? format(date, 'PP') : period.key}</p>
                 <p className="text-sm">{period.note}</p>
               </div>

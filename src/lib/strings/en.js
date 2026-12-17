@@ -7,7 +7,7 @@ export const en = {
     tasks: 'Tasks', kanban: 'Kanban', grades: 'Grades', calendar: 'Calendar', focus: 'Focus', settings: 'Settings',
     guides: 'Guides',
     noSemester: 'No semester set up', goToSettings: 'Head to Settings to get started.',
-    weekLabel: w => `Week ${w}`, done: 'done', timeToRelax: 'Time to relax!',
+    weekLabel: w => `Week ${w}`, previousWeek: 'Previous week', nextWeek: 'Next week', decrease: 'Decrease', increase: 'Increase', remove: 'Remove', showNavigation: 'Show navigation', done: 'done', timeToRelax: 'Time to relax!',
     addTask: 'New task', task: 'Task', class: 'Class', priority: 'Priority',
     editTask: 'Edit task', moveLeft: 'Move left', moveRight: 'Move right', markDone: 'Mark done',
     calendarCreateNote: 'Create linked note', calendarOpenNote: 'Open linked note',

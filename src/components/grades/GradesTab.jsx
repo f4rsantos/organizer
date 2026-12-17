@@ -22,8 +22,8 @@ export function GradesTab() {
 
   return (
     <div className="h-tab-pane overflow-y-auto">
-    <div className="space-y-4 p-4 pt-6 pb-8">
-      <h1 className="text-xl font-semibold tracking-tight">{t.grades}</h1>
+    <div className="mx-auto max-w-5xl space-y-5 p-4 pt-6 pb-8 md:px-8 md:pt-10">
+      <h1 className="text-2xl font-semibold tracking-tight">{t.grades}</h1>
 
       {classes.length === 0
         ? <EmptyState icon={BookOpen} title={t.noClassesYet} description={t.addClassesInSettings} />

@@ -20,7 +20,7 @@ export function RecoveryCodeDisplay({ t, recoveryCode, onAcknowledge, acknowledg
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
       <div className="space-y-1.5">
         <p className="text-sm font-medium">{t.encRecoveryCodeTitle}</p>
         <p className="text-xs text-muted-foreground leading-relaxed">{t.encRecoveryCodeDesc}</p>

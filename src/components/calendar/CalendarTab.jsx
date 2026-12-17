@@ -295,7 +295,7 @@ export function CalendarTab() {
       />
 
       {hasScope && (
-        <FloatingAddButton label={t.addEvent} className="absolute bottom-6 right-6 z-20"
+        <FloatingAddButton label={t.addEvent} className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6"
           onClick={() => openNewEvent(format(new Date(), 'yyyy-MM-dd'))} />
       )}
 

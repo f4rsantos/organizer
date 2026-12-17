@@ -21,24 +21,24 @@ export function ClassGradeCard({ cls, semId, gradeData }) {
   const gradedPct = Math.round(gradedFraction(components) * 100)
 
   return (
-    <Card className="h-full rounded-2xl border-border py-0">
-      <CardContent className="flex flex-1 flex-col p-4">
-        <div className="flex items-start gap-2.5 mb-2.5">
+    <Card className="h-full py-0">
+      <CardContent className="flex flex-1 flex-col p-5">
+        <div className="mb-3 flex items-start gap-3">
           <div className="mt-1.5 h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: cls.color }} />
           <div className="flex-1 min-w-0">
-            <p className="font-medium truncate leading-snug">{cls.name}</p>
+            <p className="truncate font-semibold leading-snug">{cls.name}</p>
             <p className="text-xs text-muted-foreground">
               {cls.ects} ECTS
               {components.length > 0 && ` · ${t.pctDone(gradedPct)}`}
             </p>
           </div>
-          <span className={`text-2xl font-semibold tabular-nums leading-none ${score !== null && score < passThreshold ? 'text-destructive' : 'text-foreground'}`}>
+          <span className={`text-3xl font-semibold tracking-tight tabular-nums leading-none ${score !== null && score < passThreshold ? 'text-destructive' : 'text-foreground'}`}>
             {formatGrade(score)}
           </span>
         </div>
         {score !== null && (
           <div className="mb-3">
-            <GradeProgressBar score={score} scale={scale} color={cls.color} failing={score < passThreshold} />
+            <GradeProgressBar score={score} scale={scale} color={cls.color} failing={score < passThreshold} target={gradeData?.targetGrade ?? passThreshold} />
           </div>
         )}
 

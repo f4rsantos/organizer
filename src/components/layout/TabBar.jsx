@@ -6,6 +6,7 @@ import { useStrings } from '@/lib/strings'
 import { selectActiveAgentRunPill } from '@/store/selectors'
 import { useNavTabs } from './useNavTabs'
 import { useLiquidLens } from './useLiquidLens'
+import { useScrollShrink } from './useScrollShrink'
 import { NavAddButton } from './NavAddButton'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { useNotificationBell } from '@/hooks/useNotificationBell'
@@ -146,17 +147,25 @@ export function NativeNavAccessories({ placement, activeTab }) {
 
 export function TabBar({ activeTab, onTabChange }) {
   const { items, labelMode } = useNavTabs()
+  const lang = useStore(s => s.lang ?? 'en')
+  const t = useStrings(lang)
   const showIcon = labelMode !== 'names'
   const showLabel = labelMode !== 'icons'
   const activeIndex = items.findIndex(item => item.id === activeTab || item.items?.some(child => child.id === activeTab))
+  const ActiveIcon = items[activeIndex]?.icon
   const lensRef = useLiquidLens(activeIndex, items.length)
+  const [shrunk, setShrunk] = useScrollShrink(activeTab)
   return (
     <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center px-safe pb-safe md:hidden">
       <div className="pointer-events-auto flex w-full justify-center pb-1">
         <AgentRunPill orientation="bottom" activeTab={activeTab} />
       </div>
-      <div className="pointer-events-auto mx-3 mb-3.5 w-[calc(100%-1.5rem)] rounded-full border border-border/70 bg-popover/80 px-1 shadow-lg backdrop-blur-xl backdrop-saturate-150">
-        <div className="relative flex w-full">
+      <div data-shrunk={shrunk} className="group/nav relative mx-3 mb-3.5 w-[calc(100%-1.5rem)]">
+        <span aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-full rounded-full border border-border/70 bg-popover/80 shadow-lg backdrop-blur-xl backdrop-saturate-150 transition-[width] duration-(--dur-liquid) ease-(--spring-liquid) group-data-[shrunk=true]/nav:w-(--nav-h) motion-reduce:transition-none" />
+        <div aria-hidden={shrunk} inert={shrunk}
+          className="pointer-events-auto relative flex w-full px-1 transition-[opacity,filter,transform] duration-(--dur-spring) ease-(--spring) origin-left group-data-[shrunk=true]/nav:pointer-events-none group-data-[shrunk=true]/nav:scale-90 group-data-[shrunk=true]/nav:opacity-0 group-data-[shrunk=true]/nav:blur-sm group-data-[shrunk=false]/nav:delay-75 motion-reduce:transition-none"
+          ref={el => el?.parentElement?.style.setProperty('--nav-h', `${el.offsetHeight}px`)}>
           <span ref={lensRef} aria-hidden="true" className="liquid-lens" style={{ width: `${100 / Math.max(items.length, 1)}%` }} />
           {items.map(item => (
             item.isFolder
@@ -174,6 +183,10 @@ export function TabBar({ activeTab, onTabChange }) {
                   </button>
           ))}
         </div>
+        <button type="button" aria-label={t.showNavigation} tabIndex={shrunk ? 0 : -1} onClick={() => setShrunk(false)}
+          className="absolute inset-y-0 left-0 grid w-(--nav-h) scale-75 place-items-center rounded-full text-primary opacity-0 transition-[opacity,transform] duration-(--dur-spring) ease-(--spring) pointer-events-none group-data-[shrunk=true]/nav:pointer-events-auto group-data-[shrunk=true]/nav:scale-100 group-data-[shrunk=true]/nav:opacity-100 group-data-[shrunk=true]/nav:delay-100 active:scale-90 motion-reduce:transition-none">
+          {ActiveIcon && <ActiveIcon className="h-5 w-5" />}
+        </button>
       </div>
     </nav>
   )

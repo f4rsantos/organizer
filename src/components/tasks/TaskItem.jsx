@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Circle, CircleCheck, Kanban, Menu, Pencil, Share2, Trash2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { Check, Kanban, Menu, Pencil, Share2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ShareToTeamDialog } from '@/components/collab/ShareToTeamDialog'
@@ -19,6 +18,34 @@ import { getMemberColor } from '@/lib/collab/teamColors'
 import { useTeamUserId, entityTeamId } from '@/hooks/useTeamIdentity'
 
 const FREE_BOARD_ID = '__free__'
+
+const PILL_TONES = {
+  danger: 'bg-danger-soft text-destructive',
+  neutral: 'bg-secondary text-muted-foreground',
+  outline: 'text-muted-foreground ring-1 ring-inset ring-border',
+}
+
+function TaskPill({ tone = 'neutral', className, children }) {
+  return (
+    <span className={cn('inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-medium', PILL_TONES[tone], className)}>
+      {children}
+    </span>
+  )
+}
+
+function TaskCheckbox({ checked, label, onToggle }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} aria-label={label} onClick={onToggle}
+      className={cn(
+        'relative grid h-6 w-6 shrink-0 place-items-center rounded-full border-[1.5px] transition-[background-color,border-color,transform] duration-(--dur-snappy) ease-(--spring-snappy) after:absolute after:-inset-2.5 active:scale-90',
+        checked ? 'border-primary bg-primary text-primary-foreground' : 'border-line-strong text-transparent hover:border-primary',
+      )}>
+      <Check className="h-3.5 w-3.5" strokeWidth={2.75} />
+    </button>
+  )
+}
+
+const ACTION_BUTTON = 'h-8 w-8 rounded-full text-muted-foreground hover:text-foreground'
 
 export function TaskItem({ task }) {
   const [editOpen, setEditOpen] = useState(false)
@@ -99,6 +126,8 @@ export function TaskItem({ task }) {
   const isDoneShared = isSharedRemote
     ? !!task.doneForAll || !!task?.doneBy?.[userId]
     : !!task.done
+  const hasMeta = Boolean(task.priority || (task.carriedOver && !isDoneShared) || task.dueDate
+    || task.weekStart !== task.weekEnd || isShared || assigneeBadge)
 
   const todoColumnId = useMemo(() => {
     const columns = sortByOrder(board?.columns ?? [])
@@ -218,98 +247,92 @@ export function TaskItem({ task }) {
 
   return (
     <>
-      <div className={cn('flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-secondary/40 group', isDoneShared && 'opacity-60')}>
-        <button onClick={toggleDone} className="mt-0.5 shrink-0 text-muted-foreground hover:text-primary transition-colors">
-          {isDoneShared
-            ? <CircleCheck className="h-5 w-5 text-primary" />
-            : <Circle className="h-5 w-5" />
-          }
-        </button>
-        <div className="flex-1 min-w-0">
-          <span className={cn('text-sm leading-snug', isDoneShared && 'line-through text-muted-foreground')}>
+      <div className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-secondary">
+        <TaskCheckbox checked={isDoneShared} label={task.title} onToggle={toggleDone} />
+        <div className="grid min-w-0 flex-1 gap-1">
+          <span className={cn('text-sm leading-snug', isDoneShared ? 'text-ink-subtle line-through decoration-1' : 'font-semibold')}>
             {task.title}
           </span>
-          <div className="flex flex-wrap gap-1.5 mt-1">
-            {task.priority && (
-              <span className={cn('inline-block h-2 w-2 rounded-full mt-1 shrink-0', PRIORITY_COLORS[task.priority])} />
-            )}
-            {task.carriedOver && !isDoneShared && (
-              <Badge variant="destructive" className="text-xs h-5">{t.taskOverduePill}</Badge>
-            )}
-            {task.dueDate && (
-              <Badge variant="secondary" className="text-xs h-5">{formatDueDate(task.dueDate)}</Badge>
-            )}
-            {task.weekStart !== task.weekEnd && (
-              <Badge variant="outline" className="text-xs h-5">{t.weekLabel(`${task.weekStart}–${task.weekEnd}`)}</Badge>
-            )}
-            {isShared && (
-              <Badge variant="outline" className="text-xs h-5">{taskTeamName ?? 'shared'}</Badge>
-            )}
-            {assigneeBadge && (
-              <Badge variant="secondary" className="text-xs h-5 gap-1">
-                <span
-                  className="h-2 w-2 rounded-full shrink-0"
-                  style={{ backgroundColor: assigneeBadge.color }}
-                />
-                {assigneeBadge.alias}
-              </Badge>
-            )}
-          </div>
+          {hasMeta && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {task.priority && (
+                <span className={cn('h-2 w-2 shrink-0 rounded-full', PRIORITY_COLORS[task.priority])} />
+              )}
+              {task.carriedOver && !isDoneShared && (
+                <TaskPill tone="danger">{t.taskOverduePill}</TaskPill>
+              )}
+              {task.dueDate && (
+                <TaskPill>{formatDueDate(task.dueDate)}</TaskPill>
+              )}
+              {task.weekStart !== task.weekEnd && (
+                <TaskPill tone="outline">{t.weekLabel(`${task.weekStart}–${task.weekEnd}`)}</TaskPill>
+              )}
+              {isShared && (
+                <TaskPill tone="outline">{taskTeamName ?? 'shared'}</TaskPill>
+              )}
+              {assigneeBadge && (
+                <TaskPill>
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: assigneeBadge.color }} />
+                  {assigneeBadge.alias}
+                </TaskPill>
+              )}
+            </div>
+          )}
         </div>
 
         {compactActions ? (
-          <div ref={menuRef} className="flex items-center gap-1 shrink-0">
+          <div ref={menuRef} className="-my-1 flex shrink-0 items-center">
             {menuOpen ? (
               <>
                 {!alreadyInKanban && (
-                  <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  <Button variant="ghost" size="icon" className={ACTION_BUTTON}
                     title={t.addToKanban}
                     onClick={() => { addToKanban(); setMenuOpen(false) }}>
                     <Kanban className="h-3.5 w-3.5" />
                   </Button>
                 )}
-                <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                <Button variant="ghost" size="icon" className={ACTION_BUTTON}
                   onClick={() => { setEditOpen(true); setMenuOpen(false) }}>
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
                 {!isShared && teams.length > 0 && (
-                  <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  <Button variant="ghost" size="icon" className={ACTION_BUTTON}
                     onClick={() => { openShare(); setMenuOpen(false) }}>
                     <Share2 className="h-3.5 w-3.5" />
                   </Button>
                 )}
-                <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                <Button variant="ghost" size="icon" className={cn(ACTION_BUTTON, 'hover:text-destructive')}
                   onClick={() => { handleDelete(); setMenuOpen(false) }}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </>
             ) : (
-              <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
+              <Button variant="ghost" size="icon" className={ACTION_BUTTON}
                 onClick={() => setMenuOpen(true)}>
                 <Menu className="h-3.5 w-3.5" />
               </Button>
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="-my-1 flex shrink-0 items-center">
             {!alreadyInKanban && (
-              <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
+              <Button variant="ghost" size="icon" className={cn(ACTION_BUTTON, 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100')}
                 title={t.addToKanban}
                 onClick={addToKanban}>
                 <Kanban className="h-3.5 w-3.5" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
+            <Button variant="ghost" size="icon" className={cn(ACTION_BUTTON, 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100')}
               onClick={() => setEditOpen(true)}>
               <Pencil className="h-3.5 w-3.5" />
             </Button>
             {!isShared && teams.length > 0 && (
-              <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
+              <Button variant="ghost" size="icon" className={cn(ACTION_BUTTON, 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100')}
                 onClick={openShare}>
                 <Share2 className="h-3.5 w-3.5" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+            <Button variant="ghost" size="icon" className={cn(ACTION_BUTTON, 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-destructive')}
               onClick={handleDelete}>
               <Trash2 className="h-3.5 w-3.5" />
             </Button>

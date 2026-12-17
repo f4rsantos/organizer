@@ -14,7 +14,7 @@ export function NeededGradePanel({ semId, classId, gradeData }) {
   const needed = selectNeededGrade(gradeData, passThreshold)
 
   return (
-    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/50 pt-3">
+    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
       <div className="flex items-center gap-2">
         <Label className="shrink-0 text-xs text-muted-foreground">{t.targetGrade}</Label>
         <GradeInput value={gradeData?.targetGrade ?? passThreshold} onChange={v => setTargetGrade(semId, classId, v ?? passThreshold)} className="h-7 w-16 text-center text-sm" />

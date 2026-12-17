@@ -82,7 +82,7 @@ export function EncryptionModal({ onClose }) {
 
     if (mode === MODE_OFF) {
       return (
-        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm font-medium">{t.encOffTitle}</span>

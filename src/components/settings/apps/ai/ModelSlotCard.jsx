@@ -54,7 +54,7 @@ export function ModelSlotCard({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-3 min-w-0">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-3 min-w-0">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">{t[SLOT_LABEL_KEYS[slotName]]}</p>
         {slot && (

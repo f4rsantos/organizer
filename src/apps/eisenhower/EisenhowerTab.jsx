@@ -72,7 +72,7 @@ function EisenhowerCard({ task, classColor, className: cls, onEdit, onDelete, on
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}
       className={cn(
-        'relative flex flex-col gap-2 rounded-xl border border-border bg-card p-3 text-xs select-none cursor-grab touch-none active:cursor-grabbing',
+        'relative flex flex-col gap-2 rounded-2xl bg-card p-3 text-xs shadow-xs select-none cursor-grab touch-none active:cursor-grabbing',
         'transition-shadow hover:shadow-md min-w-[140px] max-w-[200px]',
         isDragging && 'opacity-40 ring-2 ring-primary',
         isDone && 'opacity-60',

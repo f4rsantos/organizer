@@ -93,14 +93,14 @@ export function KeyManagementPanel({
 
   if (recoveryCode) {
     return (
-      <div className="rounded-xl border border-border bg-card p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <RecoveryCodeDisplay t={t} recoveryCode={recoveryCode} onAcknowledge={reset} />
       </div>
     )
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium">{t.encManageTitle}</span>

@@ -242,7 +242,7 @@ export function KanbanCard({
         onClick={handleCardClick}
         onDoubleClick={() => setDetailOpen(true)}
         className={cn(
-          "relative rounded-xl border border-border bg-card p-3 space-y-2 select-none",
+          "relative rounded-2xl bg-card p-3.5 space-y-2 select-none shadow-xs",
           "transition-shadow hover:shadow-sm",
           isDragging && "opacity-40",
         )}

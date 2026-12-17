@@ -15,6 +15,9 @@ const DEFAULT_COLOR = '#6366f1'
 const BLOCK_GUTTER = 2
 const BLOCK_GUTTER_WIDE = 14
 const DRAG_STRIP_WIDTH = 8
+const EVENT_RADIUS = 8
+const NOTE_MIN_HEIGHT = 34
+const TIME_MIN_HEIGHT = 60
 
 function allDayItemsForDay(day, tasks, holidays) {
   const dayHolidays = holidays.filter(h => isWithinInterval(day, { start: parseISO(h.startDate), end: parseISO(h.endDate) }))
@@ -64,7 +67,8 @@ function EventBlock({ segment, onOpenEvent, gutter = BLOCK_GUTTER }) {
   const color = event.color ?? DEFAULT_COLOR
   const width = 100 / columnCount
   const blockHeight = ((endMinutes - startMinutes) / 60) * HOUR_HEIGHT
-  const showNote = Boolean(event.note) && blockHeight >= 34
+  const showNote = Boolean(event.note) && blockHeight >= NOTE_MIN_HEIGHT
+  const showTime = !allDay && blockHeight >= TIME_MIN_HEIGHT
   const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   const textColor = readableTextColor(color, { background: isDark ? '#1a1a1a' : '#ffffff' })
 
@@ -73,24 +77,30 @@ function EventBlock({ segment, onOpenEvent, gutter = BLOCK_GUTTER }) {
       onPointerDown={e => e.stopPropagation()}
       onClick={() => onOpenEvent?.(event)}
       title={event.title}
-      className="absolute overflow-hidden pl-1.5 pr-1 py-0.5 text-[10px] leading-tight cursor-pointer"
+      className="absolute overflow-hidden py-1 pr-1.5 pl-2 text-[11px] leading-tight cursor-pointer transition-[filter] hover:brightness-95"
       style={{
         top: (startMinutes / 60) * HOUR_HEIGHT,
         height: Math.max(18, ((endMinutes - startMinutes) / 60) * HOUR_HEIGHT),
         ...(allDay ? { backgroundImage: `repeating-linear-gradient(45deg, ${color}14 0 6px, transparent 6px 12px)` } : null),
         left: `calc(${column * width}% + ${gutter}px)`,
         width: `calc(${width}% - ${gutter * 2}px - ${DRAG_STRIP_WIDTH}px)`,
-        backgroundColor: color + '26',
+        backgroundColor: `color-mix(in oklab, ${color} 16%, var(--card))`,
+        boxShadow: `inset 3px 0 0 ${color}`,
         color: textColor,
-        borderLeft: `3px solid ${color}`,
-        borderTopLeftRadius: continuesBefore ? 0 : 3,
-        borderTopRightRadius: continuesBefore ? 0 : 3,
-        borderBottomLeftRadius: continuesAfter ? 0 : 3,
-        borderBottomRightRadius: continuesAfter ? 0 : 3,
+        borderTopLeftRadius: continuesBefore ? 0 : EVENT_RADIUS,
+        borderTopRightRadius: continuesBefore ? 0 : EVENT_RADIUS,
+        borderBottomLeftRadius: continuesAfter ? 0 : EVENT_RADIUS,
+        borderBottomRightRadius: continuesAfter ? 0 : EVENT_RADIUS,
       }}>
-      <span className="font-medium sticky top-0 block truncate">{event.title}</span>
+      <span className="sticky top-0 block truncate font-semibold">
+        {event.title}
+        {event.note && !showNote && <span className="font-normal text-muted-foreground"> · {event.note}</span>}
+      </span>
       {showNote && (
-        <span className="block truncate opacity-70">{event.note}</span>
+        <span className="block truncate text-muted-foreground">{event.note}</span>
+      )}
+      {showTime && (
+        <span className="mt-0.5 block truncate tabular-nums text-muted-foreground">{minutesToTime(startMinutes)}–{minutesToTime(endMinutes)}</span>
       )}
     </div>
   )

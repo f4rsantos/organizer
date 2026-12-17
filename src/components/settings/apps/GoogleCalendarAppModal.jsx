@@ -76,7 +76,7 @@ export function GoogleCalendarAppModal({ open, onOpenChange }) {
         </DialogHeader>
 
         {connected ? (
-          <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
             <div className="flex items-center gap-2">
               <div className="h-2 w-2 rounded-full bg-primary" />
               <span className="text-sm font-medium">{t.gcalConnected}</span>
