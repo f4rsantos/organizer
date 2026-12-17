@@ -5,7 +5,7 @@ export const es = {
     tasks: 'Tareas', kanban: 'Kanban', grades: 'Calificaciones', calendar: 'Calendario', focus: 'Enfoque', settings: 'Ajustes',
     guides: 'Guías',
     noSemester: 'Ningún semestre configurado', goToSettings: 'Ve a Ajustes para empezar.',
-    weekLabel: w => `Semana ${w}`, previousWeek: 'Semana anterior', nextWeek: 'Semana siguiente', decrease: 'Disminuir', increase: 'Aumentar', remove: 'Quitar', showNavigation: 'Mostrar navegación', done: 'completadas', timeToRelax: '¡Hora de relajarse!',
+    weekLabel: w => `Semana ${w}`, previousWeek: 'Semana anterior', nextWeek: 'Semana siguiente', decrease: 'Disminuir', increase: 'Aumentar', remove: 'Quitar', showNavigation: 'Mostrar navegación', moreActions: 'Más acciones', taskDeleted: 'Tarea eliminada', cardDeleted: 'Tarjeta eliminada', kanbanClearDone: "Borrar tarjetas hechas", kanbanDeleteAll: "Eliminar todas las tarjetas", done: 'completadas', timeToRelax: '¡Hora de relajarse!',
     addTask: 'Nueva tarea', task: 'Tarea', class: 'Asignatura', priority: 'Prioridad',
     editTask: 'Editar tarea', moveLeft: 'Mover a la izquierda', moveRight: 'Mover a la derecha', markDone: 'Marcar como hecha',
     calendarCreateNote: "Crear nota vinculada", calendarOpenNote: "Abrir nota vinculada",

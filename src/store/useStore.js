@@ -36,6 +36,11 @@ const DEFAULT_COLUMNS = [
   { id: 'col_done', title: 'Done', order: 2 },
 ]
 
+function insertAt(list, item, index) {
+  if (index === null || index < 0 || index > list.length) return [...list, item]
+  return [...list.slice(0, index), item, ...list.slice(index)]
+}
+
 function sortedColumns(state, boardId) {
   const cols = state.kanban?.[boardId]?.columns ?? DEFAULT_COLUMNS
   return sortByOrder(cols)
@@ -567,11 +572,11 @@ export const useStore = create((set, get) => ({
     notificationQueue: clearAllUnread(s.notificationQueue),
   })),
   removeTasks: ids => set(s => persist({ ...s, tasks: s.tasks.filter(t => !ids.includes(t.id)) })),
-  restoreTask: task => set(s => persist({
+  restoreTask: (task, index = null) => set(s => persist({
     ...s,
     tasks: s.tasks.some(t => t.id === task.id)
       ? s.tasks.map(t => t.id === task.id ? task : t)
-      : [...s.tasks, task],
+      : insertAt(s.tasks, task, index),
   })),
   deleteTask: id => set(s => persist({
     ...s,

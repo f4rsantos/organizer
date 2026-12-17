@@ -19,19 +19,19 @@ function ToastItem({ toast, onDismiss }) {
   return (
     <div
       className={cn(
-        'pointer-events-auto flex items-start gap-2 rounded-xl border border-border bg-background p-3 shadow-lg',
-        'animate-in slide-in-from-left-4 fade-in-0 duration-150',
+        'pointer-events-auto flex items-start gap-3 rounded-2xl bg-foreground px-4 py-3 text-background shadow-xl',
+        'animate-in fade-in-0 zoom-in-95 duration-(--dur-spring) ease-(--spring)',
       )}
       style={{ '--toast-auto-dismiss-ms': `${AUTO_DISMISS_MS}ms` }}
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium truncate">{toast.title}</p>
-        {toast.body && <p className="text-xs text-muted-foreground truncate">{toast.body}</p>}
+        {toast.body && <p className="text-xs text-background/70 truncate">{toast.body}</p>}
       </div>
       <button
         type="button"
         onClick={onDismiss}
-        className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+        className="shrink-0 text-background/60 hover:text-background transition-colors"
       >
         <X className="h-3.5 w-3.5" />
       </button>

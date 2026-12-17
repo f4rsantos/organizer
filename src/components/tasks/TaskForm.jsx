@@ -4,7 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Circle, CircleCheck, Mic } from 'lucide-react'
+import { BookOpen, CalendarDays, Clock, Flag, Layers, Mic, Repeat, Users } from 'lucide-react'
+import { DateChip, PopoverChip, Segmented, SelectChip, ToggleChip } from './TaskFormChips'
+import { formatDueDate } from '@/lib/dueDate'
+import { cn } from '@/lib/utils'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { weekDateRange } from '@/lib/semesterUtils'
@@ -12,6 +15,12 @@ import { parseTaskText } from '@/lib/parser/nlpParse'
 import { useSpeechInput } from '@/hooks/useSpeechInput'
 import { getMemberList, getMemberDisplayName } from '@/lib/collab/teamColors'
 import { useTeamUserId } from '@/hooks/useTeamIdentity'
+
+const REPEAT_FREQS = ['daily', 'weekly', 'monthly']
+
+function NestedOptions({ className, children }) {
+  return <div className={cn('ml-1 border-l-2 border-border pb-1 pl-4', className)}>{children}</div>
+}
 
 function dateToWeek(dateStr, semesterStartDate) {
   if (!dateStr || !semesterStartDate) return null
@@ -174,149 +183,106 @@ export function TaskForm({
     onDone?.()
   }
 
+  const repeatLabels = { daily: t.repeatFreqDaily, weekly: t.repeatFreqWeekly, monthly: t.repeatFreqMonthly }
   const weeks = Array.from({ length: weekCount }, (_, i) => i + 1)
+  const selectedClass = classes.find(c => c.id === form.classId) ?? null
+  const assignee = teamMembers.find(m => m.userId === form.assigneeUserId) ?? null
+  const priorityLabels = { high: t.high, medium: t.medium, low: t.low }
+  const weekDisplay = t.weekLabel(form.weekStart === form.weekEnd ? form.weekStart : `${form.weekStart}–${form.weekEnd}`)
+  const showTimes = taskTimesEnabled && form.views.calendar && form.dueDate
+  const calendarDisplay = form.views.calendar && form.startTime
+    ? [form.startTime, form.endTime].filter(Boolean).join(' – ')
+    : t.calendar
+  const weekOption = w => {
+    const r = rangeLabel(w)
+    return <SelectItem key={w} value={String(w)}>{r ? `W${w} · ${r.start}–${r.end}` : `W${w}`}</SelectItem>
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-      <div className="space-y-1.5">
-        <Label>{t.class}</Label>
-        <Select value={form.classId ?? '__other__'} onValueChange={v => { setTouched(x => ({ ...x, classId: true })); setForm(f => ({ ...f, classId: v === '__other__' ? null : v })) }}>
-          <SelectTrigger>
-            <span>{form.classId ? (classes.find(c => c.id === form.classId)?.name ?? t.other) : t.other}</span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__other__">{t.other}</SelectItem>
-            {classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="space-y-1.5">
-        <Label>{t.priority}</Label>
-        <Select value={form.priority ?? '__none__'} onValueChange={v => setForm(f => ({ ...f, priority: v === '__none__' ? null : v }))}>
-          <SelectTrigger>
-            <span>{{ '__none__': t.none, high: t.high, medium: t.medium, low: t.low }[form.priority ?? '__none__'] ?? t.none}</span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__none__">{t.none}</SelectItem>
-            <SelectItem value="high">{t.high}</SelectItem>
-            <SelectItem value="medium">{t.medium}</SelectItem>
-            <SelectItem value="low">{t.low}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+    <form onSubmit={handleSubmit} className="grid gap-4">
+      <div className="flex items-center gap-2 border-b border-border transition-colors focus-within:border-primary">
+        <input placeholder={t.whatNeedsDone} value={rawTitle} onChange={handleTitleChange} onBlur={handleTitleBlur} autoFocus
+          aria-label={t.task} data-focus-underline=""
+          className="min-w-0 flex-1 bg-transparent pt-2 pb-3 text-xl font-semibold tracking-tight outline-none placeholder:font-medium placeholder:text-ink-subtle md:text-[22px]" />
+        {speechSupported && (
+          <Button type="button" variant="ghost" size="icon"
+            className={isListening ? 'text-primary' : 'text-muted-foreground'}
+            aria-label={isListening ? t.voiceInputStopAria : t.voiceInputAria}
+            onClick={() => (isListening ? stopListening() : startListening())}>
+            <Mic className="h-4 w-4" />
+          </Button>
+        )}
       </div>
 
-      {teamMembers.length > 0 && (
-        <div className="space-y-1.5">
-          <Label>{t.collabAssignee ?? 'Assignee'}</Label>
-          <Select
-            value={form.assigneeUserId ?? '__none__'}
-            onValueChange={v => setForm(f => ({ ...f, assigneeUserId: v === '__none__' ? null : v }))}>
-            <SelectTrigger>
-              <span className="flex items-center gap-2">
-                {form.assigneeUserId && teamMembers.find(m => m.userId === form.assigneeUserId) && (
-                  <span
-                    className="h-2 w-2 rounded-full shrink-0"
-                    style={{ backgroundColor: teamMembers.find(m => m.userId === form.assigneeUserId)?.color }}
-                  />
-                )}
-                {form.assigneeUserId
-                  ? getMemberDisplayName(teamMembers.find(m => m.userId === form.assigneeUserId), userId, t)
-                  : (t.collabUnassigned ?? 'Unassigned')}
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__none__">{t.collabUnassigned ?? 'Unassigned'}</SelectItem>
-              {teamMembers.map(m => (
-                <SelectItem key={m.userId} value={m.userId}>
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="h-2 w-2 rounded-full shrink-0"
-                      style={{ backgroundColor: m.color }}
-                    />
-                    {getMemberDisplayName(m, userId, t)}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <SelectChip icon={BookOpen} dot={selectedClass?.color} isSet={Boolean(selectedClass)} label={t.class}
+          value={form.classId ?? '__other__'}
+          display={selectedClass?.name ?? t.class}
+          onValueChange={v => { setTouched(x => ({ ...x, classId: true })); setForm(f => ({ ...f, classId: v === '__other__' ? null : v })) }}>
+          <SelectItem value="__other__">{t.other}</SelectItem>
+          {classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+        </SelectChip>
 
-      <div className="space-y-1.5">
-        <Label>{t.task}</Label>
-        <div className="relative">
-          <Input placeholder={t.whatNeedsDone} value={rawTitle} onChange={handleTitleChange} onBlur={handleTitleBlur} autoFocus
-            className={speechSupported ? 'pr-9' : undefined} />
-          {speechSupported && (
-            <Button type="button" variant="ghost" size="icon-sm"
-              className={`absolute right-0.5 top-0.5 ${isListening ? 'text-primary' : 'text-muted-foreground'}`}
-              aria-label={isListening ? t.voiceInputStopAria : t.voiceInputAria}
-              onClick={() => (isListening ? stopListening() : startListening())}>
-              <Mic className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-      </div>
+        <DateChip icon={CalendarDays} value={form.dueDate} display={formatDueDate(form.dueDate)} placeholder={t.dueDate}
+          clearLabel={t.remove}
+          onChange={e => { setTouched(x => ({ ...x, dueDate: true })); handleDueDateChange(e) }} />
 
-      <button type="button" onClick={() => setForm(f => ({ ...f, views: { ...f.views, calendar: !f.views.calendar } }))}
-        className="w-full rounded-lg border border-border bg-secondary/30 px-3 py-2.5 text-left transition-colors hover:bg-secondary/50">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-sm text-foreground">{t.showOnCalendar}</span>
-          <span className="text-muted-foreground">
-            {form.views.calendar
-              ? <CircleCheck className="h-4 w-4 text-primary" />
-              : <Circle className="h-4 w-4" />}
-          </span>
-        </span>
-      </button>
+        <SelectChip icon={Flag} isSet={Boolean(form.priority)} label={t.priority}
+          value={form.priority ?? '__none__'}
+          display={priorityLabels[form.priority] ?? t.priority}
+          onValueChange={v => setForm(f => ({ ...f, priority: v === '__none__' ? null : v }))}>
+          <SelectItem value="__none__">{t.none}</SelectItem>
+          <SelectItem value="high">{t.high}</SelectItem>
+          <SelectItem value="medium">{t.medium}</SelectItem>
+          <SelectItem value="low">{t.low}</SelectItem>
+        </SelectChip>
 
-      <button type="button" onClick={handleRepeatToggle}
-        className="w-full rounded-lg border border-border bg-secondary/30 px-3 py-2.5 text-left transition-colors hover:bg-secondary/50">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-sm text-foreground">{t.repeat}</span>
-          <span className="text-muted-foreground">
-            {form.recurrence
-              ? <CircleCheck className="h-4 w-4 text-primary" />
-              : <Circle className="h-4 w-4" />}
-          </span>
-        </span>
-      </button>
-
-      {form.recurrence && (
-        <div className="grid grid-cols-2 gap-3 p-3 mt-1.5 rounded-lg border border-border/50 bg-secondary/20">
-          <div className="space-y-1.5">
-            <Label>{t.repeatFreqLabel}</Label>
-            <Select value={form.recurrence.freq} onValueChange={v => handleRecurrenceChange({ freq: v })}>
-              <SelectTrigger className="bg-background">
-                <span>{{ daily: t.repeatFreqDaily, weekly: t.repeatFreqWeekly, monthly: t.repeatFreqMonthly }[form.recurrence.freq]}</span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="daily">{t.repeatFreqDaily}</SelectItem>
-                <SelectItem value="weekly">{t.repeatFreqWeekly}</SelectItem>
-                <SelectItem value="monthly">{t.repeatFreqMonthly}</SelectItem>
-              </SelectContent>
+        <PopoverChip icon={Layers} label={`${t.fromWeek} · ${t.toWeek}`} display={weekDisplay}>
+          <div className="grid gap-1.5">
+            <Label>{t.fromWeek}</Label>
+            <Select value={String(form.weekStart)} onValueChange={handleWeekStart}>
+              <SelectTrigger className="w-full"><span>W{form.weekStart}</span></SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>{weeks.map(weekOption)}</SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
-            <Label>{t.repeatEvery(form.recurrence.freq)}</Label>
-            <Input type="number" min="1" value={localInterval}
-              onChange={e => setLocalInterval(e.target.value)}
-              onBlur={handleIntervalBlur}
-              className="bg-background" />
+          <div className="grid gap-1.5">
+            <Label>{t.toWeek}</Label>
+            <Select value={String(form.weekEnd)} onValueChange={handleWeekEnd}>
+              <SelectTrigger className="w-full"><span>W{form.weekEnd}</span></SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>{weeks.filter(w => w >= form.weekStart).map(weekOption)}</SelectContent>
+            </Select>
           </div>
-          <div className="col-span-2 min-w-0 space-y-1.5">
-            <Label>{t.repeatUntil}</Label>
-            <Input type="date" value={form.recurrence.until ?? ''}
-              onChange={e => handleRecurrenceChange({ until: e.target.value || null })}
-              className="bg-background" />
-          </div>
-        </div>
-      )}
+        </PopoverChip>
 
-      {taskTimesEnabled && form.views.calendar && form.dueDate && (
-        <div className="grid grid-cols-2 gap-3">
+        {teamMembers.length > 0 && (
+          <SelectChip icon={Users} dot={assignee?.color} isSet={Boolean(assignee)} label={t.collabAssignee}
+            value={form.assigneeUserId ?? '__none__'}
+            display={assignee ? getMemberDisplayName(assignee, userId, t) : t.collabUnassigned}
+            onValueChange={v => setForm(f => ({ ...f, assigneeUserId: v === '__none__' ? null : v }))}>
+            <SelectItem value="__none__">{t.collabUnassigned}</SelectItem>
+            {teamMembers.map(m => (
+              <SelectItem key={m.userId} value={m.userId}>
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: m.color }} />
+                  {getMemberDisplayName(m, userId, t)}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectChip>
+        )}
+
+        <ToggleChip icon={Clock} on={form.views.calendar}
+          onToggle={() => setForm(f => ({ ...f, views: { ...f.views, calendar: !f.views.calendar } }))}>
+          {calendarDisplay}
+        </ToggleChip>
+
+        <ToggleChip icon={Repeat} on={Boolean(form.recurrence)} onToggle={handleRepeatToggle}>
+          {form.recurrence ? repeatLabels[form.recurrence.freq] : t.repeat}
+        </ToggleChip>
+      </div>
+
+      {showTimes && (
+        <NestedOptions className="grid grid-cols-2 gap-3">
           <div className="min-w-0 space-y-1.5">
             <Label>{t.eventStartTime}</Label>
             <Input type="time" value={form.startTime}
@@ -327,36 +293,34 @@ export function TaskForm({
             <Input type="time" value={form.endTime} disabled={!form.startTime}
               onChange={e => setForm(f => ({ ...f, endTime: e.target.value }))} />
           </div>
-        </div>
+        </NestedOptions>
       )}
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="min-w-0 space-y-1.5">
-          <Label>{t.dueDate}</Label>
-          <Input type="date" value={form.dueDate} onChange={e => { setTouched(x => ({ ...x, dueDate: true })); handleDueDateChange(e) }} />
-        </div>
-        <div className="min-w-0 space-y-1.5">
-          <Label>{t.fromWeek}</Label>
-          <Select value={String(form.weekStart)} onValueChange={handleWeekStart}>
-            <SelectTrigger><span>W{form.weekStart}</span></SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>{weeks.map(w => {
-              const r = rangeLabel(w)
-              return <SelectItem key={w} value={String(w)}>{r ? `W${w} · ${r.start}–${r.end}` : `W${w}`}</SelectItem>
-            })}</SelectContent>
-          </Select>
-        </div>
-        <div className="min-w-0 space-y-1.5">
-          <Label>{t.toWeek}</Label>
-          <Select value={String(form.weekEnd)} onValueChange={handleWeekEnd}>
-            <SelectTrigger><span>W{form.weekEnd}</span></SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>{weeks.filter(w => w >= form.weekStart).map(w => {
-              const r = rangeLabel(w)
-              return <SelectItem key={w} value={String(w)}>{r ? `W${w} · ${r.start}–${r.end}` : `W${w}`}</SelectItem>
-            })}</SelectContent>
-          </Select>
-        </div>
+      {form.recurrence && (
+        <NestedOptions className="grid gap-3">
+          <Segmented label={t.repeatFreqLabel} value={form.recurrence.freq}
+            onChange={freq => handleRecurrenceChange({ freq })}
+            options={REPEAT_FREQS.map(freq => ({ value: freq, label: repeatLabels[freq] }))} />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0 space-y-1.5">
+              <Label>{t.repeatEvery(form.recurrence.freq)}</Label>
+              <Input type="number" min="1" value={localInterval}
+                onChange={e => setLocalInterval(e.target.value)}
+                onBlur={handleIntervalBlur} />
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <Label>{t.repeatUntil}</Label>
+              <Input type="date" value={form.recurrence.until ?? ''}
+                onChange={e => handleRecurrenceChange({ until: e.target.value || null })} />
+            </div>
+          </div>
+        </NestedOptions>
+      )}
+
+      <div className="flex justify-end gap-2 pt-1">
+        {onDone && <Button type="button" variant="ghost" onClick={onDone}>{t.cancel}</Button>}
+        <Button type="submit">{submitLabel ?? t.addTaskBtn}</Button>
       </div>
-      <Button type="submit" className="w-full">{submitLabel ?? t.addTaskBtn}</Button>
     </form>
   )
 }

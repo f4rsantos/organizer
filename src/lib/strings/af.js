@@ -39,7 +39,7 @@ export const af = {
     tasks: 'Take', kanban: 'Kanban', grades: 'Punte', calendar: 'Kalender', focus: 'Fokus', settings: 'Instellings',
     guides: 'Gidse',
     noSemester: 'Geen semester opgestel nie', goToSettings: 'Gaan na Instellings om te begin.',
-    weekLabel: w => `Week ${w}`, previousWeek: 'Vorige week', nextWeek: 'Volgende week', decrease: 'Verminder', increase: 'Vermeerder', remove: 'Verwyder', showNavigation: 'Wys navigasie', done: 'klaar', timeToRelax: 'Tyd om te ontspan!',
+    weekLabel: w => `Week ${w}`, previousWeek: 'Vorige week', nextWeek: 'Volgende week', decrease: 'Verminder', increase: 'Vermeerder', remove: 'Verwyder', showNavigation: 'Wys navigasie', moreActions: 'Meer aksies', taskDeleted: 'Taak geskrap', cardDeleted: 'Kaart geskrap', kanbanClearDone: "Maak voltooide kaarte skoon", kanbanDeleteAll: "Skrap alle kaarte", done: 'klaar', timeToRelax: 'Tyd om te ontspan!',
     addTask: 'Nuwe taak', task: 'Taak', class: 'Klas', priority: 'Prioriteit',
     editTask: 'Wysig taak', moveLeft: 'Skuif links', moveRight: 'Skuif regs', markDone: 'Merk klaar',
     calendarCreateNote: 'Skep gekoppelde nota', calendarOpenNote: 'Open gekoppelde nota',

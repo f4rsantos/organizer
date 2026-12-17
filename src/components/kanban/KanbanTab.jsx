@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, Trash2, User, Users, X } from "lucide-react";
+import { BookOpen, CheckCircle2, MoreHorizontal, Trash2, User, Users, X } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStrings } from "@/lib/strings";
 import { KanbanBoard } from "./KanbanBoard";
@@ -7,6 +7,7 @@ import { KanbanBoardSkeleton } from "./KanbanBoardSkeleton";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { MultiSelectFilter, MultiSelectItem } from "./MultiSelectFilter";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { ALL_VALUE } from "@/lib/multiSelectFilter";
 import { useMergedKanbanBoard } from "@/hooks/useMergedKanbanBoard";
 import { useCollabActions } from "@/hooks/useCollabActions";
@@ -217,7 +218,7 @@ export function KanbanTab() {
 
   return (
     <div className="flex flex-col h-tab-pane py-4 gap-4 md:pt-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0 px-4 md:px-8">
+      <div className="flex items-start justify-between gap-2 shrink-0 px-4 md:px-8">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
           {teams.length > 0 && (
             <MultiSelectFilter
@@ -307,28 +308,11 @@ export function KanbanTab() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 text-xs gap-1"
-            onClick={() => setConfirm("done")}
-            title={t.clearDoneTitle}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span className="capitalize">{t.done}</span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 text-xs gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
-            onClick={() => setConfirm("all")}
-            title={t.wipeAllTitle}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span className="capitalize">{t.all ?? "All"}</span>
-          </Button>
-        </div>
+        <BoardActionsMenu
+          t={t}
+          onClearDone={() => setConfirm("done")}
+          onDeleteAll={() => setConfirm("all")}
+        />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto md:overflow-y-hidden md:overflow-x-auto flex px-4 md:px-8 has-[[data-kanban-banded]]:md:overflow-y-auto">
@@ -358,5 +342,23 @@ export function KanbanTab() {
         onConfirm={handleWipeAll}
       />
     </div>
+  );
+}
+
+function BoardActionsMenu({ t, onClearDone, onDeleteAll }) {
+  return (
+    <Menu>
+      <MenuTrigger
+        aria-label={t.moreActions}
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground data-popup-open:bg-card"
+      >
+        <MoreHorizontal className="h-4 w-4" />
+      </MenuTrigger>
+      <MenuContent>
+        <MenuItem icon={CheckCircle2} onClick={onClearDone}>{t.kanbanClearDone}</MenuItem>
+        <MenuSeparator />
+        <MenuItem icon={Trash2} danger onClick={onDeleteAll}>{t.kanbanDeleteAll}</MenuItem>
+      </MenuContent>
+    </Menu>
   );
 }

@@ -34,6 +34,7 @@ import { BreakActivityHost } from '@/components/breakActivity/BreakActivityHost'
 import { useTodayLanding } from '@/apps/today/useTodayLanding'
 import { SpotlightOverlay } from '@/apps/quickAction/SpotlightOverlay'
 import { QuickActionUndoToast } from '@/components/tasks/quickAction/QuickActionUndoToast'
+import { UndoToast } from '@/components/common/UndoToast'
 import { NotificationsHost } from '@/components/notifications/NotificationsHost'
 import { CollabAliasPromptModal } from '@/components/collab/CollabAliasPromptModal'
 import { SyncRulesUpdateHost } from '@/components/settings/SyncRulesUpdateHost'
@@ -374,6 +375,7 @@ export default function App() {
       {showStorageWarning && <StorageWarningModal onDismiss={() => setShowStorageWarning(false)} />}
       <SpotlightOverlay open={spotlightOpen} onClose={() => setSpotlightOpen(false)} />
       <QuickActionUndoToast />
+      <UndoToast />
       <NotificationsHost />
       <CollabAliasPromptModal />
       <SyncRulesUpdateHost syncStatus={syncStatus} onResolved={pullNow} />
