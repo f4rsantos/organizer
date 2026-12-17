@@ -374,26 +374,27 @@ export function NotesTab() {
     <div className="relative flex flex-col md:flex-row h-tab-pane">
       <aside className={cn('w-full min-h-0 flex-1 flex-col border-border/50 md:w-auto md:border-r',
         selected ? 'hidden' : 'flex')}>
-        <div className="p-3 flex items-center gap-2 shrink-0">
+        <h1 className="shrink-0 px-4 pt-6 text-2xl font-semibold tracking-tight md:px-8 md:pt-10">{t.notes}</h1>
+        <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-3 md:px-8">
           <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-            <Input value={query} placeholder={t.notesSearch} className="h-8 pl-8" onChange={e => setQuery(e.target.value)} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input value={query} placeholder={t.notesSearch} className="h-10 rounded-full pl-9" onChange={e => setQuery(e.target.value)} />
           </div>
-          <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground" title={t.notesNewFolder}
+          <Button size="icon" variant="ghost" className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground" title={t.notesNewFolder} aria-label={t.notesNewFolder}
             onClick={() => addNoteFolder(t.notesNewFolder, !searching ? mosaicFolderId : null)}>
             <FolderPlus className="h-4 w-4" />
           </Button>
         </div>
-        <div className="px-3 pb-2 shrink-0 flex items-center gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-2 px-4 pb-2 md:px-8">
           <button onClick={() => setShowArchived(v => !v)}
-            className={cn('flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
-              showArchived ? 'bg-primary/10 border-primary/40 text-primary' : 'border-border/60 text-muted-foreground hover:bg-secondary')}>
+            className={cn('flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors',
+              showArchived ? 'bg-accent text-accent-foreground' : 'text-muted-foreground ring-1 ring-inset ring-border hover:bg-card')}>
             <Archive className="h-3.5 w-3.5" />
             {t.notesArchived}
-            {archivedCount > 0 && <span className="text-[10px] opacity-70">({archivedCount})</span>}
+            {archivedCount > 0 && <span className="tabular-nums opacity-70">{archivedCount}</span>}
           </button>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-2 pb-2 space-y-1">
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 space-y-1 md:px-8">
           {showArchived ? (
             <div>
               {filtered.length > 0 ? (

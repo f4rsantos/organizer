@@ -1,15 +1,19 @@
-import { Check, Kanban, MoreHorizontal, Share2, Trash2 } from 'lucide-react'
+import { Check, Clock, Kanban, MoreHorizontal, Share2, Trash2, TriangleAlert } from 'lucide-react'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
 import { cn } from '@/lib/utils'
 
 const BADGE_TONES = {
   danger: 'bg-danger-soft text-destructive',
+  due: 'bg-due-soft text-foreground',
   neutral: 'bg-secondary text-muted-foreground',
 }
+const BADGE_ICONS = { danger: TriangleAlert, due: Clock }
 
 export function TaskBadge({ tone = 'neutral', children }) {
+  const Icon = BADGE_ICONS[tone]
   return (
-    <span className={cn('inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium', BADGE_TONES[tone])}>
+    <span className={cn('inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-medium', BADGE_TONES[tone])}>
+      {Icon && <Icon className="h-3 w-3" />}
       {children}
     </span>
   )

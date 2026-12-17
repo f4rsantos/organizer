@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { lessonTableRows } from '../../../src/lib/classes/lessonTable.js'
+import { lessonTableRows, groupRowsByWeek } from '../../../src/lib/classes/lessonTable.js'
 
 const STEPS = [{ id: 'attend' }, { id: 'slides' }]
 const CALC = { id: 'c1', name: 'Cálculo' }
@@ -47,5 +47,20 @@ describe('lessonTableRows', () => {
     ] }]
     const rows = lessonTableRows(summaries, STEPS, { classId: 'all', type: 'all', status: 'all', sort: { key: 'number', dir: 'asc' } })
     expect(rows.map(row => row.session.key)).toEqual(['y', 'w', 'x', 'z'])
+  })
+})
+
+describe('groupRowsByWeek', () => {
+  const row = date => ({ session: { date } })
+  const weekOf = date => ({ '2026-12-16': 12, '2026-12-14': 12, '2026-12-10': 11, '2026-12-17': 12 })[date] ?? null
+
+  it('splits rows into runs that share a week, keeping their order', () => {
+    const rows = [row('2026-12-16'), row('2026-12-14'), row('2026-12-10')]
+    expect(groupRowsByWeek(rows, weekOf).map(g => [g.week, g.rows.length])).toEqual([[12, 2], [11, 1]])
+  })
+
+  it('starts a new run when the week returns after another', () => {
+    const rows = [row('2026-12-16'), row('2026-12-10'), row('2026-12-17')]
+    expect(groupRowsByWeek(rows, weekOf).map(g => g.week)).toEqual([12, 11, 12])
   })
 })

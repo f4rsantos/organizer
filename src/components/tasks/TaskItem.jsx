@@ -13,7 +13,7 @@ import { useCollabActions } from '@/hooks/useCollabActions'
 import { useMergedKanbanBoard } from '@/hooks/useMergedKanbanBoard'
 import { useWeekContext } from '@/hooks/useWeekContext'
 import { useCompactActions } from '@/hooks/useCompactActions'
-import { formatDueDate } from '@/lib/dueDate'
+import { dueStatus, formatDueDate } from '@/lib/dueDate'
 import { getMemberColor } from '@/lib/collab/teamColors'
 import { useTeamUserId, entityTeamId } from '@/hooks/useTeamIdentity'
 
@@ -21,7 +21,10 @@ const FREE_BOARD_ID = '__free__'
 const PRIORITY_LABEL_KEYS = { high: 'high', medium: 'medium', low: 'low' }
 
 function rowBadge(task, done, t) {
-  if (task.carriedOver && !done) return { tone: 'danger', label: t.taskOverduePill }
+  if (done) return null
+  const status = task.carriedOver ? 'overdue' : dueStatus(task.dueDate, new Date())
+  if (status === 'overdue') return { tone: 'danger', label: t.taskOverduePill }
+  if (status === 'soon') return { tone: 'due', label: t.taskDueSoonPill }
   const key = PRIORITY_LABEL_KEYS[task.priority]
   if (key) return { tone: 'neutral', label: t[key] }
   return null
@@ -242,9 +245,13 @@ export function TaskItem({ task }) {
             <span className={cn('truncate text-sm leading-snug', isDoneShared ? 'text-ink-subtle line-through decoration-1' : 'font-semibold')}>
               {task.title}
             </span>
-            <TaskMetaLine facts={facts} assignee={assigneeBadge} />
+            {(facts.length > 0 || assigneeBadge || badge) && (
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <TaskMetaLine facts={facts} assignee={assigneeBadge} />
+                {badge && <TaskBadge tone={badge.tone}>{badge.label}</TaskBadge>}
+              </span>
+            )}
           </div>
-          {badge && <TaskBadge tone={badge.tone}>{badge.label}</TaskBadge>}
           <TaskActionsMenu
             t={t}
             open={menuOpen}

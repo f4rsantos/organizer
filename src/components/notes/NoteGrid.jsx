@@ -145,22 +145,15 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
 
   return (
     <div ref={setNodeRef} style={style}
-      className={cn('group relative h-36 rounded-2xl transition-all duration-200',
+      className={cn('group relative h-24 rounded-2xl transition-all duration-200',
         isDragging && 'opacity-25 border-2 border-dashed border-border')}>
 
-      <div className={cn(
-        'absolute -top-3 left-0 h-3.5 w-24 rounded-t-lg border-t border-l border-r z-10 transition-colors',
-        'after:absolute after:-bottom-[2px] after:left-0 after:right-0 after:h-[3px] after:z-20 after:content-[""]',
-        isDropInside
-          ? 'border-primary/60 bg-primary/15 after:bg-primary/15'
-          : 'border-transparent bg-card after:bg-card'
-      )} />
 
       <div
         {...attributes} {...listeners}
         onClick={() => !editing && !isDragging && onOpen(folder.id)}
         className={cn(
-          'relative flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl rounded-tl-none border p-3.5 text-left transition-[background-color,box-shadow] select-none',
+          'relative flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border p-3.5 text-left transition-[background-color,box-shadow] select-none',
           isDropInside
             ? 'border-primary/60 bg-primary/15 shadow-md ring-2 ring-primary/20'
             : 'border-transparent bg-card hover:shadow-md'
@@ -170,7 +163,7 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
           <Folder className={cn('h-4 w-4 transition-colors', isDropInside ? 'text-primary' : 'text-muted-foreground/60')} />
         </div>
 
-        <div className="my-auto py-1">
+        <div className="mt-auto">
           {editing ? (
             <Input
               value={name}
@@ -187,14 +180,14 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
               }}
             />
           ) : (
-            <h3 className={cn('font-semibold text-sm md:text-base tracking-tight line-clamp-2 leading-snug transition-colors',
+            <h3 className={cn('font-semibold text-sm tracking-tight line-clamp-1 leading-snug transition-colors',
               isDropInside ? 'text-primary' : 'text-foreground')}>
               {folder.name}
             </h3>
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-1 border-t border-border/30 text-[10px] text-muted-foreground/60">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span className="truncate">{countLabel}</span>
 
           {!editing && (
@@ -228,7 +221,6 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
 }
 
 function NoteTile({ note, selected, onSelect, onDelete, deletable, folderLabel, teamLabel, draggable, t }) {
-  const KindIcon = note.kind === 'canvas' ? Pencil : FileText
   const isSharedRemote = Boolean(note.sharedMeta?.remote)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: note.id, data: { type: 'note', note }, disabled: !draggable,
@@ -251,7 +243,7 @@ function NoteTile({ note, selected, onSelect, onDelete, deletable, folderLabel, 
           : 'bg-card hover:shadow-md',
       )}>
       <span className="flex items-center gap-1.5">
-        <KindIcon className="h-3 w-3 shrink-0 text-muted-foreground/50" />
+        {note.kind === 'canvas' && <Pencil className="h-3 w-3 shrink-0 text-muted-foreground/50" />}
         <span className="flex-1 truncate text-sm font-semibold">{note.title || t.notesNew}</span>
         {isSharedRemote && <Users className="h-3 w-3 shrink-0 text-muted-foreground/60" />}
         {note.favorite && <Star className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" />}
@@ -303,7 +295,7 @@ export function NoteGrid({
     <div>
       {!flat && <Breadcrumb trail={trail} onNavigate={onOpenFolder} dragging={Boolean(active)} t={t} />}
       <SortableContext items={gridItems.map(item => item.id)} strategy={rectSortingStrategy}>
-        <div className="pt-3.5 grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 items-start gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {gridItems.map(item => (
             item.itemType === 'folder' ? (
               <FolderTile
