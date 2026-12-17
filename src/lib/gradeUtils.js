@@ -160,3 +160,11 @@ export function parseGradeInput(raw, { min, max } = {}) {
   if (Number.isFinite(max)) value = Math.min(max, value)
   return value
 }
+
+export function failingFirst(classes, scoreOf, passThreshold) {
+  const isFailing = cls => {
+    const score = scoreOf(cls)
+    return score !== null && score !== undefined && score < passThreshold
+  }
+  return [...classes.filter(isFailing), ...classes.filter(cls => !isFailing(cls))]
+}

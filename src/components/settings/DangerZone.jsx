@@ -4,6 +4,15 @@ import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
+function QuietLink({ onClick, children }) {
+  return (
+    <button type="button" onClick={onClick}
+      className="rounded-full px-1 py-1.5 text-sm text-destructive/80 underline-offset-4 transition-colors hover:text-destructive hover:underline">
+      {children}
+    </button>
+  )
+}
+
 export function DangerZone({ semesterId }) {
   const [dialog, setDialog] = useState(null)
   const deleteSemester = useStore(s => s.deleteSemester)
@@ -15,26 +24,10 @@ export function DangerZone({ semesterId }) {
   const t = useStrings(lang)
 
   return (
-    <div className="space-y-2 rounded-2xl border border-destructive/30 p-4">
-      <p className="text-xs font-semibold text-destructive uppercase tracking-wider">{t.dangerZone}</p>
-      {pomodoroEnabled && (
-        <div className="space-y-2">
-          <Button variant="outline" size="sm" className="w-full text-destructive border-destructive/40 hover:bg-destructive/10"
-            onClick={() => setDialog('pomodoros')}>
-            {t.clearPomodoros}
-          </Button>
-          {pomodoroTrackStats && (
-            <Button variant="outline" size="sm" className="w-full text-destructive border-destructive/40 hover:bg-destructive/10"
-              onClick={() => setDialog('stats')}>
-              {t.pomodoroEraseStats}
-            </Button>
-          )}
-        </div>
-      )}
-      <Button variant="outline" size="sm" className="w-full text-destructive border-destructive/40 hover:bg-destructive/10"
-        onClick={() => setDialog('semester')}>
-        {t.deleteSemester}
-      </Button>
+    <div className="grid justify-items-start gap-0.5 px-2">
+      {pomodoroEnabled && <QuietLink onClick={() => setDialog('pomodoros')}>{t.clearPomodoros}</QuietLink>}
+      {pomodoroEnabled && pomodoroTrackStats && <QuietLink onClick={() => setDialog('stats')}>{t.pomodoroEraseStats}</QuietLink>}
+      <QuietLink onClick={() => setDialog('semester')}>{t.deleteSemester}</QuietLink>
 
       <ConfirmDialog open={dialog === 'pomodoros'} onOpenChange={v => !v && setDialog(null)}
         title={t.clearPomodorosTitle} description={t.clearPomodorosDesc}

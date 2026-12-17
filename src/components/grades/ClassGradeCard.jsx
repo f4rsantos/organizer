@@ -1,4 +1,6 @@
-import { Card, CardContent } from '@/components/ui/card'
+import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { accumulatedScore, formatGrade, gradeScaleOf, gradedFraction, passThresholdOf } from '@/lib/gradeUtils'
@@ -8,6 +10,7 @@ import { GradeProgressBar } from './GradeProgressBar'
 import { useGradeHandlers } from './useGradeHandlers'
 
 export function ClassGradeCard({ cls, semId, gradeData }) {
+  const [open, setOpen] = useState(false)
   const setGradeComponents = useStore(s => s.setGradeComponents)
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
@@ -20,40 +23,45 @@ export function ClassGradeCard({ cls, semId, gradeData }) {
 
   const gradedPct = Math.round(gradedFraction(components) * 100)
 
+  const failing = score !== null && score < passThreshold
+  const hasComponents = components.length > 0
+
   return (
-    <Card className="h-full py-0">
-      <CardContent className="flex flex-1 flex-col p-5">
-        <div className="mb-3 flex items-start gap-3">
-          <div className="mt-1.5 h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: cls.color }} />
-          <div className="flex-1 min-w-0">
-            <p className="truncate font-semibold leading-snug">{cls.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {cls.ects} ECTS
-              {components.length > 0 && ` · ${t.pctDone(gradedPct)}`}
-            </p>
-          </div>
-          <span className={`text-3xl font-semibold tracking-tight tabular-nums leading-none ${score !== null && score < passThreshold ? 'text-destructive' : 'text-foreground'}`}>
-            {formatGrade(score)}
+    <article className="rounded-3xl bg-card">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}
+        className="flex w-full items-center gap-3 rounded-3xl px-5 pt-4 pb-3 text-left">
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold leading-snug">{cls.name}</span>
+          <span className="block text-xs text-muted-foreground">
+            {cls.ects} ECTS{hasComponents && ` · ${t.pctDone(gradedPct)}`}
           </span>
-        </div>
+        </span>
+        <span className={cn('text-[1.375rem] font-semibold leading-none tracking-tight tabular-nums', failing ? 'text-destructive' : 'text-foreground')}>
+          {formatGrade(score)}
+        </span>
+        <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-spring) ease-(--spring)', open && 'rotate-180')} />
+      </button>
+
+      <div className="grid gap-3 px-5 pb-4">
         {score !== null && (
-          <div className="mb-3">
-            <GradeProgressBar score={score} scale={scale} color={cls.color} failing={score < passThreshold} target={gradeData?.targetGrade ?? passThreshold} />
-          </div>
+          <GradeProgressBar score={score} scale={scale} failing={failing} target={gradeData?.targetGrade ?? passThreshold} />
         )}
+        {hasComponents && <NeededGradePanel semId={semId} classId={cls.id} gradeData={gradeData} editable={open} />}
+      </div>
 
-        {components.length === 0
-          ? <p className="text-xs text-muted-foreground py-2">{t.noGradeComponents}</p>
-          : components.map(c => (
-              <GradeComponentRow key={c.id ?? c.name} component={c} onChange={updateGrade}
-                onAddSub={addSubcomponent} onRemoveSub={removeSubcomponent} onSubGradeChange={updateSubGrade}
-                onSubWeightChange={updateSubWeight}
-              />
-            ))
-        }
-
-        <NeededGradePanel semId={semId} classId={cls.id} gradeData={gradeData} open={components.length > 0} />
-      </CardContent>
-    </Card>
+      {open && (
+        <div className="border-t border-border px-5 pb-2">
+          {hasComponents
+            ? components.map(c => (
+                <GradeComponentRow key={c.id ?? c.name} component={c} onChange={updateGrade}
+                  onAddSub={addSubcomponent} onRemoveSub={removeSubcomponent} onSubGradeChange={updateSubGrade}
+                  onSubWeightChange={updateSubWeight}
+                />
+              ))
+            : <p className="py-3 text-sm text-muted-foreground">{t.noGradeComponents}</p>}
+        </div>
+      )}
+    </article>
   )
 }
