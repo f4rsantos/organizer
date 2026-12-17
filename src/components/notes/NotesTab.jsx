@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useRef } from 'react'
 import { Plus, FolderPlus, Archive, FileText, StickyNote, Search } from 'lucide-react'
 import { DndContext, DragOverlay, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { Button } from '@/components/ui/button'
+import { FloatingAddButton } from '@/components/common/FloatingAddButton'
 import { Input } from '@/components/ui/input'
 import { useStore } from '@/store/useStore'
 import { useMergedNotes } from '@/hooks/useMergedNotes'
@@ -457,10 +458,8 @@ export function NotesTab() {
       </main>
 
       {!selected && (
-        <Button size="icon" className="absolute bottom-6 right-6 z-20 h-12 w-12 rounded-full shadow-lg"
-          title={t.notesNew} onClick={() => create('text')}>
-          <Plus className="h-5 w-5" />
-        </Button>
+        <FloatingAddButton label={t.notesNew} onClick={() => create('text')}
+          className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" />
       )}
 
       <ConfirmDialog

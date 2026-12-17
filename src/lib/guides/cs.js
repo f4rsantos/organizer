@@ -15,7 +15,7 @@ export const cs = {
       title: 'Úkoly',
       summary: 'Vše, co má termín tento týden, seřazené podle předmětu.',
       body: [
-        'Úkoly zobrazují vždy jeden týden, seskupený podle předmětu, ke kterému úkol patří. Každé záhlaví předmětu nese kroužek ukazující, jak daleko jste, a vyprázdnění celého týdne spustí konfety. Šipky nahoře přepínají mezi týdny a záhlaví uvádí i případný svátek spadající do daného týdne.',
+        'Úkoly zobrazují vždy jeden týden, seskupený podle předmětu, ke kterému úkol patří. Každé záhlaví předmětu nese kroužek ukazující, jak daleko jste, a vyprázdnění celého týdne spustí konfety. Šipky pod kroužkem postupu přepínají mezi týdny a záhlaví uvádí i případný svátek spadající do daného týdne.',
         'Stiskněte kulaté tlačítko + pro otevření formuláře. Nahoře vyplňte Předmět a Prioritu, poté název. Můžete psát i přirozeně: napište "esej z matematiky zítra" a po opuštění pole se vám sám doplní předmět i termín. Doplní jen ta pole, která jste si nenastavili sami.',
         'Dvě datová pole plní odlišné úkoly. Termín umístí úkol do kalendáře a spouští upozornění na dnešní termín. Od týdne a Do týdne určují, ve kterých týdnech seznamu Úkolů se úkol zobrazí. Nastavení termínu automaticky posune rozsah týdnů tak, aby odpovídal, ale jen dokud si týden nezvolíte sami — poté zůstane vaše volba.',
         'Zapněte Opakování pro něco pravidelného. Zvolte Denně, Týdně nebo Měsíčně, pomocí Každý nastavte řidší opakování (například každé 2 týdny) a volitelně nastavte Do kdy pro jeho zastavení. Každý výskyt se odškrtává samostatně, takže dokončení tohoto týdne nechá příští týden nedotčený.',

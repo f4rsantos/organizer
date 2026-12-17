@@ -76,7 +76,7 @@ export function RulesBox({ label, snippet = RULES_SNIPPET }) {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-secondary/40 p-3 min-w-0">
+    <div className="rounded-2xl border border-border bg-secondary/60 p-3 min-w-0">
       <div className="flex items-center justify-between gap-2 mb-2">
         <p className="text-xs font-medium">{label}</p>
         <Button

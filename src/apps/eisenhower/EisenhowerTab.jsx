@@ -139,7 +139,7 @@ function Quadrant({ quadrant, tasks, classById, t, customLabel, onAddTask, onEdi
   return (
     <div ref={setNodeRef}
       style={style}
-      className={cn('flex flex-col rounded-xl border p-3 transition-colors overflow-hidden', !isCustom && quadrant.tint, isOver && 'ring-2 ring-primary/40')}>
+      className={cn('flex flex-col rounded-3xl border p-3.5 transition-colors overflow-hidden', !isCustom && quadrant.tint, isOver && 'ring-2 ring-primary/40')}>
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className={cn('h-2.5 w-2.5 rounded-full shrink-0', !isCustom && quadrant.dotColor)} style={dotStyle} />
@@ -169,7 +169,7 @@ function UnsortedTray({ tasks, classById, t, onEditTask, onDeleteTask, onToggleD
   const { setNodeRef, isOver } = useDroppable({ id: UNSORTED_ID })
   return (
     <div ref={setNodeRef}
-      className={cn('flex flex-col rounded-xl border border-border bg-secondary/30 p-3 min-h-48 transition-colors', isOver && 'ring-2 ring-primary/40')}>
+      className={cn('flex flex-col rounded-3xl bg-secondary p-3.5 min-h-48 transition-colors', isOver && 'ring-2 ring-primary/40')}>
       <div className="flex items-center gap-2 mb-2">
         <p className="text-xs font-semibold text-muted-foreground">{t.eisenhowerUnsorted}</p>
         {tasks.length > 0 && <span className="text-[10px] text-muted-foreground/60">({tasks.length})</span>}

@@ -147,7 +147,7 @@ function TeamRow({ team, t, isHost, userId, runtimeTeam, onGenerateInvite, onDel
   const roleLabel = isHost ? t.collabRoleHost : t.collabRoleMember
 
   return (
-    <div className="rounded-lg border border-border p-3">
+    <div className="rounded-2xl border border-border p-3.5">
       {editing
         ? (
           <div className="space-y-3">

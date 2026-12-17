@@ -8,11 +8,11 @@ export function PillSwitch({ options, value, onChange, className, optionClassNam
   return (
     <div
       role="radiogroup"
-      className={cn('relative grid rounded-full bg-muted/60 p-0.5', className)}
+      className={cn('relative grid rounded-full bg-secondary p-0.5', className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       <div
-        className="absolute inset-y-0.5 rounded-full bg-background shadow-sm transition-transform duration-200 ease-out"
+        className="absolute inset-y-0.5 rounded-full bg-card shadow-sm transition-transform duration-(--dur-spring) ease-(--spring) motion-reduce:transition-none"
         style={{
           left: TRACK_PADDING_PX,
           width: `calc((100% - ${TRACK_PADDING_PX * 2}px) / ${options.length})`,

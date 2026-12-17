@@ -9,8 +9,8 @@ export function DragOverlayItem({ item, count, width, height, t }) {
   if (isFolder) {
     const countLabel = formatFolderNoteCount(count, t)
     return (
-      <div style={style} className="relative h-36 rounded-xl rounded-tl-none border border-border/70 bg-card p-3 shadow-2xl pointer-events-none flex flex-col justify-between text-left opacity-95 select-none ring-1 ring-border/30">
-        <div className="absolute -top-3 left-0 h-3.5 w-24 rounded-t-lg border-t border-l border-r border-border/70 bg-card z-10 after:absolute after:-bottom-[2px] after:left-0 after:right-0 after:h-[3px] after:bg-card after:z-20 after:content-['']" />
+      <div style={style} className="relative h-36 rounded-2xl rounded-tl-none border border-transparent bg-card p-3.5 shadow-2xl pointer-events-none flex flex-col justify-between text-left opacity-95 select-none ring-1 ring-border/30">
+        <div className="absolute -top-3 left-0 h-3.5 w-24 rounded-t-lg border-t border-l border-r border-transparent bg-card z-10 after:absolute after:-bottom-[2px] after:left-0 after:right-0 after:h-[3px] after:bg-card after:z-20 after:content-['']" />
         <div className="flex items-center">
           <Folder className="h-4 w-4 text-muted-foreground/60" />
         </div>

@@ -15,9 +15,7 @@ const AURORA_FADE = [
 export function GlassPanel({ className, children }) {
   return (
     <div className={cn(
-      'relative overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-2xl backdrop-saturate-150',
-      'shadow-[inset_0_1px_0_0_rgb(255_255_255/0.6),0_10px_28px_-22px_rgb(0_0_0/0.25)]',
-      'dark:bg-card/60 dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.05),0_10px_28px_-22px_rgb(0_0_0/0.6)]',
+      'relative overflow-hidden rounded-3xl bg-card',
       className,
     )}>
       {children}
@@ -27,7 +25,7 @@ export function GlassPanel({ className, children }) {
 
 export function GlassList({ className, children }) {
   return (
-    <GlassPanel className={cn('divide-y divide-border/60', className)}>
+    <GlassPanel className={cn('divide-y divide-border', className)}>
       {children}
     </GlassPanel>
   )

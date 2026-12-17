@@ -21,7 +21,7 @@ export function CollabGuideModal({ open, onOpenChange, onEnable, confirmLabel })
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain -mx-4 px-4 space-y-3 text-sm">
           <p className="text-muted-foreground">{t.collabGuideIntro}</p>
-          <div className="rounded-lg border border-border bg-secondary/40 p-3">
+          <div className="rounded-2xl border border-border bg-secondary/60 p-3">
             <p className="text-xs font-medium mb-1">{t.collabGuideImportantTitle}</p>
             <ul className="list-disc pl-5 space-y-1 text-xs text-muted-foreground">
               <li>{t.collabGuideImportant1}</li>
@@ -36,7 +36,7 @@ export function CollabGuideModal({ open, onOpenChange, onEnable, confirmLabel })
             <li>{t.collabGuideStep4}</li>
           </ol>
           <RulesBox label={t.collabGuideRulesLabel} />
-          <div className="rounded-lg border border-border bg-secondary/40 p-3">
+          <div className="rounded-2xl border border-border bg-secondary/60 p-3">
             <p className="text-xs font-medium mb-1">{t.collabGuideChecklistTitle}</p>
             <p className="text-xs text-muted-foreground">{t.collabGuideChecklistBody}</p>
           </div>

@@ -40,7 +40,7 @@ function TabRow({ id, t, visibility, isAdd, folders, folderOf, onCycleVisibility
   const folderItems = [{ value: NO_FOLDER, label: '—' }, ...folders.map(f => ({ value: f.id, label: f.label }))]
   return (
     <li ref={setNodeRef} style={style}
-      className={cn('flex items-center gap-2 rounded-lg border border-border/60 px-2 py-1.5 bg-card',
+      className={cn('flex items-center gap-2 rounded-2xl border border-border/60 px-2 py-1.5 bg-card',
         nested && 'ml-6',
         visibility !== 'both' && 'opacity-60', visibility === 'none' && 'opacity-40', isDragging && 'shadow-lg z-10')}>
       <button className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none"
@@ -90,7 +90,7 @@ function FolderRow({ folder, t, visibility, onRename, onSetIcon, onDelete, onCyc
   const VisIcon = VIS_ICONS[visibility] ?? Eye
   return (
     <li ref={setNodeRef} style={style}
-      className={cn('flex items-center gap-2 rounded-lg border border-border/60 px-2 py-1.5 bg-card',
+      className={cn('flex items-center gap-2 rounded-2xl border border-border/60 px-2 py-1.5 bg-card',
         visibility !== 'both' && 'opacity-60', visibility === 'none' && 'opacity-40', isDragging && 'shadow-lg z-10')}>
       <button className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none"
         {...attributes} {...listeners} title={t.navDrag}>

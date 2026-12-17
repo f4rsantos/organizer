@@ -216,7 +216,7 @@ export function SettingsTab({ syncStatus }) {
                 <AccordionContent className="pb-4 space-y-3">
                   <SemesterDatesForm semester={semester} />
                   {showNextSemesterHint && (
-                    <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-lg bg-secondary/60 px-3 py-2">
                       <span className="text-xs text-muted-foreground">{t.nextSemesterDesc}</span>
                       <Button size="sm" variant="outline" className="ml-3 shrink-0 text-xs"
                         onClick={() => reopenNextSemester(activeSemesterId)}>

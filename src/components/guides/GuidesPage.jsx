@@ -14,7 +14,7 @@ function GuideEntry({ id, entry, scene }) {
   return (
     <article id={`guide-${id}`} className="guide-entry scroll-mt-24 md:scroll-mt-8">
       <div className="grid gap-5 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-8 md:items-start">
-        <div className="guide-scene-scale order-first">
+        <div className="guide-scene-scale order-first rounded-3xl bg-card p-2">
           {Scene ? <Scene /> : null}
         </div>
         <div className="min-w-0 space-y-3">
@@ -68,9 +68,9 @@ export function GuidesPage({ onClose }) {
 
   return (
     <div className="flex h-full flex-col bg-background">
-      <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-4 py-3 md:px-8 md:py-5">
+      <header className="flex shrink-0 items-start justify-between gap-4 px-4 pt-4 pb-2 md:px-8 md:pt-8 md:pb-4">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold md:text-2xl">{g.title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{g.title}</h1>
           <p className="mt-0.5 truncate text-xs text-muted-foreground md:text-sm">{g.subtitle}</p>
         </div>
         <Button variant="ghost" size="icon" aria-label={g.close} onClick={onClose}>
@@ -78,12 +78,12 @@ export function GuidesPage({ onClose }) {
         </Button>
       </header>
 
-      <nav className="guide-chips flex shrink-0 gap-1.5 overflow-x-auto border-b border-border px-4 py-2 md:hidden">
+      <nav className="guide-chips flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-3 md:hidden">
         {GUIDE_SECTIONS.map(section => (
           <button key={section.id} onClick={() => jumpTo(section.id)}
             className={cn(
-              'shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors',
-              activeSection === section.id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground',
+              'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
+              activeSection === section.id ? 'bg-accent text-accent-foreground' : 'bg-card text-muted-foreground',
             )}>
             {g.sections[section.id]}
           </button>
@@ -91,14 +91,14 @@ export function GuidesPage({ onClose }) {
       </nav>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-56 shrink-0 border-r border-border p-4 md:block">
+        <aside className="hidden w-60 shrink-0 px-4 pb-4 md:block">
           <div className="sticky top-4 space-y-0.5">
             {GUIDE_SECTIONS.map(section => (
               <button key={section.id} onClick={() => jumpTo(section.id)}
                 className={cn(
-                  'w-full rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                  'w-full rounded-full px-4 py-2 text-left text-sm transition-colors',
                   activeSection === section.id
-                    ? 'bg-primary/10 font-medium text-primary'
+                    ? 'bg-accent font-medium text-accent-foreground'
                     : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
                 )}>
                 {g.sections[section.id]}
@@ -108,11 +108,11 @@ export function GuidesPage({ onClose }) {
         </aside>
 
         <main ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl space-y-10 px-4 py-6 md:px-8 md:py-8">
+          <div className="mx-auto max-w-3xl space-y-12 px-4 py-4 md:px-8 md:py-6">
             {GUIDE_SECTIONS.map(section => (
               <section key={section.id} className="space-y-8">
                 <h2 id={`guide-section-${section.id}`}
-                  className="scroll-mt-4 border-b border-border pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  className="scroll-mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                   {g.sections[section.id]}
                 </h2>
                 {section.entries.map(id => {

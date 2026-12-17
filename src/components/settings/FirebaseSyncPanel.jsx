@@ -51,7 +51,7 @@ function SetupStep({ titleKey, t, active, done, onClick, children }) {
 
 function UnauthenticatedWarning({ t }) {
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 flex gap-2.5">
+    <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-3 flex gap-2.5">
       <ShieldAlert className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
       <div className="space-y-1.5">
         <p className="text-xs font-medium text-destructive">{t.firebaseOpenRulesWarningTitle}</p>
@@ -163,7 +163,7 @@ function UnlockRemotePrompt({ config, t, remote, onUnlocked }) {
   }
 
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+    <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
       <div className="flex items-center gap-2">
         <KeyRound className="h-4 w-4 text-destructive" />
         <span className="text-sm font-medium">{t.encUnlockTitle}</span>
@@ -277,7 +277,7 @@ export function FirebaseConfigInput({ t, connection, className }) {
   return (
     <div className={cn('space-y-2', className)}>
       <textarea
-        className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-mono resize-none text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 transition"
+        className="w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-xs font-mono resize-none text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 transition"
         rows={5}
         placeholder={t.firebaseConfigPlaceholder}
         value={raw}

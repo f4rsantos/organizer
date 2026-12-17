@@ -41,8 +41,8 @@ function ClassProgressStrip({ summaries, activeId, onSelect }) {
         const active = activeId === cls.id
         return (
           <button key={cls.id} type="button" aria-pressed={active} onClick={() => onSelect(active ? 'all' : cls.id)}
-            className={cn('rounded-2xl border bg-card/70 p-3 text-left transition-colors',
-              active ? 'border-primary bg-primary/10' : 'border-border hover:bg-accent/40')}>
+            className={cn('rounded-2xl p-3 text-left transition-[background-color,box-shadow]',
+              active ? 'bg-accent ring-2 ring-primary/40' : 'bg-card hover:shadow-md')}>
             <span className="flex items-center gap-1.5 text-sm font-medium">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />
               <span className="min-w-0 flex-1 truncate">{cls.name}</span>
@@ -87,7 +87,7 @@ function DateCell({ t, session, onSave }) {
   return (
     <input type="date" value={session.date} aria-label={t.classesLessonDate}
       onChange={e => { if (e.target.value) onSave(e.target.value) }}
-      className="rounded-md bg-transparent px-1.5 py-1 text-muted-foreground outline-none transition-colors hover:bg-accent/40 focus:bg-accent/60" />
+      className="rounded-lg bg-transparent px-1.5 py-1 text-muted-foreground outline-none transition-colors hover:bg-secondary focus:bg-secondary" />
   )
 }
 
@@ -122,7 +122,7 @@ function typeOptions(t, lessonTypes, current) {
 function LessonTableRow({ t, row, studySteps, lessonTypes, onPatch, onOpen }) {
   const { cls, session, progress } = row
   return (
-    <tr className="group border-t border-border/60 transition-colors hover:bg-accent/20">
+    <tr className="group border-t border-border transition-colors hover:bg-secondary/60">
       <td className="px-2 py-1.5">
         <CellInput key={`${session.key}:n:${session.number ?? ''}`} value={session.number} placeholder="—"
           onSave={number => onPatch({ number })} className="w-14 tabular-nums" />
@@ -138,7 +138,7 @@ function LessonTableRow({ t, row, studySteps, lessonTypes, onPatch, onOpen }) {
       </td>
       <td className="px-2 py-1.5">
         <CompactSelect value={session.type} onChange={type => onPatch({ type })}
-          options={typeOptions(t, lessonTypes, session.type)} className="border-transparent bg-transparent shadow-none hover:bg-accent/40" />
+          options={typeOptions(t, lessonTypes, session.type)} className="border-transparent bg-transparent shadow-none hover:bg-secondary" />
       </td>
       <td className="px-2 py-1.5">
         <span className="flex items-center gap-1">
@@ -199,7 +199,7 @@ export function ClassesTable({ t, summaries, studySteps, lessonTypes, today }) {
       </div>
       <GlassPanel className="w-max min-w-full overflow-visible">
         <table className="w-full text-sm">
-          <thead className="text-xs text-muted-foreground">
+          <thead className="sticky top-0 z-10 bg-card text-xs text-muted-foreground">
             <tr>
               <SortHeader label={t.classesColNumber} sortKey="number" {...headerProps} />
               <SortHeader label={t.classesColDate} sortKey="date" {...headerProps} />

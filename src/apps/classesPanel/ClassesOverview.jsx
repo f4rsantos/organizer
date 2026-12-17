@@ -40,8 +40,8 @@ function BucketFilter({ t, summaries, status, onChange }) {
         return (
           <button key={bucket.id} type="button" aria-pressed={active}
             onClick={() => onChange(active ? 'all' : bucket.id)}
-            className={cn('min-w-0 rounded-xl border px-1.5 py-1.5 text-left transition-colors',
-              active ? 'border-primary bg-primary/15' : 'border-transparent hover:bg-accent/40')}>
+            className={cn('min-w-0 rounded-2xl px-2 py-2 text-left transition-colors',
+              active ? 'bg-accent text-accent-foreground' : 'hover:bg-secondary')}>
             <p className="text-lg font-semibold leading-none tabular-nums">{count}</p>
             <p className="mt-1 truncate text-[10px] text-muted-foreground">
               {t[bucket.labelKey]}
@@ -56,11 +56,13 @@ function BucketFilter({ t, summaries, status, onChange }) {
 function OverviewHero({ t, summaries, status, onStatusChange }) {
   const overall = overallProgress(summaries)
   return (
-    <GlassPanel className="flex items-center gap-4 p-5">
-      <SvgProgressWheel pct={overall.pct} size={100} strokeWidth={9}
-        center={<span className="text-xl font-semibold tabular-nums">{percent(overall.pct)}</span>} />
-      <div className="min-w-0 flex-1 space-y-2.5">
-        <p className="px-1.5 text-sm text-muted-foreground">{t.classesLessonsStudied(overall.studied, overall.lessons)}</p>
+    <GlassPanel className="space-y-4 p-5">
+      <div className="flex items-center gap-4">
+        <SvgProgressWheel pct={overall.pct} size={88} strokeWidth={8}
+          center={<span className="text-lg font-semibold tabular-nums">{percent(overall.pct)}</span>} />
+        <p className="min-w-0 flex-1 text-sm text-muted-foreground">{t.classesLessonsStudied(overall.studied, overall.lessons)}</p>
+      </div>
+      <div className="border-t border-border pt-3">
         <BucketFilter t={t} summaries={summaries} status={status} onChange={onStatusChange} />
       </div>
     </GlassPanel>
@@ -71,12 +73,12 @@ function ClassRow({ t, summary, onOpen }) {
   const { cls, progress } = summary
   return (
     <button type="button" onClick={() => onOpen(cls.id)}
-      className="flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-accent/40">
+      className="flex w-full items-center gap-3.5 px-5 py-3.5 text-left transition-colors hover:bg-secondary">
       <ProgressRing pct={progress.pct} size={42} strokeWidth={4} color={progressColor(progress.pct, cls.color)}>
         <span className="text-[10px] font-medium tabular-nums text-muted-foreground">{percent(progress.pct)}</span>
       </ProgressRing>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-medium leading-tight">{cls.name}</p>
+        <p className="truncate text-[15px] font-semibold leading-tight">{cls.name}</p>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{classSubtitle(t, summary)}</p>
       </div>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />

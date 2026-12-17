@@ -72,7 +72,7 @@ export function ClassesForm({ semesterId, classes, workMode = false }) {
 
       <div className="space-y-2">
         {classes.map(cls => (
-          <div key={cls.id} className="rounded-lg border border-border p-2.5">
+          <div key={cls.id} className="rounded-2xl border border-border p-2.5">
             {editId === cls.id ? (
               <div className="flex flex-wrap items-center gap-2">
                 <ClassColorDot compact color={editForm.color} onChange={c => setEditForm(f => ({ ...f, color: c }))} />

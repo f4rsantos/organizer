@@ -19,7 +19,7 @@ export function PaperPicker({ paper, t, onChange }) {
         <Icon className={cn('h-3.5 w-3.5', current.pattern !== 'none' && 'text-primary')} />
       </Button>
       {open && (
-        <div className="absolute left-0 top-8 z-30 w-60 space-y-2 rounded-lg border border-border bg-popover p-2 shadow-md">
+        <div className="absolute left-0 top-8 z-30 w-60 space-y-2 rounded-2xl bg-popover p-2.5 shadow-xl ring-1 ring-foreground/5">
           <p className="text-[11px] font-medium text-muted-foreground">{t.notesPaper}</p>
           <PillSwitch
             optionClassName="flex-1 px-2 py-1 text-xs"

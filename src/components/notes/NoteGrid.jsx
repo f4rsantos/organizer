@@ -81,7 +81,7 @@ function Breadcrumb({ trail, onNavigate, dragging, t }) {
         <button
           type="button"
           onClick={() => onNavigate(parentId)}
-          className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors mr-1"
+          className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors mr-1"
           title={`Back to ${parentName}`}
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -145,7 +145,7 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
 
   return (
     <div ref={setNodeRef} style={style}
-      className={cn('group relative h-36 rounded-xl transition-all duration-200',
+      className={cn('group relative h-36 rounded-2xl transition-all duration-200',
         isDragging && 'opacity-25 border-2 border-dashed border-border')}>
 
       <div className={cn(
@@ -153,17 +153,17 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
         'after:absolute after:-bottom-[2px] after:left-0 after:right-0 after:h-[3px] after:z-20 after:content-[""]',
         isDropInside
           ? 'border-primary/60 bg-primary/15 after:bg-primary/15'
-          : 'border-border/60 bg-card after:bg-card group-hover:border-border'
+          : 'border-transparent bg-card after:bg-card'
       )} />
 
       <div
         {...attributes} {...listeners}
         onClick={() => !editing && !isDragging && onOpen(folder.id)}
         className={cn(
-          'relative flex h-full w-full cursor-pointer flex-col justify-between rounded-xl rounded-tl-none border p-3 text-left transition-colors select-none',
+          'relative flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl rounded-tl-none border p-3.5 text-left transition-[background-color,box-shadow] select-none',
           isDropInside
             ? 'border-primary/60 bg-primary/15 shadow-md ring-2 ring-primary/20'
-            : 'border-border/60 bg-card hover:border-border hover:bg-accent/20'
+            : 'border-transparent bg-card hover:shadow-md'
         )}
       >
         <div className="flex items-center">
@@ -205,7 +205,7 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
                 aria-label={t.notesRenameFolder}
                 onPointerDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); setName(folder.name); setEditing(true) }}
-                className="rounded p-1 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                className="rounded-full p-1 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Pencil className="h-3 w-3" />
               </button>
@@ -215,7 +215,7 @@ function FolderTile({ folder, count, onOpen, onRename, onDelete, dragHover, t })
                 aria-label={t.notesDeleteFolder}
                 onPointerDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); onDelete(folder.id) }}
-                className="rounded p-1 hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-colors"
+                className="rounded-full p-1 hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-colors"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -241,18 +241,18 @@ function NoteTile({ note, selected, onSelect, onDelete, deletable, folderLabel, 
 
   return (
     <div ref={setNodeRef} style={style} className={cn('group relative h-36 transition-all duration-200',
-      isDragging && 'opacity-25 border-2 border-dashed border-border rounded-xl')}>
+      isDragging && 'opacity-25 border-2 border-dashed border-border rounded-2xl')}>
       <button onClick={() => !isDragging && onSelect(note.id)}
       {...(draggable ? attributes : {})} {...(draggable ? listeners : {})}
       className={cn(
-        'flex h-36 w-full flex-col gap-1 rounded-xl border p-3 text-left transition-colors',
+        'flex h-36 w-full flex-col gap-1 rounded-2xl p-3.5 text-left transition-[background-color,box-shadow,transform] duration-(--dur-spring) ease-(--spring) active:scale-[0.98]',
         selected
-          ? 'border-primary/40 bg-primary/10'
-          : 'border-border/60 bg-card hover:border-border hover:bg-accent/20',
+          ? 'bg-accent ring-2 ring-primary/40'
+          : 'bg-card hover:shadow-md',
       )}>
       <span className="flex items-center gap-1.5">
         <KindIcon className="h-3 w-3 shrink-0 text-muted-foreground/50" />
-        <span className="flex-1 truncate text-sm font-medium">{note.title || t.notesNew}</span>
+        <span className="flex-1 truncate text-sm font-semibold">{note.title || t.notesNew}</span>
         {isSharedRemote && <Users className="h-3 w-3 shrink-0 text-muted-foreground/60" />}
         {note.favorite && <Star className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" />}
       </span>
@@ -263,8 +263,8 @@ function NoteTile({ note, selected, onSelect, onDelete, deletable, folderLabel, 
         <span className="shrink-0 whitespace-nowrap">
           {formatDistanceToNow(note.updatedAt, { addSuffix: true })}
         </span>
-        {teamLabel && <span className="truncate rounded bg-secondary px-1 py-0.5">{teamLabel}</span>}
-        {folderLabel && <span className="truncate rounded bg-secondary px-1 py-0.5">{folderLabel}</span>}
+        {teamLabel && <span className="truncate rounded-full bg-secondary px-1.5 py-0.5">{teamLabel}</span>}
+        {folderLabel && <span className="truncate rounded-full bg-secondary px-1.5 py-0.5">{folderLabel}</span>}
       </span>
       </button>
       {deletable && (
@@ -274,7 +274,7 @@ function NoteTile({ note, selected, onSelect, onDelete, deletable, folderLabel, 
         aria-label={t.notesDeleteNote}
         onPointerDown={e => e.stopPropagation()}
         onClick={e => { e.stopPropagation(); onDelete?.(note.id) }}
-        className="absolute bottom-3 right-3 z-10 rounded p-1 opacity-0 group-hover:opacity-100 touch:opacity-100 hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-[opacity,background-color,color]"
+        className="absolute bottom-3 right-3 z-10 rounded-full p-1 opacity-0 group-hover:opacity-100 touch:opacity-100 hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-[opacity,background-color,color]"
       >
         <X className="h-3 w-3" />
       </button>

@@ -219,7 +219,7 @@ export function NoteEditor({
         <p className="flex items-center gap-2 text-[11px] text-muted-foreground/50">
           <span>{t.notesLastEdit} {formatDistanceToNow(note.updatedAt, { addSuffix: true })}</span>
           {sharedMeta && (
-            <span className="flex items-center gap-1 rounded-full border border-border/60 px-1.5 py-0.5">
+            <span className="flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5">
               <Users className="h-3 w-3" />
               {teamName ?? t.collabShared}
             </span>
@@ -262,10 +262,10 @@ export function NoteEditor({
               <Download className="h-3.5 w-3.5" />
             </Button>
             {exportOpen && (
-              <div className="absolute left-0 top-8 z-30 w-44 rounded-lg border border-border bg-popover p-1 shadow-md">
+              <div className="absolute left-0 top-8 z-30 w-44 rounded-2xl bg-popover p-1 shadow-xl ring-1 ring-foreground/5">
                 {(note.kind === 'canvas' ? DRAWING_EXPORT_FORMATS : EXPORT_FORMATS).map(format => (
                   <button key={format.value} type="button"
-                    className="w-full rounded px-2 py-1.5 text-left text-xs hover:bg-accent"
+                    className="w-full rounded-xl px-2.5 py-1.5 text-left text-xs hover:bg-accent"
                     onClick={() => { exportCurrent(format.value); setExportOpen(false) }}>
                     {format.label}
                   </button>

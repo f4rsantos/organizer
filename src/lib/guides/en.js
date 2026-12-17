@@ -15,7 +15,7 @@ export const en = {
       title: 'Tasks',
       summary: 'Everything due this week, grouped by class.',
       body: [
-        'Tasks shows one week at a time, grouped under the class each task belongs to. Every class header carries a ring showing how far through it you are, and clearing the whole week sets off confetti. The arrows at the top move between weeks, and the header names any holiday falling inside the week.',
+        'Tasks shows one week at a time, grouped under the class each task belongs to. Every class header carries a ring showing how far through it you are, and clearing the whole week sets off confetti. The arrows under the progress ring move between weeks, and the header names any holiday falling inside the week.',
         'Press the round + button to open the form. Fill in Class and Priority at the top, then the title. You can also just write naturally: type "essay calculus tomorrow" and when you leave the field it fills in the class and due date for you. It only fills fields you have not already set yourself.',
         'Two date fields do different jobs. Due date places the task on the calendar and drives the due-today alert. From week and To week decide which weeks of the Tasks list it appears in. Setting a due date moves the week range to match automatically, but only until you pick a week yourself, after which your choice sticks.',
         'Turn on Repeat for something recurring. Choose Daily, Weekly or Monthly, set Every to repeat less often than that (every 2 weeks, for example), and optionally set Until to stop it. Each occurrence is ticked off separately, so completing this week leaves next week untouched.',

@@ -15,7 +15,7 @@ export function DangerZone({ semesterId }) {
   const t = useStrings(lang)
 
   return (
-    <div className="space-y-2 rounded-lg border border-destructive/30 p-4">
+    <div className="space-y-2 rounded-2xl border border-destructive/30 p-4">
       <p className="text-xs font-semibold text-destructive uppercase tracking-wider">{t.dangerZone}</p>
       {pomodoroEnabled && (
         <div className="space-y-2">

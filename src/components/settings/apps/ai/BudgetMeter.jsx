@@ -12,7 +12,7 @@ export function BudgetMeter({ t, slots }) {
   if (!summary) return null
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2">
+    <div className="flex items-center gap-2 border-l-2 border-border py-1 pl-3">
       <Gauge className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
       <p className="text-xs text-muted-foreground">{summary}</p>
     </div>
