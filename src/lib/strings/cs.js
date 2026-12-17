@@ -5,7 +5,7 @@ export const cs = {
     tasks: 'Úkoly', kanban: 'Kanban', grades: 'Známky', calendar: 'Kalendář', focus: 'Fokus', settings: 'Nastavení',
     guides: 'Návody',
     noSemester: 'Žádný semestr nenastaven', goToSettings: 'Přejděte do Nastavení a začněte.',
-    weekLabel: w => `Týden ${w}`, previousWeek: 'Předchozí týden', nextWeek: 'Další týden', decrease: 'Snížit', increase: 'Zvýšit', remove: 'Odebrat', showNavigation: 'Zobrazit navigaci', moreActions: 'Další akce', taskDeleted: 'Úkol smazán', cardDeleted: 'Karta smazána', kanbanClearDone: "Smazat hotové karty", kanbanDeleteAll: "Smazat všechny karty", done: 'hotovo', timeToRelax: 'Čas na odpočinek!',
+    weekLabel: w => `Týden ${w}`, previousWeek: 'Předchozí týden', nextWeek: 'Další týden', decrease: 'Snížit', increase: 'Zvýšit', remove: 'Odebrat', showNavigation: 'Zobrazit navigaci', moreActions: 'Další akce', taskDeleted: 'Úkol smazán', cardDeleted: 'Karta smazána', kanbanClearDone: "Smazat hotové karty", kanbanDeleteAll: "Smazat všechny karty", calendarSources: "Kalendáře", calendarSourceTimetable: "Rozvrh hodin", calendarSourceDeadlines: "Termíny", kanbanChecklistOnCard: "Seznam na kartě", appName: "Organizer", done: 'hotovo', timeToRelax: 'Čas na odpočinek!',
     addTask: 'Nový úkol', task: 'Úkol', class: 'Předmět', priority: 'Priorita',
     editTask: 'Upravit úkol', moveLeft: 'Posunout vlevo', moveRight: 'Posunout vpravo', markDone: 'Označit hotové',
     calendarCreateNote: "Vytvořit propojenou poznámku", calendarOpenNote: "Otevřít propojenou poznámku",

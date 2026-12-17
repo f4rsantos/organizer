@@ -294,6 +294,20 @@
             height: 100%;
         }
     }
+    @media (width < 48rem) {
+        .floating-tab-bar [data-tab-panel] .overflow-y-auto:not(.overflow-y-auto .overflow-y-auto),
+            .floating-tab-bar [data-tab-panel] .overflow-auto:not(.overflow-auto .overflow-auto),
+            .floating-tab-bar [data-tab-panel] .scroll-pane:not(.scroll-pane .scroll-pane) {
+            padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+            scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+        }
+        .floating-tab-bar-compact [data-tab-panel] .overflow-y-auto:not(.overflow-y-auto .overflow-y-auto),
+            .floating-tab-bar-compact [data-tab-panel] .overflow-auto:not(.overflow-auto .overflow-auto),
+            .floating-tab-bar-compact [data-tab-panel] .scroll-pane:not(.scroll-pane .scroll-pane) {
+            padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+            scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+        }
+    }
     .bottom-above-tab-bar {
         bottom: calc(6rem + env(safe-area-inset-bottom));
     }

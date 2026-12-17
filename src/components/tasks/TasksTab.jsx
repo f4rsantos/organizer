@@ -199,7 +199,7 @@ export function TasksTab() {
       <div className="relative flex flex-col h-tab-pane p-4 pt-8 gap-4 md:px-8">
         <h1 className="shrink-0 text-2xl font-semibold tracking-tight">{t.tasks}</h1>
         <AddTaskButton semesterId={activeSemesterId} classes={[]} weekCount={1} currentWeek={1} startDate={null}
-          className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" floating />
+          className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" floating dockFor="tasks" />
         <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pb-20">
           {otherGroup && otherGroup.tasks.length > 0
             ? <ClassSection cls={otherGroup.cls} tasks={otherGroup.tasks} ratio={byClass[otherGroup.cls.id] ?? 0} />
@@ -271,6 +271,7 @@ export function TasksTab() {
         dateToWeekFn={dateToWeek}
         className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6"
         floating
+        dockFor="tasks"
       />
     </div>
   );

@@ -372,7 +372,7 @@ export function NotesTab() {
 
   return (
     <div className="relative flex flex-col md:flex-row h-tab-pane">
-      <aside className={cn('w-full shrink-0 border-b md:border-b-0 md:border-r border-border/50 flex flex-col md:w-auto md:flex-1',
+      <aside className={cn('w-full min-h-0 flex-1 flex-col border-border/50 md:w-auto md:border-r',
         selected ? 'hidden' : 'flex')}>
         <div className="p-3 flex items-center gap-2 shrink-0">
           <div className="relative flex-1">
@@ -458,7 +458,7 @@ export function NotesTab() {
       </main>
 
       {!selected && (
-        <FloatingAddButton label={t.notesNew} onClick={() => create('text')}
+        <FloatingAddButton label={t.notesNew} dockFor="notes" onClick={() => create('text')}
           className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" />
       )}
 

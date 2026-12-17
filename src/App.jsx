@@ -335,8 +335,8 @@ export default function App() {
 
   const contentPadding = nativeTabBarActive ? `native-tab-bar-${nativeTabBarPlacement}`
     : mobileSide ? 'pb-0'
-    : isIconsOnly ? 'pb-tab-bar-compact'
-    : 'pb-tab-bar'
+    : isIconsOnly ? 'floating-tab-bar-compact'
+    : 'floating-tab-bar'
   return (
     <AppShell>
       <div className="flex h-full overflow-hidden">

@@ -5,7 +5,7 @@ export const de = {
     tasks: 'Aufgaben', kanban: 'Kanban', grades: 'Noten', calendar: 'Kalender', focus: 'Fokus', settings: 'Einstellungen',
     guides: 'Anleitungen',
     noSemester: 'Kein Semester eingerichtet', goToSettings: 'Gehe zu Einstellungen, um zu starten.',
-    weekLabel: w => `Woche ${w}`, previousWeek: 'Vorherige Woche', nextWeek: 'Nächste Woche', decrease: 'Verringern', increase: 'Erhöhen', remove: 'Entfernen', showNavigation: 'Navigation anzeigen', moreActions: 'Weitere Aktionen', taskDeleted: 'Aufgabe gelöscht', cardDeleted: 'Karte gelöscht', kanbanClearDone: "Erledigte Karten entfernen", kanbanDeleteAll: "Alle Karten löschen", done: 'erledigt', timeToRelax: 'Zeit zum Entspannen!',
+    weekLabel: w => `Woche ${w}`, previousWeek: 'Vorherige Woche', nextWeek: 'Nächste Woche', decrease: 'Verringern', increase: 'Erhöhen', remove: 'Entfernen', showNavigation: 'Navigation anzeigen', moreActions: 'Weitere Aktionen', taskDeleted: 'Aufgabe gelöscht', cardDeleted: 'Karte gelöscht', kanbanClearDone: "Erledigte Karten entfernen", kanbanDeleteAll: "Alle Karten löschen", calendarSources: "Kalender", calendarSourceTimetable: "Stundenplan", calendarSourceDeadlines: "Fristen", kanbanChecklistOnCard: "Checkliste auf der Karte", appName: "Organizer", done: 'erledigt', timeToRelax: 'Zeit zum Entspannen!',
     addTask: 'Neue Aufgabe', task: 'Aufgabe', class: 'Fach', priority: 'Priorität',
     editTask: 'Aufgabe bearbeiten', moveLeft: 'Nach links', moveRight: 'Nach rechts', markDone: 'Als erledigt markieren',
     calendarCreateNote: 'Verknüpfte Notiz erstellen', calendarOpenNote: 'Verknüpfte Notiz öffnen',

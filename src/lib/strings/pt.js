@@ -5,7 +5,7 @@ export const pt = {
     tasks: 'Tarefas', kanban: 'Kanban', grades: 'Avaliações', calendar: 'Calendário', focus: 'Foco', settings: 'Definições',
     guides: 'Guias',
     noSemester: 'Nenhum semestre configurado', goToSettings: 'Vai a Definições para começar.',
-    weekLabel: w => `Semana ${w}`, previousWeek: 'Semana anterior', nextWeek: 'Semana seguinte', decrease: 'Diminuir', increase: 'Aumentar', remove: 'Remover', showNavigation: 'Mostrar navegação', moreActions: 'Mais ações', taskDeleted: 'Tarefa eliminada', cardDeleted: 'Cartão eliminado', kanbanClearDone: "Limpar cartões concluídos", kanbanDeleteAll: "Eliminar todos os cartões", done: 'concluídas', timeToRelax: 'Hora de descansar!',
+    weekLabel: w => `Semana ${w}`, previousWeek: 'Semana anterior', nextWeek: 'Semana seguinte', decrease: 'Diminuir', increase: 'Aumentar', remove: 'Remover', showNavigation: 'Mostrar navegação', moreActions: 'Mais ações', taskDeleted: 'Tarefa eliminada', cardDeleted: 'Cartão eliminado', kanbanClearDone: "Limpar cartões concluídos", kanbanDeleteAll: "Eliminar todos os cartões", calendarSources: "Calendários", calendarSourceTimetable: "Horário das aulas", calendarSourceDeadlines: "Prazos", kanbanChecklistOnCard: "Lista no cartão", appName: "Organizer", done: 'concluídas', timeToRelax: 'Hora de descansar!',
     addTask: 'Nova tarefa', task: 'Tarefa', class: 'Disciplina', priority: 'Prioridade',
     editTask: 'Editar tarefa', moveLeft: 'Mover para a esquerda', moveRight: 'Mover para a direita', markDone: 'Marcar como feito',
     calendarCreateNote: "Criar nota ligada", calendarOpenNote: "Abrir nota ligada",

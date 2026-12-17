@@ -1,4 +1,7 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useSyncExternalStore } from 'react'
+import { MoreHorizontal, Plus } from 'lucide-react'
+import { navSlotLimit, splitNavOverflow } from '@/lib/navOverflow'
+import { navDock } from '@/lib/navDock'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store/useStore'
@@ -145,12 +148,17 @@ export function NativeNavAccessories({ placement, activeTab }) {
   )
 }
 
+const NAV_MORE_ID = '__more__'
+
 export function TabBar({ activeTab, onTabChange }) {
-  const { items, labelMode } = useNavTabs()
+  const { items: allItems, labelMode } = useNavTabs()
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const showIcon = labelMode !== 'names'
   const showLabel = labelMode !== 'icons'
+  const dockedAction = useSyncExternalStore(navDock.subscribe, () => navDock.get(activeTab))
+  const slotLimit = navSlotLimit({ docked: Boolean(dockedAction), iconsOnly: labelMode === 'icons' })
+  const items = splitNavOverflow(allItems, slotLimit, { id: NAV_MORE_ID, label: t.navMore, icon: MoreHorizontal })
   const activeIndex = items.findIndex(item => item.id === activeTab || item.items?.some(child => child.id === activeTab))
   const ActiveIcon = items[activeIndex]?.icon
   const lensRef = useLiquidLens(activeIndex, items.length)
@@ -160,12 +168,13 @@ export function TabBar({ activeTab, onTabChange }) {
       <div className="pointer-events-auto flex w-full justify-center pb-1">
         <AgentRunPill orientation="bottom" activeTab={activeTab} />
       </div>
-      <div data-shrunk={shrunk} className="group/nav relative mx-3 mb-3.5 w-[calc(100%-1.5rem)]">
+      <div className="flex w-[calc(100%-1.5rem)] items-stretch gap-2 mb-3.5">
+      <div data-shrunk={shrunk} className="group/nav relative min-w-0 flex-1">
         <span aria-hidden="true"
           className="absolute inset-y-0 left-0 w-full rounded-full border border-border/70 bg-popover/80 shadow-lg backdrop-blur-xl backdrop-saturate-150 transition-[width] duration-(--dur-liquid) ease-(--spring-liquid) group-data-[shrunk=true]/nav:w-(--nav-h) motion-reduce:transition-none" />
         <div aria-hidden={shrunk} inert={shrunk}
           className="pointer-events-auto relative flex w-full px-1 transition-[opacity,filter,transform] duration-(--dur-spring) ease-(--spring) origin-left group-data-[shrunk=true]/nav:pointer-events-none group-data-[shrunk=true]/nav:scale-90 group-data-[shrunk=true]/nav:opacity-0 group-data-[shrunk=true]/nav:blur-sm group-data-[shrunk=false]/nav:delay-75 motion-reduce:transition-none"
-          ref={el => el?.parentElement?.style.setProperty('--nav-h', `${el.offsetHeight}px`)}>
+          ref={el => el?.parentElement?.parentElement?.style.setProperty('--nav-h', `${el.offsetHeight}px`)}>
           <span ref={lensRef} aria-hidden="true" className="liquid-lens" style={{ width: `${100 / Math.max(items.length, 1)}%` }} />
           {items.map(item => (
             item.isFolder
@@ -188,12 +197,35 @@ export function TabBar({ activeTab, onTabChange }) {
           {ActiveIcon && <ActiveIcon className="h-5 w-5" />}
         </button>
       </div>
+      {dockedAction && (
+        <button type="button" aria-label={dockedAction.label} onClick={dockedAction.onClick}
+          className="pointer-events-auto grid w-(--nav-h) shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-(--dur-snappy) ease-(--spring-snappy) active:scale-[0.92] animate-in zoom-in-75 fade-in-0 duration-(--dur-spring)">
+          <Plus className="h-6 w-6" />
+        </button>
+      )}
+      </div>
     </nav>
+  )
+}
+
+function SideNavButton({ item, active, showIcon, onSelect, className }) {
+  return (
+    <button type="button" onClick={() => onSelect(item.id)} aria-current={active ? 'page' : undefined}
+      className={cn(
+        'flex h-10 min-w-0 items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium transition-colors duration-150',
+        active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-card hover:text-foreground',
+        className,
+      )}>
+      {showIcon && <item.icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />}
+      <span className="truncate">{item.label}</span>
+    </button>
   )
 }
 
 export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = false }) {
   const { items, labelMode } = useNavTabs()
+  const lang = useStore(s => s.lang ?? 'en')
+  const t = useStrings(lang)
   const vis = mobileSide ? 'flex pt-safe pb-safe pl-safe' : 'hidden md:flex'
   const isIconsOnly = labelMode === 'icons'
 
@@ -225,29 +257,25 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
   }
 
   const showIcon = labelMode !== 'names'
-  const showLabel = labelMode !== 'icons'
+  const settingsItem = items.find(item => item.id === 'settings')
+  const mainItems = items.filter(item => item !== settingsItem)
   return (
-    <nav className={cn(vis, 'flex-col gap-1 w-56 shrink-0 pt-8 px-4')}>
-      {items.map(item => (
+    <nav aria-label={t.appName} className={cn(vis, 'w-58 shrink-0 flex-col gap-1 px-3 pt-6 pb-3 shadow-[inset_-1px_0_0_var(--border)]')}>
+      <p className="px-3 pb-6 text-xl font-semibold tracking-tight">{t.appName}</p>
+      {mainItems.map(item => (
         item.isFolder
           ? <FolderMenu key={item.id} folder={item} activeTab={activeTab} onTabChange={onTabChange} orientation="sidebar" labelMode={labelMode} />
           : item.isAdd
             ? <NavAddButton key={item.id} variant="sidebar" labelMode={labelMode} />
-            : <button key={item.id} onClick={() => onTabChange(item.id)}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 text-left',
-                  activeTab === item.id
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-                )}>
-                {showIcon && <item.icon className={cn('h-4 w-4 shrink-0', activeTab === item.id && 'text-primary')} />}
-                {showLabel && item.label}
-              </button>
+            : <SideNavButton key={item.id} item={item} active={activeTab === item.id} showIcon={showIcon} onSelect={onTabChange} />
       ))}
       <div className="flex-1 cursor-pointer" onClick={onToggle} />
-      <div className="flex items-center justify-between px-1 pb-2">
-        {!mobileSide ? <NavNotificationBell /> : <span />}
-        <AgentRunPill orientation="sidebar" activeTab={activeTab} />
+      <AgentRunPill orientation="sidebar" activeTab={activeTab} />
+      <div className="flex items-center gap-1">
+        {settingsItem && (
+          <SideNavButton item={settingsItem} active={activeTab === settingsItem.id} showIcon={showIcon} onSelect={onTabChange} className="flex-1" />
+        )}
+        {!mobileSide && <NavNotificationBell />}
       </div>
     </nav>
   )

@@ -25,9 +25,9 @@ function ChipBody({ icon: Icon, dot, children }) {
   )
 }
 
-export function ToggleChip({ icon, on, onToggle, children }) {
+export function ToggleChip({ icon, on, onToggle, label, children }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onToggle} className={chipClass(on ? 'on' : 'unset')}>
+    <button type="button" aria-pressed={on} aria-label={label} title={label} onClick={onToggle} className={chipClass(on ? 'on' : 'unset')}>
       <ChipBody icon={icon}>{children}</ChipBody>
     </button>
   )

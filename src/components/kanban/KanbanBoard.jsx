@@ -108,7 +108,7 @@ export function KanbanBoard({ semId, board, localBoard, vertical = false }) {
       </div>
       <DragOverlay>
         {activeCard && (
-          <div className="rotate-2 shadow-2xl">
+          <div className="rotate-2 rounded-2xl shadow-2xl">
             <KanbanCard
               card={activeCard}
               semId={semId}

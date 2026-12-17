@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   addWeeks, startOfWeek, endOfWeek, parseISO, format, startOfMonth,
@@ -30,6 +30,11 @@ import { setProviderEvents } from '@/lib/widgets/extraEvents'
 import { nanoid } from '@/lib/ids'
 import { nonClassEventDates } from '@/lib/classes/classEvents'
 import { usePublicHolidays } from '@/hooks/usePublicHolidays'
+import { APP_PLUGINS, CALENDAR_PROVIDERS } from '@/apps/registry'
+import { filterCalendarSources, DEADLINES_SOURCE, GOOGLE_SOURCE, HOLIDAYS_SOURCE, PERSONAL_SOURCE, TIMETABLE_SOURCE } from '@/lib/calendar/calendarSources'
+import { CalendarSourcesPopover } from './CalendarSourcesPopover'
+
+const NO_HIDDEN_SOURCES = []
 
 const VIEWS = ['day', 'week', 'month', 'year']
 
@@ -79,7 +84,14 @@ export function CalendarTab() {
     handleProviderEvents(id, events)
     setProviderEvents(id, events)
   }, [handleProviderEvents])
-  const providerEvents = useMemo(() => Object.values(pluginEvents).flat(), [pluginEvents])
+  const hiddenSources = useStore(s => s.settings?.calendarHiddenSources ?? NO_HIDDEN_SOURCES)
+  const updateSettings = useStore(s => s.updateSettings)
+  const enabledProviderIds = useStore(s => CALENDAR_PROVIDERS.filter(plugin => plugin.isEnabled?.(s)).map(plugin => plugin.id).join(','))
+  const googleEnabled = useStore(s => Boolean(APP_PLUGINS.find(plugin => plugin.id === 'googleCalendar')?.isEnabled?.(s)))
+  const hasTimetable = useStore(s => (s.scheduleImports ?? []).length > 0)
+  const toggleSource = id => updateSettings({
+    calendarHiddenSources: hiddenSources.includes(id) ? hiddenSources.filter(x => x !== id) : [...hiddenSources, id],
+  })
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const weekStartsOn = useStore(s => s.settings?.weekStartsOn ?? 1)
@@ -107,21 +119,27 @@ export function CalendarTab() {
   const [shareTeamId, setShareTeamId] = useState('')
 
   const classes = hasScope ? allClasses.filter(c => c.semesterId === activeSemesterId) : []
-  const holidays = hasScope ? [...(allHolidays ?? []).filter(h => h.semesterId === activeSemesterId), ...publicHolidays] : []
+  const visible = filterCalendarSources({
+    events: allEvents,
+    providerEvents: pluginEvents,
+    tasks: allTasks,
+    holidays: [...(allHolidays ?? []).filter(h => h.semesterId === activeSemesterId), ...publicHolidays],
+  }, hiddenSources)
+  const holidays = hasScope ? visible.holidays : []
   const expandRangeStart = new Date(anchor.getFullYear() - 1, 0, 1)
   const expandRangeEnd = new Date(anchor.getFullYear() + 1, 11, 31)
   const events = hasScope
     ? [
         ...expandEventsForRange(
-          allEvents.filter(e => e.semesterId === activeSemesterId || e.semesterId == null),
+          visible.events.filter(e => e.semesterId === activeSemesterId || e.semesterId == null),
           expandRangeStart, expandRangeEnd,
         ),
-        ...providerEvents,
+        ...visible.providerEvents,
       ].map(e => ({ ...e, _range: eventDateRange(e) }))
     : []
   const tasks = hasScope
     ? expandTasksForRange(
-        allTasks.filter(tk => tk.views?.calendar !== false),
+        visible.tasks.filter(tk => tk.views?.calendar !== false),
         expandRangeStart, expandRangeEnd,
       ).map(tk => ({
         ...tk,
@@ -228,6 +246,17 @@ export function CalendarTab() {
   const openMonth = date => { setAnchor(date); setView('month') }
   const openDay = date => { setAnchor(date); setView('day') }
 
+  const calendarSources = [
+    { id: PERSONAL_SOURCE, label: t.collabPersonal, color: 'var(--primary)' },
+    hasTimetable && { id: TIMETABLE_SOURCE, label: t.calendarSourceTimetable, color: 'var(--ink-subtle)' },
+    googleEnabled && { id: GOOGLE_SOURCE, label: t.googleCalendar, color: 'var(--focus-ring)' },
+    ...CALENDAR_PROVIDERS
+      .filter(plugin => enabledProviderIds.split(',').includes(plugin.id))
+      .map(plugin => ({ id: plugin.id, label: t[plugin.labelKey], color: 'var(--muted-foreground)' })),
+    { id: DEADLINES_SOURCE, label: t.calendarSourceDeadlines, color: 'var(--due)' },
+    { id: HOLIDAYS_SOURCE, label: t.holidays, color: 'var(--destructive)' },
+  ].filter(Boolean)
+
   const headerLabel = () => {
     if (view === 'day') return `${t.weekdays[(anchor.getDay() + 6) % 7]}, ${anchor.getDate()} ${t.months[anchor.getMonth()]} ${anchor.getFullYear()}`
     if (view === 'week') {
@@ -244,6 +273,7 @@ export function CalendarTab() {
       <CalendarEventProviders onEvents={handleWidgetProviderEvents} />
       <div className="flex items-center gap-1 px-4 pt-3 pb-2 shrink-0">
         <p className="flex-1 text-xl font-semibold capitalize truncate tracking-tight">{headerLabel()}</p>
+        <CalendarSourcesPopover label={t.calendarSources} sources={calendarSources} hidden={hiddenSources} onToggle={toggleSource} />
         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={goPrev} disabled={!canPrev}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -295,7 +325,7 @@ export function CalendarTab() {
       />
 
       {hasScope && (
-        <FloatingAddButton label={t.addEvent} className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6"
+        <FloatingAddButton label={t.addEvent} dockFor="calendar" className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6"
           onClick={() => openNewEvent(format(new Date(), 'yyyy-MM-dd'))} />
       )}
 
