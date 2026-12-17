@@ -3,7 +3,7 @@ import { Clock, Minus, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { PillSwitch } from '@/components/common/PillSwitch'
+import { Segmented } from '@/components/common/Segmented'
 import { fmtMins } from './formatters'
 
 const MAX_TIMER_MINS = 600
@@ -196,12 +196,12 @@ export function FocusSettingsPanel({
   const mode = focus.useTimer === true ? 'timer' : 'breaks'
 
   return (
-    <div className="relative z-20 w-full max-w-xs space-y-4 rounded-3xl bg-card p-5 shadow-xl">
-      <PillSwitch
-        options={modeOptions}
-        value={mode}
-        onChange={next => updateFocusSettings({ useTimer: next === 'timer' })}
-      />
+    <div className="relative z-20 w-full max-w-sm space-y-4 rounded-3xl bg-card p-5 shadow-xl md:max-w-none md:shadow-none">
+      <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+        <h2 className="text-sm font-semibold">{t.focusSettingsTitle}</h2>
+        <Segmented label={t.focusSettingsTitle} options={modeOptions} value={mode}
+          onChange={next => updateFocusSettings({ useTimer: next === 'timer' })} />
+      </div>
 
       {mode === 'timer'
         ? <TimerSettings t={t} focus={focus} updateFocusSettings={updateFocusSettings} />

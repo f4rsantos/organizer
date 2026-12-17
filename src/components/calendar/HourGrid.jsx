@@ -238,11 +238,11 @@ export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, 
           return (
             <div key={day.toISOString()} className="flex-1 min-w-0">
               {showHeader && (
-                <div className="flex flex-col items-center gap-0.5 py-1.5">
-                  <span className={`text-[9px] uppercase tracking-wide ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>
+                <div className="flex flex-col items-center gap-0.5 py-2">
+                  <span className={`text-[11px] font-medium ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>
                     {format(day, 'EEE')}
                   </span>
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${isToday ? 'bg-primary text-primary-foreground' : 'text-foreground'}`}>
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-full text-[15px] font-semibold tabular-nums ${isToday ? 'bg-primary text-primary-foreground' : 'text-foreground'}`}>
                     {format(day, 'd')}
                   </span>
                   {weather && <WeatherIcon code={weather.code} className={`h-3 w-3 ${isToday ? 'text-primary' : 'text-foreground'}`} />}
@@ -273,10 +273,10 @@ export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, 
           {days.map((day, dayIndex) => {
             const preview = previewFor(dayIndex)
             return (
-              <div key={day.toISOString()} className="relative flex-1 select-none"
+              <div key={day.toISOString()} className="relative flex-1 select-none shadow-[inset_1px_0_0_color-mix(in_oklch,var(--border)_60%,transparent)]"
                 style={{ height: DAY_HEIGHT }}>
                 {HOURS.map(h => (
-                  <div key={h} className="absolute inset-x-0 border-t border-border/25"
+                  <div key={h} className="absolute inset-x-0 border-t border-border/50"
                     style={{ top: h * HOUR_HEIGHT }} />
                 ))}
                 {layoutDayEvents([...events, ...gridTasks], day, { includeAllDay: true }).map(segment => (

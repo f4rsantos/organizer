@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CheckSquare } from "lucide-react";
+import { ListChecks } from "lucide-react";
+import { initialsOf } from "@/lib/initials";
 import { CardActionsMenu } from "./CardActionsMenu";
 import { undoToasts } from "@/lib/undoToast";
 import { useCompactActions } from "@/hooks/useCompactActions";
@@ -212,7 +213,9 @@ export function KanbanCard({
 
   const isDone = card.done || (doneColumnId && card.columnId === doneColumnId);
   const checklistDone = checklist.filter((i) => i.done).length;
-  const facts = [classBadgeText, card.dueDate && formatDueDate(card.dueDate), sharedBadgeText].filter(Boolean);
+  const classLabel = [classBadgeText, sharedBadgeText].filter(Boolean).join(" · ");
+  const dueLabel = card.dueDate ? formatDueDate(card.dueDate) : null;
+  const classColor = classes.find((cls) => cls.id === card.classId)?.color ?? null;
 
   return (
     <>
@@ -251,22 +254,29 @@ export function KanbanCard({
             />
           </div>
         </div>
-        {(facts.length > 0 || checklist.length > 0 || assigneeBadge) && (
-          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="truncate">{facts.join(" · ")}</span>
-            {checklist.length > 0 && (
-              <span className="flex shrink-0 items-center gap-1 tabular-nums">
-                <CheckSquare className="h-3 w-3" />
-                {checklistDone}/{checklist.length}
-              </span>
-            )}
+        {checklist.length > 0 && !showChecklistInline && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <ListChecks className="h-3.5 w-3.5 shrink-0" />
+            <span className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
+              <span className="block h-full rounded-full bg-primary transition-[width] duration-(--dur-spring) ease-(--spring)"
+                style={{ width: `${(checklistDone / checklist.length) * 100}%` }} />
+            </span>
+            <span className="tabular-nums">{checklistDone}/{checklist.length}</span>
+          </div>
+        )}
+        {(classLabel || dueLabel || assigneeBadge) && (
+          <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+            {classBadgeText && <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: classColor ?? 'var(--muted-foreground)' }} />}
+            <span className="min-w-0 truncate">{classLabel}</span>
             {assigneeBadge && (
-              <span className="flex shrink-0 items-center gap-1">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: assigneeBadge.color }} />
-                {assigneeBadge.alias}
+              <span title={assigneeBadge.alias}
+                className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1 text-[10px] font-semibold text-foreground"
+                style={{ backgroundColor: `color-mix(in oklch, ${assigneeBadge.color} 22%, transparent)` }}>
+                {initialsOf(assigneeBadge.alias)}
               </span>
             )}
-          </p>
+            {dueLabel && <span className="ml-auto shrink-0 tabular-nums">{dueLabel}</span>}
+          </div>
         )}
         {showUnassignedPill && (
           <div className="flex">

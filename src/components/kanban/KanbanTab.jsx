@@ -20,6 +20,7 @@ export function KanbanTab() {
   const noneMode = useStore((s) => s.settings?.semesterMode === "none");
   const storeActiveSemesterId = useStore((s) => s.activeSemesterId);
   const activeSemesterId = noneMode ? null : storeActiveSemesterId;
+  const semesterName = useStore((s) => s.semesters.find((sem) => sem.id === activeSemesterId)?.name ?? null);
   const boardId = activeSemesterId ?? FREE_BOARD_ID;
   const localBoard = useStore((s) => s.kanban?.[boardId]);
   const board = useMergedKanbanBoard(activeSemesterId);
@@ -217,7 +218,11 @@ export function KanbanTab() {
   };
 
   return (
-    <div className="flex flex-col h-tab-pane py-4 gap-4 md:pt-8">
+    <div className="flex flex-col h-tab-pane pt-6 pb-4 gap-4 md:pt-10">
+      <header className="shrink-0 px-4 md:px-8">
+        {semesterName && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semesterName}</p>}
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.kanban}</h1>
+      </header>
       <div className="flex items-start justify-between gap-2 shrink-0 px-4 md:px-8">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
           {teams.length > 0 && (

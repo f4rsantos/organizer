@@ -110,7 +110,7 @@ export function MonthView({ month, tasks, holidays, events, classes, onOpenDay, 
     <div className="flex-1 min-h-0 overflow-auto flex flex-col">
       <div className="grid grid-cols-7 shrink-0">
         {DOW.map(d => (
-          <div key={d} className="text-[9px] text-muted-foreground text-center py-1.5 uppercase tracking-wide">
+          <div key={d} className="py-1.5 text-center text-[11px] font-medium text-muted-foreground">
             {d}
           </div>
         ))}

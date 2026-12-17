@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   addWeeks, startOfWeek, endOfWeek, parseISO, format, startOfMonth,
-  addMonths, subMonths, addDays, subDays, setISOWeek, startOfISOWeek,
+  addMonths, subMonths, addDays, subDays, setISOWeek, startOfISOWeek, getWeek,
 } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
@@ -33,6 +33,7 @@ import { usePublicHolidays } from '@/hooks/usePublicHolidays'
 import { APP_PLUGINS, CALENDAR_PROVIDERS } from '@/apps/registry'
 import { filterCalendarSources, DEADLINES_SOURCE, GOOGLE_SOURCE, HOLIDAYS_SOURCE, PERSONAL_SOURCE, TIMETABLE_SOURCE } from '@/lib/calendar/calendarSources'
 import { CalendarSourcesPopover } from './CalendarSourcesPopover'
+import { Segmented } from '@/components/common/Segmented'
 
 const NO_HIDDEN_SOURCES = []
 
@@ -257,45 +258,36 @@ export function CalendarTab() {
     { id: HOLIDAYS_SOURCE, label: t.holidays, color: 'var(--destructive)' },
   ].filter(Boolean)
 
-  const headerLabel = () => {
-    if (view === 'day') return `${t.weekdays[(anchor.getDay() + 6) % 7]}, ${anchor.getDate()} ${t.months[anchor.getMonth()]} ${anchor.getFullYear()}`
-    if (view === 'week') {
-      const ws = startOfWeek(anchor, { weekStartsOn })
-      const we = endOfWeek(anchor, { weekStartsOn })
-      return `${format(ws, 'd MMM')} – ${format(we, 'd MMM yyyy')}`
-    }
-    if (view === 'year') return String(anchor.getFullYear())
-    return `${t.months[anchor.getMonth()]} ${anchor.getFullYear()}`
-  }
+  const monthYear = `${t.months[anchor.getMonth()]} ${anchor.getFullYear()}`
+  const heading = {
+    day: { overline: monthYear, title: `${t.weekdays[(anchor.getDay() + 6) % 7].slice(0, 3)} ${anchor.getDate()}` },
+    week: { overline: monthYear, title: t.weekLabel(getWeek(anchor, { weekStartsOn })) },
+    month: { overline: String(anchor.getFullYear()), title: t.months[anchor.getMonth()] },
+    year: { overline: null, title: String(anchor.getFullYear()) },
+  }[view]
+  const viewSwitch = (
+    <Segmented label={t.calendar} value={view} onChange={setView}
+      options={VIEWS.map(v => ({ value: v, label: { day: t.viewDay, week: t.viewWeek, month: t.viewMonth, year: t.viewYear }[v] }))} />
+  )
 
   return (
     <div className="flex flex-col h-tab-pane select-none relative">
       <CalendarEventProviders onEvents={handleWidgetProviderEvents} />
-      <div className="flex items-center gap-1 px-4 pt-3 pb-2 shrink-0">
-        <p className="flex-1 text-xl font-semibold capitalize truncate tracking-tight">{headerLabel()}</p>
+      <header className="flex shrink-0 items-end gap-1 px-4 pt-4 pb-3 md:px-6 md:pt-6">
+        <div className="min-w-0 flex-1">
+          {heading.overline && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{heading.overline}</p>}
+          <h1 className="mt-1 truncate text-2xl font-semibold capitalize tracking-tight">{heading.title}</h1>
+        </div>
+        <div className="mr-2 hidden md:block">{viewSwitch}</div>
         <CalendarSourcesPopover label={t.calendarSources} sources={calendarSources} hidden={hiddenSources} onToggle={toggleSource} />
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={goPrev} disabled={!canPrev}>
+        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t.previous} onClick={goPrev} disabled={!canPrev}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={goNext} disabled={!canNext}>
+        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t.next} onClick={goNext} disabled={!canNext}>
           <ChevronRight className="h-4 w-4" />
         </Button>
-      </div>
-
-      <div className="flex items-center justify-center px-4 pb-2 shrink-0">
-        <div className="relative grid grid-cols-4 w-full max-w-xs rounded-full bg-muted/60 p-0.5">
-          <div
-            className="absolute inset-y-0.5 rounded-full bg-background shadow-sm transition-[left] duration-200 ease-out"
-            style={{ width: `calc(25% - 4px)`, left: `calc(${VIEWS.indexOf(view)} * 25% + 2px)` }}
-          />
-          {VIEWS.map(v => (
-            <button key={v} type="button" onClick={() => setView(v)}
-              className={`relative z-10 flex items-center justify-center min-w-0 text-xs px-2.5 py-1.5 rounded-full transition-colors ${view === v ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}>
-              {{ day: t.viewDay, week: t.viewWeek, month: t.viewMonth, year: t.viewYear }[v]}
-            </button>
-          ))}
-        </div>
-      </div>
+      </header>
+      <div className="shrink-0 px-4 pb-3 md:hidden">{viewSwitch}</div>
 
       <SwipePager
         pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`}

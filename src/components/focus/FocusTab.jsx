@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
+import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { fmtClockLabel, fmtMins } from './focusTab/formatters'
 import { CenterPomodoro } from './focusTab/CenterPomodoro'
 import { FocusWheel } from './focusTab/FocusWheel'
@@ -12,6 +13,7 @@ import { useFocusPresentation } from './focusTab/useFocusPresentation'
 export function FocusTab() {
   const updateFocusSettings = useStore(s => s.updateFocusSettings)
   const [showSettings, setShowSettings] = useState(false)
+  const isDesktop = useIsDesktopLayout()
   const [newTimeH, setNewTimeH] = useState(16)
   const [newTimeM, setNewTimeM] = useState(30)
 
@@ -24,8 +26,10 @@ export function FocusTab() {
     start, pause, resume, skipBreak } = clock
 
   return (
-    <div className="h-full overflow-y-auto flex flex-col">
-      <div className="relative flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 select-none overflow-hidden">
+    <div className="flex h-full flex-col overflow-y-auto">
+      <h1 className="shrink-0 px-4 pt-6 text-2xl font-semibold tracking-tight md:px-8 md:pt-10">{t.focus}</h1>
+      <div className="grid flex-1 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-8 md:px-8 md:pb-8">
+      <div className="relative flex flex-col items-center justify-center gap-6 px-6 py-8 select-none overflow-hidden md:justify-start md:min-h-full">
         {pomodoroEnabled && <FocusPomodoroStats />}
 
         <FocusWheel data-tomato-obstacle pct={ringPct} isBreak={isBreak}
@@ -64,14 +68,14 @@ export function FocusTab() {
           </p>
         )}
 
-        <div data-tomato-obstacle className="relative z-20 flex items-center justify-center">
-          <button onClick={() => setShowSettings(v => !v)}
-            className="text-muted-foreground hover:text-foreground transition-colors p-1">
+        <div data-tomato-obstacle className="relative z-20 flex items-center justify-center md:hidden">
+          <button type="button" onClick={() => setShowSettings(v => !v)} aria-label={t.focusSettingsTitle} aria-expanded={showSettings}
+            className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground">
             <SlidersHorizontal className="h-4 w-4" />
           </button>
         </div>
 
-        {showSettings && (
+        {showSettings && !isDesktop && (
           <FocusSettingsPanel
             t={t}
             lang={lang}
@@ -83,6 +87,21 @@ export function FocusTab() {
             updateFocusSettings={updateFocusSettings}
           />
         )}
+      </div>
+      {isDesktop && (
+        <div className="pt-8">
+          <FocusSettingsPanel
+            t={t}
+            lang={lang}
+            focus={focus}
+            newTimeH={newTimeH}
+            newTimeM={newTimeM}
+            setNewTimeH={setNewTimeH}
+            setNewTimeM={setNewTimeM}
+            updateFocusSettings={updateFocusSettings}
+          />
+        </div>
+      )}
       </div>
     </div>
   )
