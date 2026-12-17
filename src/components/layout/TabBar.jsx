@@ -5,6 +5,7 @@ import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { selectActiveAgentRunPill } from '@/store/selectors'
 import { useNavTabs } from './useNavTabs'
+import { useLiquidLens } from './useLiquidLens'
 import { NavAddButton } from './NavAddButton'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { useNotificationBell } from '@/hooks/useNotificationBell'
@@ -147,27 +148,32 @@ export function TabBar({ activeTab, onTabChange }) {
   const { items, labelMode } = useNavTabs()
   const showIcon = labelMode !== 'names'
   const showLabel = labelMode !== 'icons'
+  const activeIndex = items.findIndex(item => item.id === activeTab || item.items?.some(child => child.id === activeTab))
+  const lensRef = useLiquidLens(activeIndex, items.length)
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center md:hidden">
-      <div className="flex w-full justify-center pb-1 px-safe">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center px-safe pb-safe md:hidden">
+      <div className="pointer-events-auto flex w-full justify-center pb-1">
         <AgentRunPill orientation="bottom" activeTab={activeTab} />
       </div>
-      <div className="flex w-full border-t border-border bg-background/90 backdrop-blur-sm pb-safe px-safe">
-        {items.map(item => (
-          item.isFolder
-            ? <FolderMenu key={item.id} folder={item} activeTab={activeTab} onTabChange={onTabChange} orientation="bottom" labelMode={labelMode} />
-            : item.isAdd
-              ? <NavAddButton key={item.id} variant="bottom" labelMode={labelMode} />
-              : <button key={item.id} onClick={() => onTabChange(item.id)}
-                  className={cn(
-                    'flex min-w-0 flex-1 flex-col items-center transition-colors duration-150',
-                    showLabel ? 'gap-1 py-3 text-xs' : 'py-2',
-                    activeTab === item.id ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                  )}>
-                  {showIcon && <item.icon className={cn('h-5 w-5 transition-transform duration-150', activeTab === item.id && 'scale-110')} />}
-                  {showLabel && <span className="font-medium truncate max-w-full">{item.label}</span>}
-                </button>
-        ))}
+      <div className="pointer-events-auto mx-3 mb-3.5 w-[calc(100%-1.5rem)] rounded-full border border-border/70 bg-popover/80 px-1 shadow-lg backdrop-blur-xl backdrop-saturate-150">
+        <div className="relative flex w-full">
+          <span ref={lensRef} aria-hidden="true" className="liquid-lens" style={{ width: `${100 / Math.max(items.length, 1)}%` }} />
+          {items.map(item => (
+            item.isFolder
+              ? <FolderMenu key={item.id} folder={item} activeTab={activeTab} onTabChange={onTabChange} orientation="bottom" labelMode={labelMode} />
+              : item.isAdd
+                ? <NavAddButton key={item.id} variant="bottom" labelMode={labelMode} />
+                : <button key={item.id} onClick={() => onTabChange(item.id)}
+                    className={cn(
+                      'group relative flex min-w-0 flex-1 flex-col items-center transition-colors duration-150',
+                      showLabel ? 'gap-1 py-3 text-xs' : 'py-3.5',
+                      activeTab === item.id ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                    )}>
+                    {showIcon && <item.icon className={cn('h-5 w-5 transition-transform duration-(--dur-snappy) ease-(--spring-snappy) group-active:scale-[0.86]', activeTab === item.id && 'scale-110')} />}
+                    {showLabel && <span className={cn('max-w-full truncate', activeTab === item.id ? 'font-semibold' : 'font-medium')}>{item.label}</span>}
+                  </button>
+          ))}
+        </div>
       </div>
     </nav>
   )

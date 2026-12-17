@@ -8,60 +8,68 @@
 @custom-variant short (@media (max-height: 32rem));
 
 :root {
-    color-scheme: light;
-    --background: oklch(0.98 0.004 60);
-    --foreground: oklch(0.22 0.01 60);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.22 0.01 60);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.22 0.01 60);
-    --primary: oklch(0.45 0.08 250);
-    --primary-foreground: oklch(0.98 0 0);
-    --secondary: oklch(0.94 0.005 60);
-    --secondary-foreground: oklch(0.35 0.01 60);
-    --muted: oklch(0.94 0.005 60);
-    --muted-foreground: oklch(0.55 0.01 60);
-    --accent: oklch(0.91 0.015 250);
-    --accent-foreground: oklch(0.35 0.06 250);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.90 0.006 60);
-    --input: oklch(0.90 0.006 60);
-    --ring: oklch(0.55 0.08 250);
-    --radius: 0.75rem;
-    --wheel-primary: oklch(0.55 0.12 250);
+    --background: #f3f3f1;
+    --foreground: #1b2320;
+    --card: #fbfbfa;
+    --card-foreground: #1b2320;
+    --popover: #ffffff;
+    --popover-foreground: #1b2320;
+    --primary: #2d6a5e;
+    --primary-foreground: #ffffff;
+    --secondary: #e8e8e5;
+    --secondary-foreground: #1b2320;
+    --muted: #e8e8e5;
+    --muted-foreground: #4f5852;
+    --accent: #d8e9e4;
+    --accent-foreground: #0f3d35;
+    --destructive: #a8201a;
+    --border: #d9d9d5;
+    --input: #d9d9d5;
+    --ring: #2d6a5e;
+    --radius: 1rem;
+    --wheel-primary: #2d6a5e;
     --wheel-from: oklch(from var(--wheel-primary) calc(l + 0.15) c h);
-    --wheel-to: oklch(0.65 0.15 280);
-    --wheel-track: oklch(0.90 0.008 250);
-    --board: oklch(0.955 0.005 60);
-    --board-border: oklch(0.92 0.006 60);
+    --wheel-to: #3d8c78;
+    --wheel-track: #e8e8e5;
+    --board: #e8e8e5;
+    --board-border: #d9d9d5;
+    --line-strong: #74746f;
+    --ink-subtle: #5f675f;
+    --spring: linear(0,0.046,0.155,0.291,0.431,0.562,0.676,0.771,0.846,0.903,0.945,0.974,0.993,1.005,1.012,1.015,1.015,1.014,1.012,1.01,1.008,1.006,1.004,1.003,1);
+    --spring-snappy: linear(0,0.035,0.118,0.224,0.336,0.445,0.545,0.633,0.708,0.771,0.823,0.865,0.898,0.924,0.944,0.96,0.971,0.98,0.987,0.991,0.994,0.997,0.998,0.999,1);
+    --spring-liquid: linear(0,0.061,0.2,0.371,0.541,0.692,0.815,0.907,0.972,1.013,1.036,1.045,1.045,1.041,1.033,1.025,1.018,1.011,1.006,1.003,1,0.999,0.998,0.998,1);
+    --dur-spring: 420ms;
+    --dur-snappy: 260ms;
+    --dur-liquid: 520ms;
 }
 
 .dark {
-    color-scheme: dark;
-    --background: oklch(0.14 0.008 250);
-    --foreground: oklch(0.92 0.005 60);
-    --card: oklch(0.18 0.01 250);
-    --card-foreground: oklch(0.92 0.005 60);
-    --popover: oklch(0.18 0.01 250);
-    --popover-foreground: oklch(0.92 0.005 60);
-    --primary: oklch(0.65 0.1 250);
-    --primary-foreground: oklch(0.14 0 0);
-    --secondary: oklch(0.22 0.012 250);
-    --secondary-foreground: oklch(0.88 0.005 60);
-    --muted: oklch(0.22 0.012 250);
-    --muted-foreground: oklch(0.60 0.01 60);
-    --accent: oklch(0.25 0.04 250);
-    --accent-foreground: oklch(0.75 0.08 250);
-    --destructive: oklch(0.65 0.2 22);
-    --border: oklch(1 0 0 / 8%);
-    --input: oklch(1 0 0 / 10%);
-    --ring: oklch(0.55 0.1 250);
-    --wheel-primary: oklch(0.65 0.12 250);
+    --background: #111513;
+    --foreground: #eceee8;
+    --card: #1a201d;
+    --card-foreground: #eceee8;
+    --popover: #252c28;
+    --popover-foreground: #eceee8;
+    --primary: #7cc3b3;
+    --primary-foreground: #07231e;
+    --secondary: #0c0f0d;
+    --secondary-foreground: #eceee8;
+    --muted: #0c0f0d;
+    --muted-foreground: #aab3ac;
+    --accent: #173a34;
+    --accent-foreground: #bfeee4;
+    --destructive: #ff9d94;
+    --border: #2d3631;
+    --input: #2d3631;
+    --ring: #7cc3b3;
+    --wheel-primary: #7cc3b3;
     --wheel-from: oklch(from var(--wheel-primary) calc(l - 0.15) c h);
-    --wheel-to: oklch(0.7 0.16 280);
-    --wheel-track: oklch(0.25 0.04 250);
-    --board: oklch(0.175 0.01 250);
-    --board-border: oklch(1 0 0 / 6%);
+    --wheel-to: #b8ebdd;
+    --wheel-track: #0c0f0d;
+    --board: #0c0f0d;
+    --board-border: #2d3631;
+    --line-strong: #7f8c84;
+    --ink-subtle: #98a29a;
 }
 
 @theme inline {
@@ -261,7 +269,7 @@
         height: calc(100% - 5rem - env(safe-area-inset-bottom));
     }
     .pb-tab-bar-compact {
-        height: calc(100% - 3.25rem - env(safe-area-inset-bottom));
+        height: calc(100% - 4.25rem - env(safe-area-inset-bottom));
     }
     @media (width >= 48rem) {
         .pb-tab-bar,
@@ -273,7 +281,7 @@
         bottom: calc(6rem + env(safe-area-inset-bottom));
     }
     .bottom-above-tab-bar-compact {
-        bottom: calc(4.25rem + env(safe-area-inset-bottom));
+        bottom: calc(5.25rem + env(safe-area-inset-bottom));
     }
     @media (width >= 48rem) {
         .bottom-above-tab-bar,
@@ -323,6 +331,47 @@
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
+    }
+}
+
+.liquid-lens {
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 240ms ease-out;
+    background: color-mix(in oklab, var(--popover) 30%, transparent);
+    -webkit-backdrop-filter: blur(3px) saturate(1.9) brightness(1.04);
+    backdrop-filter: blur(3px) saturate(1.9) brightness(1.04);
+    box-shadow:
+        inset 0 1px 0.5px rgb(255 255 255 / 0.85),
+        inset 0 -1px 1px rgb(0 0 0 / 0.05),
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.5),
+        0 6px 18px rgb(20 30 25 / 0.14),
+        0 1px 3px rgb(20 30 25 / 0.1);
+}
+
+.liquid-lens--on {
+    opacity: 1;
+    transition: opacity 90ms ease-out;
+}
+
+.dark .liquid-lens {
+    background: rgb(255 255 255 / 0.09);
+    box-shadow:
+        inset 0 1px 0.5px rgb(255 255 255 / 0.35),
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.18),
+        0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .liquid-lens {
+        display: none;
     }
 }
 
@@ -516,7 +565,7 @@
 
 @supports (corner-shape: superellipse(1.5)) {
     :root {
-        --radius: 1.05rem;
+        --radius: 1.15rem;
         --radius-2xl: 1.45rem;
         --radius-3xl: 2.1rem;
     }
