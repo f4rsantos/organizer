@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { NoteTableKit } from './extensions/NoteTable'
@@ -17,6 +17,13 @@ import { EditorToolbar } from './EditorToolbar'
 import { TableControls } from './TableControls'
 import { useTaskMention } from './useTaskMention'
 import { TaskMentionPopup } from '../TaskMentionPopup'
+import { EmptyLineHint } from './extensions/EmptyLineHint'
+import { TextAlign } from './extensions/TextAlign'
+import { useSlashMenu } from './useSlashMenu'
+import { SlashMenu } from './SlashMenu'
+import { buildSlashCommands } from './slashCommandItems'
+import { SelectionBubble } from './SelectionBubble'
+import { LinkDialog } from './LinkDialog'
 import { paperTileImage } from '@/lib/notes/paper'
 import { cn } from '@/lib/utils'
 
@@ -26,12 +33,12 @@ const PAPER_SURFACE = '[background-image:var(--note-paper)] [background-size:1lh
 const SAVE_DEBOUNCE_MS = 400
 const EMPTY = []
 
-export function RichNoteEditor({ note, collabPlugins = null, editable = true }) {
-  if (note.sharedMeta?.remote && !collabPlugins) return null
-  return <NoteEditorSurface note={note} collabPlugins={collabPlugins} editable={editable} />
+export function RichNoteEditor({ note, collabPlugins = null, editable = true, lead = null }) {
+  if (note.sharedMeta?.remote && !collabPlugins) return lead
+  return <NoteEditorSurface note={note} collabPlugins={collabPlugins} editable={editable} lead={lead} />
 }
 
-function NoteEditorSurface({ note, collabPlugins, editable }) {
+function NoteEditorSurface({ note, collabPlugins, editable, lead }) {
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const updateNote = useStore(s => s.updateNote)
@@ -44,6 +51,8 @@ function NoteEditorSurface({ note, collabPlugins, editable }) {
   const pendingSave = useRef(false)
   const savedDocRef = useRef(note.doc)
   const scrollRef = useRef(null)
+  const [linkOpen, setLinkOpen] = useState(false)
+  const slashCommands = useMemo(() => buildSlashCommands(t), [t])
 
   const collaborative = Boolean(collabPlugins)
 
@@ -54,17 +63,20 @@ function NoteEditorSurface({ note, collabPlugins, editable }) {
       link: { openOnClick: false, autolink: true, HTMLAttributes: { class: 'text-primary underline' } },
     }),
     TextStyleKit,
+    TextAlign,
     NoteTableKit,
     TaskList,
     TaskItem.configure({ nested: true }),
     CodeBlockLowlight.configure({ lowlight, enableTabIndentation: true, tabSize: CODE_TAB_SIZE }),
     TaskMention,
     MathGraph,
+    EmptyLineHint.configure({ documentHint: t.notesBody, lineHint: t.notesSlashHint }),
     ...(mathEnabled ? [MathSolve.configure({ solveEquations, selectionGraph, stepByStep })] : []),
     ...(collabPlugins ? [CollabPlugins.configure({ plugins: collabPlugins })] : []),
-  ], [mathEnabled, solveEquations, selectionGraph, stepByStep, collaborative, collabPlugins])
+  ], [mathEnabled, solveEquations, selectionGraph, stepByStep, collaborative, collabPlugins, t.notesBody, t.notesSlashHint])
 
   const mentionRef = useRef(null)
+  const slashRef = useRef(null)
 
   const editor = useEditor({
     extensions,
@@ -75,10 +87,11 @@ function NoteEditorSurface({ note, collabPlugins, editable }) {
         class: 'tiptap-note focus:outline-none min-h-full',
         'aria-label': t.notesBody,
       },
-      handleKeyDown: (_view, event) => mentionRef.current?.handleKeyDown(event) ?? false,
+      handleKeyDown: (_view, event) => Boolean(mentionRef.current?.handleKeyDown(event) || slashRef.current?.handleKeyDown(event)),
     },
     onUpdate: ({ editor: instance }) => {
       mentionRef.current?.refresh()
+      slashRef.current?.refresh()
       if (collaborative) return
       pendingSave.current = true
       clearTimeout(saveTimer.current)
@@ -92,10 +105,15 @@ function NoteEditorSurface({ note, collabPlugins, editable }) {
   }, [note.id, extensions])
 
   const mention = useTaskMention(editor, tasks)
+  const slashMenu = useSlashMenu(editor, slashCommands)
 
   useEffect(() => {
     mentionRef.current = mention
   }, [mention])
+
+  useEffect(() => {
+    slashRef.current = slashMenu
+  }, [slashMenu])
 
   useEffect(() => () => clearTimeout(saveTimer.current), [])
 
@@ -129,15 +147,18 @@ function NoteEditorSurface({ note, collabPlugins, editable }) {
   if (!editor) return null
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
-      <EditorToolbar editor={editor} t={t} lang={lang} />
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <EditorToolbar editor={editor} t={t} lang={lang} onOpenLink={() => setLinkOpen(true)} />
       <div className="relative min-h-0 flex-1">
-        <EditorContent
-          editor={editor}
+        <div
           ref={scrollRef}
           style={paperImage ? { '--note-paper': paperImage } : undefined}
-          className={cn('h-full overflow-y-auto rounded-xl bg-secondary/20 p-4 text-sm', paperImage && PAPER_SURFACE)}
-        />
+          className={cn('h-full overflow-y-auto', paperImage && PAPER_SURFACE)}>
+          <div className="mx-auto w-full max-w-3xl px-1 pb-24 md:px-6">
+            {lead}
+            <EditorContent editor={editor} className="text-[15px] leading-relaxed" />
+          </div>
+        </div>
         <TableControls editor={editor} scrollRef={scrollRef} t={t} />
         {mention.mention && (
           <TaskMentionPopup
@@ -149,6 +170,18 @@ function NoteEditorSurface({ note, collabPlugins, editable }) {
             coords={mention.mention.coords}
           />
         )}
+        {slashMenu.slash && (
+          <SlashMenu
+            commands={slashMenu.matches}
+            activeIndex={slashMenu.activeIndex}
+            onSelect={slashMenu.select}
+            onHover={slashMenu.setActiveIndex}
+            emptyLabel={t.notesSlashEmpty}
+            coords={slashMenu.slash.coords}
+          />
+        )}
+        <SelectionBubble editor={editor} t={t} onOpenLink={() => setLinkOpen(true)} />
+        <LinkDialog editor={editor} open={linkOpen} onOpenChange={setLinkOpen} t={t} />
       </div>
     </div>
   )

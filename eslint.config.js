@@ -6,7 +6,7 @@ import react from 'eslint-plugin-react'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'dist-cli', 'android', 'ios', 'public/tesseract']),
+  globalIgnores(['dist', 'dist-cli', 'android', 'ios', 'public/tesseract', 'claude']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

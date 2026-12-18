@@ -1,5 +1,5 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -44,7 +44,7 @@ function MenuItem({ className, danger = false, icon: Icon, children, ...props })
   )
 }
 
-function MenuCheckboxItem({ className, children, dot, ...props }) {
+function MenuCheckboxItem({ className, children, dot, icon: Icon, ...props }) {
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="menu-checkbox-item"
@@ -54,6 +54,7 @@ function MenuCheckboxItem({ className, children, dot, ...props }) {
       )}
       {...props}>
       {dot && <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dot }} />}
+      {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <MenuPrimitive.CheckboxItemIndicator className="text-primary">
         <CheckIcon className="h-4 w-4" />
@@ -62,8 +63,28 @@ function MenuCheckboxItem({ className, children, dot, ...props }) {
   )
 }
 
+function MenuSub(props) {
+  return <MenuPrimitive.SubmenuRoot {...props} />
+}
+
+function MenuSubTrigger({ className, icon: Icon, children, ...props }) {
+  return (
+    <MenuPrimitive.SubmenuTrigger
+      data-slot="menu-sub-trigger"
+      className={cn(
+        "flex min-h-10 cursor-default items-center gap-3 rounded-xl px-3 outline-none select-none data-highlighted:bg-secondary data-popup-open:bg-secondary",
+        className,
+      )}
+      {...props}>
+      {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <ChevronRightIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </MenuPrimitive.SubmenuTrigger>
+  )
+}
+
 function MenuSeparator({ className, ...props }) {
   return <MenuPrimitive.Separator className={cn("mx-2 my-1 h-px bg-border", className)} {...props} />
 }
 
-export { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger }
+export { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubTrigger, MenuTrigger }

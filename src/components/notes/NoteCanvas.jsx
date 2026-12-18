@@ -269,13 +269,13 @@ function CanvasBoard({ strokes, paper, onChange, history, readOnly = false }) {
 
   return (
     <div ref={surfaceRef} className={cn('isolate overflow-hidden bg-background',
-      fullscreen ? 'fixed inset-0 z-[60]' : 'relative h-full min-h-[320px] rounded-lg border border-border')}>
+      fullscreen ? 'fixed inset-0 z-[60]' : 'relative h-full min-h-[320px] rounded-3xl shadow-[inset_0_0_0_1px_var(--border)]')}>
       <canvas ref={baseRef} className="absolute inset-0 h-full w-full" />
       <canvas ref={liveRef} {...(readOnly ? {} : input)}
         style={{ touchAction: 'none', cursor: tool === 'eraser' ? 'none' : tool === 'select' ? 'default' : 'crosshair' }}
         className="absolute inset-0 h-full w-full" />
       {!readOnly && (
-        <div className="pointer-events-none absolute inset-x-2 top-[max(0.5rem,env(safe-area-inset-top))] z-20 [&>*]:pointer-events-auto">
+        <div className="pointer-events-none absolute inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 md:inset-x-24 [&>*]:pointer-events-auto">
           <CanvasToolbar t={t} tool={tool} pens={pens} eraser={eraser} menuOpen={menuOpen}
             onTool={chooseTool} onPenChange={changePen} onEraserChange={changeEraser}
             controls={{

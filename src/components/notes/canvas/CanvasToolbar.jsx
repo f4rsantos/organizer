@@ -11,8 +11,8 @@ const REDO_SHORTCUT = { ...UNDO_SHORTCUT, shift: true }
 function TrayButton({ title, active = false, disabled = false, onClick, children }) {
   return (
     <button type="button" title={title} aria-label={title} aria-pressed={active} disabled={disabled} onClick={onClick}
-      className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-35',
-        active ? 'bg-primary/15 text-primary' : 'text-foreground hover:bg-muted')}>
+      className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-35',
+        active ? 'bg-accent text-accent-foreground' : 'text-foreground hover:bg-secondary')}>
       {children}
     </button>
   )
@@ -38,7 +38,7 @@ function Divider() {
 export function CanvasToolbar({ t, tool, pens, eraser, menuOpen, onTool, onPenChange, onEraserChange, controls }) {
   return (
     <div className="relative mx-auto w-fit max-w-full">
-      <div className="flex items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-popover/95 p-1 shadow-sm backdrop-blur">
+      <div className="flex items-center gap-0.5 overflow-x-auto rounded-full bg-popover/95 p-1 shadow-xl ring-1 ring-foreground/5 backdrop-blur [scrollbar-width:none]">
         {CANVAS_TOOLS.map(entry => (
           <TrayButton key={entry.id} active={tool === entry.id} onClick={() => onTool(entry.id)}
             title={`${t[entry.labelKey]} (${entry.key.toUpperCase()})`}>

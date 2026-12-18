@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { findTable } from '@tiptap/pm/tables'
 import { cn } from '@/lib/utils'
+import { TableBar } from './TableBar'
 import {
   TABLE_MIN_WIDTH, TABLE_MAX_WIDTH, TABLE_MIN_ROW_HEIGHT, TABLE_MAX_ROW_HEIGHT,
 } from './extensions/NoteTable'
@@ -34,12 +35,12 @@ export function TableControls({ editor, scrollRef, t }) {
       const scrollEl = scrollRef.current
       if (!scrollEl) return
       const tableRect = found.tableEl.getBoundingClientRect()
-      const scrollRect = scrollEl.getBoundingClientRect()
+      const overlayRect = (scrollEl.parentElement ?? scrollEl).getBoundingClientRect()
       setActive({
         pos: found.pos,
         rowHeight: found.node.attrs.rowHeight,
-        top: tableRect.top - scrollRect.top + scrollEl.scrollTop,
-        left: tableRect.left - scrollRect.left + scrollEl.scrollLeft,
+        top: tableRect.top - overlayRect.top,
+        left: tableRect.left - overlayRect.left,
         width: tableRect.width,
         height: tableRect.height,
       })
@@ -73,6 +74,7 @@ export function TableControls({ editor, scrollRef, t }) {
       viewport?.removeEventListener('resize', schedule)
       viewport?.removeEventListener('scroll', schedule)
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
     }
   }, [editor, scrollRef])
 
@@ -129,7 +131,8 @@ export function TableControls({ editor, scrollRef, t }) {
   }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-10">
+    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      <TableBar editor={editor} t={t} top={active.top} left={active.left} />
       <button
         type="button"
         title={t.notesTableAddRow}
@@ -137,8 +140,8 @@ export function TableControls({ editor, scrollRef, t }) {
         onClick={appendRow}
         className={cn(
           'pointer-events-auto absolute flex h-5 w-5 -translate-x-1/2 items-center justify-center',
-          'rounded-full border border-border/70 bg-card text-muted-foreground shadow-sm',
-          'hover:border-primary/50 hover:text-primary',
+          'rounded-full bg-card text-muted-foreground shadow-md ring-1 ring-border',
+          'transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary',
         )}
         style={{ top: active.top + active.height - 10, left: active.left + active.width / 2 }}
       >
@@ -152,8 +155,8 @@ export function TableControls({ editor, scrollRef, t }) {
         onClick={appendColumn}
         className={cn(
           'pointer-events-auto absolute flex h-5 w-5 -translate-y-1/2 items-center justify-center',
-          'rounded-full border border-border/70 bg-card text-muted-foreground shadow-sm',
-          'hover:border-primary/50 hover:text-primary',
+          'rounded-full bg-card text-muted-foreground shadow-md ring-1 ring-border',
+          'transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary',
         )}
         style={{ top: active.top + active.height / 2, left: active.left + active.width - 10 }}
       >
@@ -168,7 +171,7 @@ export function TableControls({ editor, scrollRef, t }) {
         onPointerMove={moveResize}
         onPointerUp={endResize}
         onPointerCancel={endResize}
-        className="pointer-events-auto absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize touch-none rounded-full border border-border/70 bg-card shadow-sm hover:border-primary/50"
+        className="pointer-events-auto absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize touch-none rounded-full bg-card shadow-md ring-1 ring-border hover:bg-primary hover:ring-primary"
         style={{ top: active.top + active.height, left: active.left + active.width }}
       />
     </div>

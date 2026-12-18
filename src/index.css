@@ -117,7 +117,7 @@
     * {
         @apply border-border;
     }
-    :focus-visible:not([data-own-focus]) {
+    :focus-visible:not([data-own-focus]):not([contenteditable="true"]) {
         outline: 2px solid var(--focus-ring) !important;
         outline-offset: 2px;
     }
@@ -407,31 +407,39 @@
 }
 
 .tiptap-note {
-    line-height: 1.65;
+    line-height: 1.7;
+    color: var(--foreground);
 }
 .tiptap-note > * + * {
-    margin-top: 0.6em;
+    margin-top: 0.75em;
+}
+.tiptap-note > :first-child {
+    margin-top: 0;
+}
+.tiptap-note h1,
+.tiptap-note h2,
+.tiptap-note h3 {
+    font-weight: 600;
+    letter-spacing: -0.015em;
 }
 .tiptap-note h1 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.25;
-    margin-top: 1em;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    margin-top: 1.4em;
 }
 .tiptap-note h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.3;
-    margin-top: 1em;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    margin-top: 1.3em;
 }
 .tiptap-note h3 {
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin-top: 0.9em;
+    font-size: 1.125rem;
+    line-height: 1.3;
+    margin-top: 1.1em;
 }
 .tiptap-note ul,
 .tiptap-note ol {
-    padding-left: 1.25rem;
+    padding-left: 1.4rem;
 }
 .tiptap-note ul {
     list-style: disc;
@@ -439,56 +447,86 @@
 .tiptap-note ol {
     list-style: decimal;
 }
-.tiptap-note blockquote {
-    border-left: 2px solid var(--border);
-    padding-left: 0.75rem;
+.tiptap-note li::marker {
     color: var(--muted-foreground);
-    font-style: italic;
+}
+.tiptap-note li + li {
+    margin-top: 0.25em;
+}
+.tiptap-note li > p {
+    margin: 0;
+}
+.tiptap-note blockquote {
+    border-left: 3px solid var(--line-strong);
+    padding-left: 1rem;
+    color: var(--muted-foreground);
 }
 .tiptap-note hr {
     border: none;
     border-top: 1px solid var(--border);
-    margin: 1.2em 0;
+    margin: 1.75em 0;
 }
 .tiptap-note a {
     color: var(--primary);
     text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--primary) 40%, transparent);
+    text-underline-offset: 3px;
 }
 .tiptap-note code {
     background: var(--secondary);
-    border-radius: 4px;
-    padding: 0.1em 0.35em;
-    font-size: 0.85em;
-    font-family: ui-monospace, monospace;
+    border-radius: 6px;
+    padding: 0.15em 0.4em;
+    font-size: 0.875em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .tiptap-note pre {
     background: var(--secondary);
-    border-radius: calc(var(--radius) * 0.8);
-    padding: 0.75rem 0.9rem;
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
     overflow-x: auto;
 }
 .tiptap-note pre code {
     background: none;
     padding: 0;
-    font-size: 0.85em;
+    font-size: 0.875em;
+}
+.tiptap-note .tableWrapper {
+    margin: 1em 0;
+    overflow-x: auto;
 }
 .tiptap-note table {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     width: 100%;
     table-layout: fixed;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     overflow: hidden;
+    font-size: 0.9375em;
 }
 .tiptap-note th,
 .tiptap-note td {
-    border: 1px solid var(--border);
-    padding: 0.35rem 0.5rem;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
     vertical-align: top;
     position: relative;
+    min-width: 3rem;
+}
+.tiptap-note tr > :last-child {
+    border-right: none;
+}
+.tiptap-note tr:last-child > * {
+    border-bottom: none;
 }
 .tiptap-note th {
-    background: color-mix(in oklab, var(--secondary) 70%, transparent);
+    background: var(--secondary);
     font-weight: 600;
     text-align: left;
+}
+.tiptap-note th > p,
+.tiptap-note td > p {
+    margin: 0;
 }
 .tiptap-note table[data-row-height] th,
 .tiptap-note table[data-row-height] td {
@@ -498,43 +536,62 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: color-mix(in oklab, var(--primary) 18%, transparent);
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent);
     pointer-events: none;
 }
 .tiptap-note .column-resize-handle {
     position: absolute;
-    right: -2px;
+    right: -1px;
     top: 0;
     bottom: 0;
-    width: 4px;
+    width: 2px;
     background: var(--primary);
+    cursor: col-resize;
+    z-index: 1;
+}
+.tiptap-note.resize-cursor {
     cursor: col-resize;
 }
 .tiptap-note ul[data-type="taskList"] {
     list-style: none;
-    padding-left: 0.25rem;
+    padding-left: 0;
 }
 .tiptap-note ul[data-type="taskList"] li {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.625rem;
 }
 .tiptap-note ul[data-type="taskList"] li > label {
-    margin-top: 0.15rem;
+    margin-top: 0.3em;
+    display: flex;
 }
 .tiptap-note ul[data-type="taskList"] li > div {
     flex: 1 1 auto;
     min-width: 0;
 }
-.tiptap-note ul[data-type="taskList"] input[type="checkbox"] {
-    accent-color: var(--primary);
-    width: 0.95rem;
-    height: 0.95rem;
+.tiptap-note ul[data-type="taskList"] li[data-checked="true"] > div {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
 }
-.tiptap-note p.is-editor-empty:first-child::before {
+.tiptap-note ul[data-type="taskList"] input[type="checkbox"] {
+    appearance: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--line-strong);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color var(--dur-snappy) var(--spring-snappy), border-color var(--dur-snappy) var(--spring-snappy);
+}
+.tiptap-note ul[data-type="taskList"] input[type="checkbox"]:checked {
+    border-color: var(--primary);
+    background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 70% no-repeat;
+}
+.tiptap-note .is-empty-line::before {
     content: attr(data-placeholder);
     color: var(--muted-foreground);
-    opacity: 0.5;
+    opacity: 0.55;
     float: left;
     height: 0;
     pointer-events: none;

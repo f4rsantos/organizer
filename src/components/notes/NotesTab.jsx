@@ -370,6 +370,16 @@ export function NotesTab() {
 
   const activeItemData = activeDrag?.note || activeDrag?.folder
 
+  const archivedToggle = (
+    <button onClick={() => setShowArchived(v => !v)}
+      className={cn('flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors',
+        showArchived ? 'bg-accent text-accent-foreground' : 'text-muted-foreground ring-1 ring-inset ring-border hover:bg-card')}>
+      <Archive className="h-3.5 w-3.5" />
+      {t.notesArchived}
+      {archivedCount > 0 && <span className="tabular-nums opacity-70">{archivedCount}</span>}
+    </button>
+  )
+
   return (
     <div className="relative flex flex-col md:flex-row h-tab-pane">
       <aside className={cn('w-full min-h-0 flex-1 flex-col border-border/50 md:w-auto md:border-r',
@@ -385,18 +395,10 @@ export function NotesTab() {
             <FolderPlus className="h-4 w-4" />
           </Button>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-2 px-4 pb-2 md:px-8">
-          <button onClick={() => setShowArchived(v => !v)}
-            className={cn('flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors',
-              showArchived ? 'bg-accent text-accent-foreground' : 'text-muted-foreground ring-1 ring-inset ring-border hover:bg-card')}>
-            <Archive className="h-3.5 w-3.5" />
-            {t.notesArchived}
-            {archivedCount > 0 && <span className="tabular-nums opacity-70">{archivedCount}</span>}
-          </button>
-        </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 space-y-1 md:px-8">
           {showArchived ? (
             <div>
+              <div className="mb-3 flex justify-end">{archivedToggle}</div>
               {filtered.length > 0 ? (
                 <NoteGrid notes={filtered.slice().sort(noteOrder)} folders={EMPTY} selectedId={selectedId} onSelect={handleSelectNote} onDeleteNote={handleDeleteNote} canDeleteNote={canDeleteNote} t={t} flat={true} teamNameFor={getTeamName} />
               ) : (
@@ -412,7 +414,7 @@ export function NotesTab() {
                   currentFolderId={mosaicFolderId} onOpenFolder={setMosaicFolderId}
                   flat={searching} noteCountFor={noteCountFor} onRenameFolder={renameNoteFolder}
                   onDeleteFolder={deleteMosaicFolder} dragHover={dragHover} teamNameFor={getTeamName}
-                  emptyLabel={searching ? t.notesFilterEmpty : t.notesFolderEmpty} />
+                  emptyLabel={searching ? t.notesFilterEmpty : t.notesFolderEmpty} toolbarEnd={archivedToggle} />
                 <DragOverlay dropAnimation={dropOverlayConfig}>
                   {activeDrag ? (
                     <DragOverlayItem item={activeItemData} count={noteCountFor(activeDrag.id)} width={activeDrag?.width} height={activeDrag?.height} t={t} />
@@ -448,6 +450,7 @@ export function NotesTab() {
               hasNext={hasNext}
               folderName={selectedFolder}
               onBack={() => setSelectedId(null)}
+              position={currentIndex >= 0 ? { index: currentIndex + 1, total: activeNoteList.length } : null}
             />
           </div>
         ) : (
