@@ -229,7 +229,7 @@ export function TasksTab() {
 
       <div className="flex-1 min-h-0 md:hidden flex flex-col">
         <SwipePager
-          pageKey={`week:${week}`}
+          pageKey={`week:${week}`} pageGroup="week" pageOrder={week}
           canPrev={week > 1} canNext={week < weekCount}
           onPrev={() => setDisplayWeek(() => Math.max(1, week - 1))}
           onNext={() => setDisplayWeek(() => Math.min(weekCount, week + 1))}

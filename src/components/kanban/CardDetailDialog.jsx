@@ -108,7 +108,7 @@ export function CardDetailDialog({ open, onOpenChange, card, semId, title, onSav
         <DialogHeader><DialogTitle>{title ?? t.editCard}</DialogTitle></DialogHeader>
         <div className="grid gap-4" onKeyDown={e => { if (isSubmitEnter(e)) { e.preventDefault(); save() } }}>
           <div className="border-b border-border transition-colors focus-within:border-primary">
-            <input value={local.title} onChange={handleTitleChange} aria-label={t.editCard} data-own-focus=""
+            <input autoFocus={!card?.title} value={local.title} onChange={handleTitleChange} aria-label={t.editCard} data-own-focus=""
               className="w-full min-w-0 bg-transparent pt-2 pb-3 text-xl font-semibold tracking-tight outline-none md:text-[22px]" />
           </div>
 

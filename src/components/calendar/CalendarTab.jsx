@@ -290,7 +290,7 @@ export function CalendarTab() {
       <div className="shrink-0 px-4 pb-3 md:hidden">{viewSwitch}</div>
 
       <SwipePager
-        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`}
+        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`} pageGroup={view} pageOrder={anchor.getTime()}
         canPrev={canPrev} canNext={canNext}
         onPrev={goPrev} onNext={goNext}
         renderPage={step => {

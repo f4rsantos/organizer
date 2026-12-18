@@ -1,25 +1,50 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 const CLAIM_DISTANCE = 8
 const HORIZONTAL_RATIO = 1.4
 const COMMIT_FRACTION = 0.25
 const FLICK_VELOCITY = 0.5
 const SETTLE_MS = 260
+const SWIPE_EASING = `transform ${SETTLE_MS}ms var(--spring-snappy)`
+const GLIDE_EASING = 'transform var(--dur-spring) var(--spring)'
+const CENTER = 'translate3d(-33.3333%, 0, 0)'
 
-export function SwipePager({ pageKey, renderPage, onPrev, onNext, canPrev = true, canNext = true }) {
+function prefersReducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+function glideDirection(previous, next) {
+  if (!previous || previous.group !== next.group || previous.order === next.order) return 0
+  return next.order > previous.order ? 1 : -1
+}
+
+export function SwipePager({ pageKey, pageGroup = null, pageOrder = null, renderPage, onPrev, onNext, canPrev = true, canNext = true }) {
   const viewportRef = useRef(null)
   const trackRef = useRef(null)
   const dragRef = useRef(null)
+  const swipedRef = useRef(false)
+  const lastPageRef = useRef(null)
 
   const cbRef = useRef({ onPrev, onNext, canPrev, canNext })
   useEffect(() => { cbRef.current = { onPrev, onNext, canPrev, canNext } }, [onPrev, onNext, canPrev, canNext])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const track = trackRef.current
+    const page = { group: pageGroup, order: pageOrder }
+    const direction = swipedRef.current || pageOrder == null ? 0 : glideDirection(lastPageRef.current, page)
+    lastPageRef.current = page
+    swipedRef.current = false
     if (!track) return
     track.style.transition = 'none'
-    track.style.transform = 'translate3d(-33.3333%, 0, 0)'
-  }, [pageKey])
+    if (!direction || prefersReducedMotion()) {
+      track.style.transform = CENTER
+      return
+    }
+    track.style.transform = direction > 0 ? 'translate3d(0%, 0, 0)' : 'translate3d(-66.6667%, 0, 0)'
+    void track.offsetWidth
+    track.style.transition = GLIDE_EASING
+    track.style.transform = CENTER
+  }, [pageKey, pageGroup, pageOrder])
 
   useEffect(() => {
     const viewport = viewportRef.current
@@ -28,7 +53,7 @@ export function SwipePager({ pageKey, renderPage, onPrev, onNext, canPrev = true
     const setOffset = (px, animate = false) => {
       const track = trackRef.current
       if (!track) return
-      track.style.transition = animate ? `transform ${SETTLE_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` : 'none'
+      track.style.transition = animate ? SWIPE_EASING : 'none'
       track.style.transform = `translate3d(calc(-33.3333% + ${px}px), 0, 0)`
     }
 
@@ -75,6 +100,7 @@ export function SwipePager({ pageKey, renderPage, onPrev, onNext, canPrev = true
       setOffset(wantsNext ? -width : width, true)
       setTimeout(() => {
         setOffset(0)
+        swipedRef.current = true
         if (wantsNext) next?.(); else prev?.()
         viewport.classList.remove('swiping')
       }, SETTLE_MS)
@@ -158,7 +184,7 @@ export function SwipePager({ pageKey, renderPage, onPrev, onNext, canPrev = true
   return (
     <div ref={viewportRef} className="flex-1 min-h-0 overflow-hidden swipe-viewport">
       <div ref={trackRef} className="flex h-full w-[300%]"
-        style={{ transform: 'translate3d(-33.3333%, 0, 0)' }}>
+        style={{ transform: CENTER }}>
         <div className="w-1/3 h-full flex flex-col" aria-hidden>{renderPage(-1)}</div>
         <div className="w-1/3 h-full flex flex-col">{renderPage(0)}</div>
         <div className="w-1/3 h-full flex flex-col" aria-hidden>{renderPage(1)}</div>

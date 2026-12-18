@@ -4,6 +4,7 @@ import { useStore } from "@/store/useStore";
 import { useStrings } from "@/lib/strings";
 import { KanbanBoard } from "./KanbanBoard";
 import { KanbanBoardSkeleton } from "./KanbanBoardSkeleton";
+import { AddCardButton } from "./AddCardButton";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { MultiSelectFilter, MultiSelectItem } from "./MultiSelectFilter";
@@ -136,6 +137,7 @@ export function KanbanTab() {
     setFilterAssignee([ALL_VALUE]);
   };
 
+  const firstColumn = sortByOrder(board?.columns ?? [])[0] ?? null;
   const filteredBoard = useMemo(() => {
     const cards = (board?.cards ?? []).filter((card) => {
       if (!classAll) {
@@ -218,7 +220,7 @@ export function KanbanTab() {
   };
 
   return (
-    <div className="flex flex-col h-tab-pane pt-6 pb-4 gap-4 md:pt-10">
+    <div className="relative flex flex-col h-tab-pane pt-6 pb-4 gap-4 md:pt-10">
       <header className="shrink-0 px-4 md:px-8">
         {semesterName && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semesterName}</p>}
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.kanban}</h1>
@@ -328,6 +330,11 @@ export function KanbanTab() {
           )
           : <KanbanBoardSkeleton />}
       </div>
+      {boardReady && firstColumn && (
+        <AddCardButton semId={boardId} columnId={firstColumn.id} floating
+          order={(board?.cards ?? []).filter((card) => card.columnId === firstColumn.id).length}
+          className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" />
+      )}
 
       <ConfirmDialog
         open={confirm === "done"}

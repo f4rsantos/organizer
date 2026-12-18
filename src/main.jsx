@@ -5,6 +5,9 @@ import { registerPwa } from './pwa/registerPwa'
 import { runBootstrap, resumeBootstrap } from './boot/bootstrap'
 import { readContainerMetaAsync } from './store/persist'
 import { clearBadge } from './lib/appBadge'
+import { installPressOrigin } from './lib/pressOrigin'
+
+installPressOrigin(window, document.documentElement)
 
 function rootElement() {
   return document.getElementById('root')

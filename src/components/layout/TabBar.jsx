@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useSyncExternalStore } from 'react'
+import { useActiveRect } from '@/hooks/useActiveRect'
 import { MoreHorizontal, Plus } from 'lucide-react'
 import { navSlotLimit, splitNavOverflow } from '@/lib/navOverflow'
 import { navDock } from '@/lib/navDock'
@@ -212,11 +213,12 @@ function SideNavButton({ item, active, showIcon, onSelect, className }) {
   return (
     <button type="button" onClick={() => onSelect(item.id)} aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex h-10 min-w-0 items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium transition-colors duration-150',
-        active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-card hover:text-foreground',
+        'group/side relative flex h-10 min-w-0 items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium transition-colors duration-(--dur-snappy)',
+        active ? 'text-accent-foreground' : 'text-muted-foreground hover:bg-card hover:text-foreground',
         className,
       )}>
-      {showIcon && <item.icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />}
+      {showIcon && <item.icon strokeWidth={1.75}
+        className={cn('h-5 w-5 shrink-0 transition-transform duration-(--dur-spring) ease-(--spring-liquid) group-active/side:scale-90', active && 'scale-110')} />}
       <span className="truncate">{item.label}</span>
     </button>
   )
@@ -228,6 +230,8 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
   const t = useStrings(lang)
   const vis = mobileSide ? 'flex pt-safe pb-safe pl-safe' : 'hidden md:flex'
   const isIconsOnly = labelMode === 'icons'
+  const navRef = useRef(null)
+  const highlight = useActiveRect(navRef, '[aria-current="page"]', `${activeTab}:${open}:${labelMode}`)
 
   if (!open || isIconsOnly) {
     return (
@@ -260,7 +264,13 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
   const settingsItem = items.find(item => item.id === 'settings')
   const mainItems = items.filter(item => item !== settingsItem)
   return (
-    <nav aria-label={t.appName} className={cn(vis, 'w-58 shrink-0 flex-col gap-1 px-3 pt-6 pb-3 shadow-[inset_-1px_0_0_var(--border)]')}>
+    <nav ref={navRef} aria-label={t.appName} className={cn(vis, 'relative w-58 shrink-0 flex-col gap-1 px-3 pt-6 pb-3 shadow-[inset_-1px_0_0_var(--border)]')}>
+      {highlight.rect && (
+        <span aria-hidden="true"
+          className={cn('absolute top-0 left-0 rounded-2xl bg-accent motion-reduce:transition-none',
+            highlight.animate && 'transition-[transform,width,height] duration-(--dur-liquid) ease-(--spring-liquid)')}
+          style={{ width: highlight.rect.width, height: highlight.rect.height, transform: `translate(${highlight.rect.left}px, ${highlight.rect.top}px)` }} />
+      )}
       <p className="px-3 pb-6 text-xl font-semibold tracking-tight">{t.appName}</p>
       {mainItems.map(item => (
         item.isFolder
