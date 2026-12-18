@@ -139,7 +139,7 @@ export function TodayTab() {
     <div className="relative h-tab-pane overflow-y-auto">
       <CalendarEventProviders onEvents={provider.onEvents} />
       {glass && <AmbientGlow />}
-      <div className="relative max-w-3xl space-y-6 px-4 pt-6 pb-28 md:px-8 md:pt-10">
+      <div className="relative mx-auto max-w-2xl space-y-6 px-4 pt-6 pb-28 md:px-6 md:pt-10">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
             {greeting && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{longDate(t, today)}</p>}
