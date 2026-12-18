@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { Plus, CheckSquare, Kanban, CalendarDays, StickyNote, Zap } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { TaskForm } from '@/components/tasks/TaskForm'
-import { QuickActionBar } from '@/components/tasks/QuickActionBar'
+import { SpotlightOverlay } from '@/apps/quickAction/SpotlightOverlay'
 import { EventForm } from '@/components/calendar/EventForm'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
@@ -183,14 +183,7 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
           event={null} semesterId={scopeId} defaultDate={null} />
       )}
 
-      <Dialog open={dialog === 'quickaction'} onOpenChange={v => !v && setDialog(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>{t.quickAction}</DialogTitle></DialogHeader>
-          {dialog === 'quickaction' && (
-            <QuickActionBar onDone={() => setDialog(null)} />
-          )}
-        </DialogContent>
-      </Dialog>
+      <SpotlightOverlay open={dialog === 'quickaction'} onClose={() => setDialog(null)} />
     </div>
   )
 }

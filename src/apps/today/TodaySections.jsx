@@ -1,4 +1,3 @@
-import { AlertCircle, CheckSquare } from 'lucide-react'
 import { GlassList } from '@/components/common/GlassPanel'
 import { shortDate } from '@/lib/dateLabels'
 import { cn } from '@/lib/utils'
@@ -29,9 +28,9 @@ function TimeSlot({ time, color }) {
   )
 }
 
-export function ScheduleSection({ t, lessons, events, tasksDue, overdue, onNavigate }) {
+export function ScheduleSection({ t, lessons, events, onNavigate }) {
   const entries = scheduleEntries(lessons, events)
-  if (!entries.length && !tasksDue && !overdue) return null
+  if (!entries.length) return null
   return (
     <TodaySection title={t.todayScheduleTitle}>
       <GlassList>
@@ -39,14 +38,6 @@ export function ScheduleSection({ t, lessons, events, tasksDue, overdue, onNavig
           <TodayRow key={`${entry.label}-${index}`} leading={<TimeSlot time={entry.startTime} color={entry.color} />}
             title={entry.label} onClick={() => onNavigate('calendar')} />
         ))}
-        {tasksDue > 0 && (
-          <TodayRow leading={<CheckSquare className="h-4 w-4 text-muted-foreground" />}
-            title={t.todayTasksDue(tasksDue)} onClick={() => onNavigate('tasks')} />
-        )}
-        {overdue > 0 && (
-          <TodayRow leading={<AlertCircle className="h-4 w-4 text-destructive" />} tone="alert"
-            title={t.todayOverdue(overdue)} onClick={() => onNavigate('tasks')} />
-        )}
       </GlassList>
     </TodaySection>
   )

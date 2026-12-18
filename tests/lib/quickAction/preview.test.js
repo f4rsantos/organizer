@@ -39,6 +39,7 @@ describe('quick action preview', () => {
     const columns = [{ id: 'todo', title: 'To Do' }, { id: 'doing', title: 'Doing' }]
     const [row] = previewQuickAction([{ kind: 'kanbanCard', title: 'Slides', columnId: 'doing' }], ctxWith({ columns }))
     expect(row.chips).toEqual(['Doing'])
+    expect(row.column).toBe('Doing')
   })
 
   it('labels a weekday date within the coming week by its weekday name', () => {

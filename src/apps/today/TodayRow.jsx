@@ -3,10 +3,13 @@ import { cn } from '@/lib/utils'
 
 const ROW_CLASS = 'flex w-full items-center gap-3 px-4 py-2.5 text-left'
 
-export function TodaySection({ title, children }) {
+export function TodaySection({ title, count, children }) {
   return (
     <section className="space-y-2">
-      <h2 className="px-1 text-sm font-semibold">{title}</h2>
+      <h2 className="flex items-baseline justify-between px-1 text-sm font-semibold">
+        {title}
+        {count > 0 && <span className="text-xs font-normal tabular-nums text-muted-foreground">{count}</span>}
+      </h2>
       {children}
     </section>
   )
