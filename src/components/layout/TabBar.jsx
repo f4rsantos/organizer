@@ -45,11 +45,14 @@ function AgentRunPill({ orientation, activeTab }) {
   )
 }
 
-function NavNotificationBell() {
+function NavNotificationBell({ side = 'right', align = 'end' }) {
   const { t, shouldShowBell, hasUnread, unread, upcoming, onClearUnread } = useNotificationBell()
   if (!shouldShowBell) return null
   return (
     <NotificationBell
+      label={t.notifications}
+      side={side}
+      align={align}
       unread={unread}
       upcoming={upcoming}
       hasUnread={hasUnread}
@@ -136,7 +139,7 @@ export function NativeNavAccessories({ placement, activeTab }) {
     return (
       <div className="fixed right-4 top-native-tab-bar z-40 flex items-center gap-2">
         <AgentRunPill orientation="sidebar" activeTab={activeTab} />
-        <NavNotificationBell />
+        <NavNotificationBell side="bottom" align="end" />
       </div>
     )
   }

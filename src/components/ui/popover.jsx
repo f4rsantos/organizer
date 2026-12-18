@@ -24,6 +24,7 @@ function PopoverPortal({
 function PopoverContent({
   className,
   align = "center",
+  side = "bottom",
   sideOffset = 8,
   ...props
 }) {
@@ -33,6 +34,7 @@ function PopoverContent({
         data-slot="popover-positioner"
         className="isolate z-50"
         align={align}
+        side={side}
         sideOffset={sideOffset}>
         <PopoverPrimitive.Popup
           data-slot="popover-content"
