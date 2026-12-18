@@ -243,3 +243,46 @@ export function parseDayKey(dayKey) {
   const parsed = parseISO(dayKey)
   return Number.isNaN(parsed.getTime()) ? null : parsed
 }
+
+const STRIP_LENGTH = 7
+
+function weekStrip(habit, now) {
+  const custom = isCustomCadence(habit?.cadenceDays)
+  const weekdays = normalizeWeekdays(habit?.weekdays)
+  const anchor = anchorDateOf(habit)
+  const today = startOfDay(now)
+  const monday = startOfWeek(today, { weekStartsOn: 1 })
+  return Array.from({ length: STRIP_LENGTH }, (_, offset) => {
+    const start = addDays(monday, offset)
+    const key = toDayKey(start)
+    const rest = custom && !isSelectedWeekday(start, weekdays)
+    return {
+      key,
+      start,
+      rest,
+      done: !rest && isCheckedIn(habit, key),
+      current: !rest && start.getTime() === today.getTime(),
+      future: start > today,
+      before: start < anchor,
+    }
+  })
+}
+
+function recentPeriodStrip(habit, now) {
+  const currentKey = currentPeriodKey(habit, now)
+  return periodsBetween(habit, anchorDateOf(habit), now)
+    .slice(-STRIP_LENGTH)
+    .map(period => ({
+      ...period,
+      done: isCheckedIn(habit, period.key),
+      current: period.key === currentKey,
+      future: false,
+      before: false,
+    }))
+}
+
+export function habitStrip(habit, now = new Date()) {
+  const cadence = habit?.cadenceDays ?? 1
+  if (cadence === 1 || isCustomCadence(cadence)) return weekStrip(habit, now)
+  return recentPeriodStrip(habit, now)
+}

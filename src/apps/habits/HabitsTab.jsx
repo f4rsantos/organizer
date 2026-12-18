@@ -1,26 +1,48 @@
 import { useState } from 'react'
-import { BarChart3, Pencil, Plus, Target, Trash2, Undo2 } from 'lucide-react'
+import { Target } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
-import { cn } from '@/lib/utils'
+import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { EmptyState } from '@/components/common/EmptyState'
+import { FloatingAddButton } from '@/components/common/FloatingAddButton'
 import { fireConfetti } from '@/lib/confetti'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import {
   currentPeriodKey,
   habitCompletion,
   habitPeriods,
   habitStreak,
+  habitStrip,
   isCheckedIn,
   isRescue,
 } from '@/lib/habits'
 import { habitMessage, messageSeed } from '@/lib/habitMessages'
-import { HabitCheckInButton } from './HabitCheckInButton'
-import { cellSizeFor, HABIT_WHEEL_SIZE } from './cellSize'
+import { HabitCard } from './HabitCard'
 import { HabitFormDialog } from './HabitFormDialog'
 import { HabitNoteDialog } from './HabitNoteDialog'
 import { HabitHistory } from './HabitHistory'
+
+function celebrationFor(habit, t, now) {
+  const periodKey = currentPeriodKey(habit, now)
+  const streak = habitStreak(habit, now)
+  return habitMessage({
+    t,
+    tone: habit.tone ?? 'warm',
+    customMessage: habit.customMessage,
+    streak: streak.current,
+    total: streak.total,
+    rescued: isRescue(habit, now),
+    seed: messageSeed(habit.id, periodKey),
+  })
+}
+
+function HistoryPanel({ habit, t, now }) {
+  return (
+    <HabitHistory habit={habit} periods={habitPeriods(habit, now)} completion={habitCompletion(habit, now)} t={t} />
+  )
+}
 
 export function HabitsTab() {
   const lang = useStore(s => s.lang ?? 'en')
@@ -31,71 +53,42 @@ export function HabitsTab() {
   const deleteHabit = useStore(s => s.deleteHabit)
   const checkInHabit = useStore(s => s.checkInHabit)
   const undoHabitCheckIn = useStore(s => s.undoHabitCheckIn)
+  const isDesktop = useIsDesktopLayout()
 
   const [selectedId, setSelectedId] = useState(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [editingHabit, setEditingHabit] = useState(null)
-  const [noteOpen, setNoteOpen] = useState(false)
-  const [showHistory, setShowHistory] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const [phase, setPhase] = useState('idle')
-  const [justFilled, setJustFilled] = useState(false)
+  const [noteFor, setNoteFor] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+  const [celebratedId, setCelebratedId] = useState(null)
 
-  const habit = habits.find(g => g.id === selectedId) ?? habits[0] ?? null
-  const activeId = habit?.id ?? null
   const now = new Date()
-  const periodKey = habit ? currentPeriodKey(habit, now) : null
-  const restDay = Boolean(habit) && periodKey === null
-  const done = habit ? isCheckedIn(habit, periodKey) : false
-  const periods = habit ? habitPeriods(habit, now) : []
-  const completion = habit ? habitCompletion(habit, now) : null
-  const animating = phase !== 'idle'
-  const wheelPct = done && (!animating || justFilled) ? 1 : 0
+  const selected = habits.find(h => h.id === selectedId) ?? habits[0] ?? null
 
-  const celebrationMessage = (() => {
-    if (!habit || !done) return ''
-    const streak = habitStreak(habit, now)
-    return habitMessage({
-      t,
-      tone: habit.tone ?? 'warm',
-      customMessage: habit.customMessage,
-      streak: streak.current,
-      total: streak.total,
-      rescued: isRescue(habit, now),
-      seed: messageSeed(habit.id, periodKey),
-    })
-  })()
-
-  const commitCheckIn = note => {
-    if (!habit || !periodKey) return
+  const commitCheckIn = (habit, note) => {
+    const periodKey = currentPeriodKey(habit, now)
+    if (!periodKey) return
     checkInHabit(habit.id, periodKey, note)
-
-    setPhase('filling')
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        setJustFilled(true)
-        void fireConfetti()
-      })
-    })
-    window.setTimeout(() => setPhase('flying'), 1500)
-    window.setTimeout(() => {
-      setPhase('idle')
-      setShowHistory(true)
-    }, 2300)
+    setCelebratedId(habit.id)
+    void fireConfetti()
   }
 
-  const handleCheckIn = () => {
-    if (!habit || done || restDay) return
-    if (habit.requireNote) { setNoteOpen(true); return }
-    commitCheckIn('')
+  const toggle = habit => {
+    const periodKey = currentPeriodKey(habit, now)
+    if (!periodKey) return
+    if (isCheckedIn(habit, periodKey)) {
+      undoHabitCheckIn(habit.id, periodKey)
+      if (celebratedId === habit.id) setCelebratedId(null)
+      return
+    }
+    if (habit.requireNote) { setNoteFor(habit); return }
+    commitCheckIn(habit, '')
   }
 
-  const handleUndo = () => {
-    if (!habit || !periodKey) return
-    undoHabitCheckIn(habit.id, periodKey)
-    setJustFilled(false)
-    setPhase('idle')
-    setShowHistory(false)
+  const showHistory = habit => {
+    setSelectedId(habit.id)
+    if (!isDesktop) setHistoryOpen(true)
   }
 
   const handleSubmit = data => {
@@ -107,103 +100,71 @@ export function HabitsTab() {
   }
 
   const openAdd = () => { setEditingHabit(null); setFormOpen(true) }
-  const openEdit = () => { setEditingHabit(habit); setFormOpen(true) }
+  const openEdit = habit => { setEditingHabit(habit); setFormOpen(true) }
+
+  const messageFor = habit => {
+    if (habit.id !== celebratedId) return ''
+    if (!isCheckedIn(habit, currentPeriodKey(habit, now))) return ''
+    return celebrationFor(habit, t, now)
+  }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="px-4 md:px-6 pt-4 md:pt-6 pb-2 shrink-0 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">{t.habits}</h2>
-          {habit && (
-            <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon"
-                className={cn('h-7 w-7 text-muted-foreground', showHistory && 'bg-secondary text-foreground')}
-                onClick={() => setShowHistory(v => !v)} title={t.habitSeeProgress}>
-                <BarChart3 className="h-3.5 w-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground"
-                onClick={openEdit} title={t.habitEdit}>
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground"
-                onClick={handleUndo} disabled={!done || restDay} title={t.habitUndoToday}>
-                <Undo2 className="h-3.5 w-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                onClick={() => setConfirmDelete(true)} title={t.habitDelete}>
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          )}
-        </div>
+    <div className="relative flex h-full flex-col overflow-hidden">
+      <h1 className="shrink-0 px-4 pt-6 pb-4 text-2xl font-semibold tracking-tight md:px-8 md:pt-10">{t.habits}</h1>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {habits.map(g => (
-            <button
-              key={g.id}
-              type="button"
-              onClick={() => { setSelectedId(g.id); setShowHistory(false); setJustFilled(false); setPhase('idle') }}
-              className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                g.id === activeId
-                  ? 'border-primary bg-primary/15 text-foreground'
-                  : 'border-border bg-card text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {g.title}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={openAdd}
-            className="rounded-full border border-dashed border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors flex items-center gap-1"
-          >
-            <Plus className="h-3 w-3" />
-            {t.habitAdd}
-          </button>
-        </div>
-      </div>
-
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 md:px-6 pb-4">
-        {!habit ? (
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 md:px-8 md:pb-8">
+        {habits.length === 0 ? (
           <EmptyState icon={Target} title={t.habitsEmpty} className="h-full"
             action={<Button size="sm" onClick={openAdd}>{t.habitAdd}</Button>} />
-        ) : showHistory ? (
-          <HabitHistory habit={habit} periods={periods} completion={completion}
-            message={celebrationMessage} t={t} />
         ) : (
-          <div className="h-full flex flex-col items-center justify-center gap-3 pb-6">
-            <div
-              className={cn('transition-all ease-in-out', phase === 'flying' ? 'duration-700 opacity-0' : 'duration-300')}
-              style={phase === 'flying'
-                ? { transform: `translateY(-6rem) scale(${cellSizeFor(periods.length) / HABIT_WHEEL_SIZE})` }
-                : undefined}
-            >
-              <HabitCheckInButton
-                done={done}
-                restDay={restDay}
-                pct={wheelPct}
-                label={restDay ? t.habitRestDay : t.habitClickPrompt}
-                onClick={handleCheckIn}
-              />
+          <div className="grid items-start gap-4 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+            <div className="grid gap-3">
+              {habits.map(habit => (
+                <HabitCard key={habit.id} habit={habit} t={t}
+                  strip={habitStrip(habit, now)}
+                  streak={habitStreak(habit, now).current}
+                  message={messageFor(habit)}
+                  selected={isDesktop && habit.id === selected?.id}
+                  onToggle={() => toggle(habit)}
+                  onHistory={() => showHistory(habit)}
+                  onEdit={() => openEdit(habit)}
+                  onDelete={() => setDeletingId(habit.id)} />
+              ))}
             </div>
-            {phase !== 'flying' && celebrationMessage && (
-              <p className="text-sm font-medium text-center">{celebrationMessage}</p>
+            {isDesktop && selected && (
+              <section className="rounded-3xl bg-card p-5">
+                <h2 className="text-sm font-semibold">{selected.title}</h2>
+                <HistoryPanel habit={selected} t={t} now={now} />
+              </section>
             )}
           </div>
         )}
       </div>
 
+      {habits.length > 0 && (
+        <FloatingAddButton label={t.habitAdd} dockFor="habits" onClick={openAdd}
+          className="absolute right-4 bottom-4 z-20 md:right-6 md:bottom-6" />
+      )}
+
+      {!isDesktop && selected && (
+        <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
+          <DialogContent className="max-w-sm">
+            <DialogHeader><DialogTitle>{selected.title}</DialogTitle></DialogHeader>
+            <HistoryPanel habit={selected} t={t} now={now} />
+          </DialogContent>
+        </Dialog>
+      )}
       {formOpen && (
         <HabitFormDialog key={editingHabit?.id ?? 'new'} open onOpenChange={setFormOpen}
           habit={editingHabit} onSubmit={handleSubmit} t={t} />
       )}
-      {noteOpen && (
-        <HabitNoteDialog open onOpenChange={setNoteOpen} onSubmit={commitCheckIn} t={t} />
+      {noteFor && (
+        <HabitNoteDialog open onOpenChange={open => { if (!open) setNoteFor(null) }}
+          onSubmit={note => { commitCheckIn(noteFor, note); setNoteFor(null) }} t={t} />
       )}
-      <ConfirmDialog open={confirmDelete} onOpenChange={setConfirmDelete}
+      <ConfirmDialog open={deletingId !== null} onOpenChange={open => { if (!open) setDeletingId(null) }}
         title={t.habitDeleteTitle} description={t.habitDeleteDesc}
-        onConfirm={() => habit && deleteHabit(habit.id)} />
+        onConfirm={() => deletingId && deleteHabit(deletingId)} />
     </div>
   )
 }
