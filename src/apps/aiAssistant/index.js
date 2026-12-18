@@ -8,6 +8,7 @@ import { AiTab } from './AiTab'
 export const aiAssistantApp = {
   id: 'aiAssistant',
   labelKey: 'aiAssistant',
+  descKey: 'aiAssistantAppDesc',
   icon: Sparkles,
   keywords: ['ai', 'assistant', 'agent', 'llm', 'anthropic', 'claude', 'ollama'],
   isEnabled: state => state.settings?.apps?.aiAssistant === true,

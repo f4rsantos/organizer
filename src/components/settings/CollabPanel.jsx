@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Check, Copy, Crown, Circle, CircleCheck, Link2, Pencil, Plus, Trash2, UserMinus, Users, X } from 'lucide-react'
+import { Check, Crown, Circle, CircleCheck, Link2, MoreHorizontal, Pencil, Plus, Trash2, UserMinus, Users, X } from 'lucide-react'
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { Switch } from '@/components/ui/switch'
+import { initialsOf } from '@/lib/initials'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -65,10 +68,10 @@ function parseDays(raw, fallback = 1) {
 function PanelCard({ icon, title, subtitle, children }) {
   const Icon = icon
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+    <div className="space-y-3 rounded-3xl bg-card p-4">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <Icon className="h-4 w-4 text-primary" />
+          <Icon className="h-4 w-4 text-muted-foreground" />
           <p className="text-sm font-semibold">{title}</p>
         </div>
         {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
@@ -96,18 +99,155 @@ function RulesHelpDialog({ open, onOpenChange, isHost, t }) {
   )
 }
 
+const FIELD_ROW = 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5'
+const SELECT_TRIGGER = 'h-9 w-auto max-w-full rounded-full'
+
+function RoleBadge({ isHost, t }) {
+  return (
+    <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-border">
+      {isHost && <Crown className="h-3 w-3" />}
+      {isHost ? t.collabRoleHost : t.collabRoleMember}
+    </span>
+  )
+}
+
+function TeamMenu({ t, isHost, onEdit, onDelete, onLeave }) {
+  return (
+    <Menu>
+      <MenuTrigger aria-label={t.moreActions}
+        className="-my-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-popup-open:bg-secondary">
+        <MoreHorizontal className="h-4 w-4" />
+      </MenuTrigger>
+      <MenuContent>
+        {isHost && <MenuItem icon={Pencil} onClick={onEdit}>{t.collabEditTeam}</MenuItem>}
+        {isHost && <MenuSeparator />}
+        {isHost
+          ? <MenuItem icon={Trash2} danger onClick={onDelete}>{t.collabDeleteTeam}</MenuItem>
+          : <MenuItem icon={UserMinus} danger onClick={onLeave}>{t.collabLeave}</MenuItem>}
+      </MenuContent>
+    </Menu>
+  )
+}
+
+function memberLabel(member, isMe, t) {
+  if (isMe) return member.alias ? `${member.alias} (${t.collabMe})` : t.collabMe
+  return member.alias || t.collabRoleMember
+}
+
+function MemberChip({ member, isMe, t, onEditAlias }) {
+  const label = memberLabel(member, isMe, t)
+  return (
+    <span className="inline-flex h-8 items-center gap-2 rounded-full pr-2 text-sm">
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-foreground"
+        style={{ backgroundColor: `color-mix(in oklab, ${member.color ?? 'var(--primary)'} 22%, transparent)` }}>
+        {initialsOf(member.alias || label)}
+      </span>
+      <span className="truncate">{label}</span>
+      {member.role === 'host' && <Crown className="h-3 w-3 text-muted-foreground" />}
+      {isMe && (
+        <button type="button" onClick={onEditAlias} aria-label={t.collabAlias}
+          className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+          <Pencil className="h-3 w-3" />
+        </button>
+      )}
+    </span>
+  )
+}
+
+function AliasEditor({ value, onChange, onSave, onCancel, t }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <Input autoFocus className="h-9 flex-1 rounded-full" value={value} onChange={e => onChange(e.target.value)}
+        placeholder={t.collabAlias}
+        onKeyDown={e => {
+          if (e.key === 'Enter') onSave()
+          if (e.key === 'Escape') onCancel()
+        }} />
+      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label={t.save} onClick={onSave}><Check className="h-4 w-4" /></Button>
+      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label={t.cancel} onClick={onCancel}><X className="h-4 w-4" /></Button>
+    </div>
+  )
+}
+
+function TeamEditor({ t, draft, setDraft, onSave, onCancel }) {
+  const set = patch => setDraft(d => ({ ...d, ...patch }))
+  const completionItems = [{ value: 'personal', label: t.collabTaskCompletionPersonal }, { value: 'for-all', label: t.collabTaskCompletionForAll }]
+  const permissionItems = [{ value: 'everyone', label: t.collabTaskPermissionsEveryone }, { value: 'host-only', label: t.collabTaskPermissionsHostOnly }]
+  return (
+    <div className="ml-1 grid border-l-2 border-border pl-4">
+      <label className="grid gap-1.5 py-2.5">
+        <span className="text-sm">{t.collabTeamName}</span>
+        <Input value={draft.name} onChange={e => set({ name: e.target.value })} placeholder={t.collabTeamName} className="h-10 rounded-full" />
+      </label>
+      <label className={FIELD_ROW}>
+        <span className="text-sm">{t.collabNeverExpires}</span>
+        <Switch checked={draft.neverExpires} onCheckedChange={v => set({ neverExpires: v })} />
+      </label>
+      {!draft.neverExpires && (
+        <label className={FIELD_ROW}>
+          <span className="text-sm">{t.collabTeamDuration}</span>
+          <Input type="number" min={1} className="h-9 w-24 rounded-full text-center tabular-nums" value={draft.days}
+            onChange={e => set({ days: e.target.value })}
+            onBlur={() => { if (draft.days === '') set({ days: '365' }) }} />
+        </label>
+      )}
+      <div className={FIELD_ROW}>
+        <span className="text-sm">{t.collabTaskCompletionMode}</span>
+        <Select value={draft.completionMode} onValueChange={v => set({ completionMode: v })} items={completionItems}>
+          <SelectTrigger className={SELECT_TRIGGER}><SelectValue /></SelectTrigger>
+          <SelectContent align="end" alignItemWithTrigger={false}>
+            {completionItems.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className={FIELD_ROW}>
+        <span className="text-sm">{t.collabTaskPermissions}</span>
+        <Select value={draft.membersCanEditShared ? 'everyone' : 'host-only'} onValueChange={v => set({ membersCanEditShared: v === 'everyone' })} items={permissionItems}>
+          <SelectTrigger className={SELECT_TRIGGER}><SelectValue /></SelectTrigger>
+          <SelectContent align="end" alignItemWithTrigger={false}>
+            {permissionItems.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <label className={FIELD_ROW}>
+        <span className="text-sm">{t.collabAssignedOnlyComplete}</span>
+        <Switch checked={draft.assignedOnly} onCheckedChange={v => set({ assignedOnly: v })} />
+      </label>
+      <div className="flex justify-end gap-2 pt-2">
+        <Button variant="ghost" size="sm" className="rounded-full" onClick={onCancel}>{t.cancel}</Button>
+        <Button size="sm" className="rounded-full px-4" onClick={onSave}>{t.save}</Button>
+      </div>
+    </div>
+  )
+}
+
+function draftFromTeam(team) {
+  return {
+    name: team.name ?? '',
+    days: String(Math.max(1, daysLeft(team.expiresAt))),
+    neverExpires: !Number.isFinite(parseExpiresAtMs(team.expiresAt)),
+    completionMode: team.sharedTaskCompletionMode === 'personal' ? 'personal' : 'for-all',
+    membersCanEditShared: team.membersCanEditShared !== false,
+    assignedOnly: team.assignedOnlyComplete === true,
+  }
+}
+
+function SyncHint({ team, t, onOpenRules }) {
+  if (team.syncStatus === 'error') {
+    return (
+      <button type="button" className="text-left text-xs text-destructive underline underline-offset-2" onClick={onOpenRules}>
+        {t.collabSyncErrorHint}
+      </button>
+    )
+  }
+  if (team.syncStatus === 'key-required') return <p className="text-xs text-destructive">{t.collabKeyRequiredHint}</p>
+  if (team.syncStatus === 'device-unlinked') return <p className="text-xs text-destructive">{t.collabDeviceUnlinkedHint}</p>
+  return null
+}
+
 function TeamRow({ team, t, isHost, userId, runtimeTeam, onGenerateInvite, onDelete, onLeave, onUpdate, onUpdateAlias }) {
-  // Anyone holding the team key can re-share it, not just the host: the key is
-  // what a second device of your own needs, and gating this on host status
-  // leaves a member whose key was lost with no way to recover it.
   const canInvite = Boolean(team.teamKey)
-  const [editing, setEditing] = useState(false)
-  const [name, setName] = useState(team.name ?? '')
-  const [daysInput, setDaysInput] = useState(String(Math.max(1, daysLeft(team.expiresAt))))
-  const [neverExpires, setNeverExpires] = useState(!Number.isFinite(parseExpiresAtMs(team.expiresAt)))
-  const [completionMode, setCompletionMode] = useState(team.sharedTaskCompletionMode === 'personal' ? 'personal' : 'for-all')
-  const [membersCanEditShared, setMembersCanEditShared] = useState(team.membersCanEditShared !== false)
-  const [assignedOnly, setAssignedOnly] = useState(team.assignedOnlyComplete === true)
+  const [draft, setDraft] = useState(null)
   const [inviteDaysInput, setInviteDaysInput] = useState('1')
   const [copiedInvite, setCopiedInvite] = useState(false)
   const [aliasInput, setAliasInput] = useState('')
@@ -116,26 +256,17 @@ function TeamRow({ team, t, isHost, userId, runtimeTeam, onGenerateInvite, onDel
 
   const members = useMemo(() => getMemberList(runtimeTeam), [runtimeTeam])
   const myMember = members.find(m => m.userId === userId)
-
-  const startEditing = () => {
-    setName(team.name ?? '')
-    setDaysInput(String(Math.max(1, daysLeft(team.expiresAt))))
-    setNeverExpires(!Number.isFinite(parseExpiresAtMs(team.expiresAt)))
-    setCompletionMode(team.sharedTaskCompletionMode === 'personal' ? 'personal' : 'for-all')
-    setMembersCanEditShared(team.membersCanEditShared !== false)
-    setAssignedOnly(team.assignedOnlyComplete === true)
-    setEditing(true)
-  }
+  const expires = formatExpiresAt(team.expiresAt)
 
   const save = async () => {
     await onUpdate({
-      name: name.trim() || team.name,
-      expiresAt: neverExpires ? null : Date.now() + parseDays(daysInput, 365) * DAY_MS,
-      sharedTaskCompletionMode: completionMode,
-      membersCanEditShared,
-      assignedOnlyComplete: assignedOnly,
+      name: draft.name.trim() || team.name,
+      expiresAt: draft.neverExpires ? null : Date.now() + parseDays(draft.days, 365) * DAY_MS,
+      sharedTaskCompletionMode: draft.completionMode,
+      membersCanEditShared: draft.membersCanEditShared,
+      assignedOnlyComplete: draft.assignedOnly,
     })
-    setEditing(false)
+    setDraft(null)
   }
 
   const handleInvite = async () => {
@@ -144,256 +275,61 @@ function TeamRow({ team, t, isHost, userId, runtimeTeam, onGenerateInvite, onDel
     setTimeout(() => setCopiedInvite(false), 1600)
   }
 
-  const roleLabel = isHost ? t.collabRoleHost : t.collabRoleMember
+  const saveAlias = () => {
+    onUpdateAlias(aliasInput.trim())
+    setEditingAlias(false)
+  }
 
   return (
-    <div className="rounded-2xl border border-border p-3.5">
-      {editing
-        ? (
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">{t.collabTeamName}</p>
-              <Input value={name} onChange={e => setName(e.target.value)} placeholder={t.collabTeamName} />
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">{t.collabTeamDuration}</p>
-              <Input
-                type="number"
-                min={1}
-                className="w-32"
-                value={daysInput}
-                disabled={neverExpires}
-                onChange={e => setDaysInput(e.target.value)}
-                onBlur={() => { if (daysInput === '') setDaysInput('365') }}
-              />
-              <button type="button" onClick={() => setNeverExpires(v => !v)}
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {neverExpires
-                  ? <CircleCheck className="h-4 w-4 text-primary" />
-                  : <Circle className="h-4 w-4" />}
-                {t.collabNeverExpires}
-              </button>
-            </div>
-
-            <div className="space-y-1 pt-1">
-              <p className="text-xs text-muted-foreground">{t.collabTaskCompletionMode}</p>
-              <Select value={completionMode} onValueChange={setCompletionMode} items={[{ value: 'personal', label: t.collabTaskCompletionPersonal }, { value: 'for-all', label: t.collabTaskCompletionForAll }]}>
-                <SelectTrigger className="h-8 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="personal">{t.collabTaskCompletionPersonal}</SelectItem>
-                  <SelectItem value="for-all">{t.collabTaskCompletionForAll}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">{t.collabTaskPermissions}</p>
-              <Select value={membersCanEditShared ? 'everyone' : 'host-only'} onValueChange={v => setMembersCanEditShared(v === 'everyone')} items={[{ value: 'everyone', label: t.collabTaskPermissionsEveryone }, { value: 'host-only', label: t.collabTaskPermissionsHostOnly }]}>
-                <SelectTrigger className="h-8 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="everyone">{t.collabTaskPermissionsEveryone}</SelectItem>
-                  <SelectItem value="host-only">{t.collabTaskPermissionsHostOnly}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">{t.collabAssignedOnlyComplete ?? 'Only assigned can complete'}</p>
-              <button type="button" onClick={() => setAssignedOnly(v => !v)}
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {assignedOnly
-                  ? <CircleCheck className="h-4 w-4 text-primary" />
-                  : <Circle className="h-4 w-4" />}
-                {assignedOnly ? t.settingEnabled : t.settingDisabled}
-              </button>
-            </div>
-
-            <div className="flex items-center justify-end gap-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={save} title={t.save}>
-                <Check className="h-3.5 w-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditing(false)} title={t.cancel}>
-                <X className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
-        )
-        : (
-          <>
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{team.name ?? t.collabDefaultTeamName}</p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {formatExpiresAt(team.expiresAt)
-                    ? `${t.collabEndsAt} ${formatExpiresAt(team.expiresAt)}`
-                    : t.collabNeverExpires}
-                </p>
-              </div>
-              <Badge variant="outline" className="h-5 text-[11px]">
-                {isHost ? <Crown className="h-3 w-3 mr-1" /> : null}
-                {roleLabel}
-              </Badge>
-            </div>
-
-            <div className="flex items-center justify-end gap-1 pt-1">
-                {canInvite && (
-                  <span className="text-[11px] text-muted-foreground mr-1">{t.collabInviteTtl}</span>
-                )}
-                {canInvite && (
-                  <Input
-                    type="number"
-                    min={1}
-                    className="h-7 w-16 text-xs"
-                    value={inviteDaysInput}
-                    onChange={e => setInviteDaysInput(e.target.value)}
-                    onBlur={() => { if (inviteDaysInput === '') setInviteDaysInput('1') }}
-                    title={t.collabInviteTtl}
-                  />
-                )}
-                {canInvite && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                    title={t.collabInvite}
-                    onClick={handleInvite}
-                  >
-                    {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  </Button>
-                )}
-                {isHost && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                    onClick={startEditing}
-                    title={t.collabEditTeam}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              {isHost
-                ? (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                      title={t.collabDeleteTeam}
-                      onClick={onDelete}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  )
-                : (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                      title={t.collabLeave}
-                      onClick={onLeave}
-                    >
-                      <UserMinus className="h-3.5 w-3.5" />
-                    </Button>
-                  )
-              }
-            </div>
-            {copiedInvite && <p className="text-[11px] text-muted-foreground">{t.linkCopied}</p>}
-            {team.syncStatus === 'error' && (
-              <button
-                type="button"
-                className="text-[11px] text-destructive pt-1 text-left underline underline-offset-2"
-                onClick={() => setRulesHelpOpen(true)}
-              >
-                {t.collabSyncErrorHint}
-              </button>
-            )}
-            {team.syncStatus === 'key-required' && (
-              <p className="text-[11px] text-destructive pt-1">{t.collabKeyRequiredHint}</p>
-            )}
-            {team.syncStatus === 'device-unlinked' && (
-              <p className="text-[11px] text-destructive pt-1">{t.collabDeviceUnlinkedHint}</p>
-            )}
-          </>
-        )
-      }
+    <article className="grid gap-3 rounded-3xl bg-card p-4">
+      <header className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-base font-semibold">{team.name ?? t.collabDefaultTeamName}</p>
+          <p className="truncate text-xs text-muted-foreground">{expires ? `${t.collabEndsAt} ${expires}` : t.collabNeverExpires}</p>
+        </div>
+        <RoleBadge isHost={isHost} t={t} />
+        <TeamMenu t={t} isHost={isHost} onEdit={() => setDraft(draftFromTeam(team))} onDelete={onDelete} onLeave={onLeave} />
+      </header>
 
       {members.length > 0 && (
-        <div className="space-y-1.5 pt-2 border-t border-border">
-          <p className="text-xs font-medium text-muted-foreground">{t.collabMembers ?? 'Members'}</p>
-          <div className="space-y-1">
-            {members.map(member => {
-              const isMe = member.userId === userId
+        <div className="flex flex-wrap gap-x-2 gap-y-1">
+          {members.map(member => {
+            const isMe = member.userId === userId
+            if (isMe && editingAlias) {
               return (
-                <div key={member.userId} className="flex items-center gap-2">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: member.color }}
-                  />
-                  {isMe && editingAlias ? (
-                    <>
-                      <Input
-                        autoFocus
-                        className="h-7 text-xs flex-1"
-                        value={aliasInput}
-                        onChange={e => setAliasInput(e.target.value)}
-                        placeholder={t.collabAlias ?? 'Your alias'}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter') {
-                            onUpdateAlias(aliasInput.trim())
-                            setEditingAlias(false)
-                          }
-                          if (e.key === 'Escape') setEditingAlias(false)
-                        }}
-                      />
-                      <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" title={t.save} onClick={() => {
-                        onUpdateAlias(aliasInput.trim())
-                        setEditingAlias(false)
-                      }}>
-                        <Check className="h-3 w-3" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" title={t.cancel} onClick={() => setEditingAlias(false)}>
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-xs flex-1 truncate">
-                        {isMe
-                          ? (member.alias ? `${member.alias} (${t.collabMe ?? 'me'})` : (t.collabMe ?? 'me'))
-                          : (member.alias || (t.collabRoleMember ?? 'member'))}
-                        {member.role === 'host' && (
-                          <Crown className="inline h-3 w-3 ml-1 text-muted-foreground" />
-                        )}
-                      </span>
-                      {isMe && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
-                          onClick={() => {
-                            setAliasInput(myMember?.alias ?? '')
-                            setEditingAlias(true)
-                          }}
-                        >
-                          <Pencil className="h-3 w-3" />
-                        </Button>
-                      )}
-                    </>
-                  )}
+                <div key={member.userId} className="w-full">
+                  <AliasEditor value={aliasInput} onChange={setAliasInput} onSave={saveAlias} onCancel={() => setEditingAlias(false)} t={t} />
                 </div>
               )
-            })}
-          </div>
+            }
+            return (
+              <MemberChip key={member.userId} member={member} isMe={isMe} t={t}
+                onEditAlias={() => { setAliasInput(myMember?.alias ?? ''); setEditingAlias(true) }} />
+            )
+          })}
         </div>
       )}
 
+      {draft && <TeamEditor t={t} draft={draft} setDraft={setDraft} onSave={save} onCancel={() => setDraft(null)} />}
+
+      {canInvite && !draft && (
+        <footer className="flex flex-wrap items-center justify-between gap-2 pt-3 shadow-[inset_0_1px_0_var(--border)]">
+          <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={handleInvite}>
+            {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+            {copiedInvite ? t.linkCopied : t.collabInvite}
+          </Button>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            {t.collabInviteTtl}
+            <Input type="number" min={1} className="h-8 w-14 rounded-full text-center text-xs tabular-nums" value={inviteDaysInput}
+              onChange={e => setInviteDaysInput(e.target.value)}
+              onBlur={() => { if (inviteDaysInput === '') setInviteDaysInput('1') }} />
+          </label>
+        </footer>
+      )}
+
+      <SyncHint team={team} t={t} onOpenRules={() => setRulesHelpOpen(true)} />
       <RulesHelpDialog open={rulesHelpOpen} onOpenChange={setRulesHelpOpen} isHost={isHost} t={t} />
-    </div>
+    </article>
   )
 }
 
@@ -587,7 +523,7 @@ export function CollabPanel({ section = 'both' }) {
             {disabled && <p className="text-xs text-muted-foreground">{t.collabRequiresFirebase}</p>}
 
             {!creating
-              ? <Button size="sm" variant="outline" disabled={disabled} className="gap-1.5" onClick={() => setCreating(true)}>
+              ? <Button size="sm" variant="outline" disabled={disabled} className="gap-1.5 rounded-full" onClick={() => setCreating(true)}>
                   <Plus className="h-3.5 w-3.5" /> {t.collabCreateTeam}
                 </Button>
               : (
@@ -624,14 +560,14 @@ export function CollabPanel({ section = 'both' }) {
           <PanelCard icon={Link2} title={t.collabJoinTeam}>
             <Input placeholder={t.collabInvitePlaceholder} value={joinLink} onChange={e => setJoinLink(e.target.value)} />
             <div className="flex justify-end">
-              <Button size="sm" variant="outline" disabled={!joinLink.trim()} onClick={handleJoin}>{t.collabJoinTeam}</Button>
+              <Button size="sm" variant="outline" className="rounded-full" disabled={!joinLink.trim()} onClick={handleJoin}>{t.collabJoinTeam}</Button>
             </div>
           </PanelCard>
         </div>
       )}
 
       {showTeams && (
-        <div className="space-y-2">
+        <div className="grid gap-3">
           {teams.map(team => {
             const isHost = Boolean(userId) && team.hostPersonId === userId
             return (

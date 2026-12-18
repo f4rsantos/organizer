@@ -10,13 +10,13 @@ import { CollabAppModal } from './apps/CollabAppModal'
 import { appKeywords } from '@/lib/settings/settingsSearch'
 import { APP_PLUGINS, getAppById } from '@/apps/registry'
 
-const COLLAB = { id: 'collab', labelKey: 'collabApp', icon: Users, keywords: ['collab', 'colaboração', 'teams', 'share', 'firebase'] }
+const COLLAB = { id: 'collab', labelKey: 'collabApp', descKey: 'collabAppDesc', icon: Users, keywords: ['collab', 'colaboração', 'teams', 'share', 'firebase'] }
 
 function AppTile({ app, t, onToggle, onOpenSettings }) {
   const Icon = app.icon
   const canOpen = app.active && app.hasSettings
   return (
-    <div className={cn('relative grid content-start gap-3 rounded-3xl p-4 transition-colors',
+    <div className={cn('relative grid grid-rows-[auto_1fr_auto] gap-3 rounded-3xl p-4 transition-colors',
       app.active ? 'bg-card' : 'shadow-[inset_0_0_0_1px_var(--border)]')}>
       <div className="flex items-start justify-between gap-2">
         <span className={cn('grid h-9 w-9 place-items-center rounded-full transition-colors',
@@ -30,7 +30,7 @@ function AppTile({ app, t, onToggle, onOpenSettings }) {
           </button>
         )}
       </div>
-      <button type="button" onClick={canOpen ? onOpenSettings : () => onToggle(!app.active)} className="grid min-w-0 gap-0.5 text-left">
+      <button type="button" onClick={canOpen ? onOpenSettings : () => onToggle(!app.active)} className="grid min-w-0 content-start gap-0.5 text-left">
         <span className={cn('text-sm font-semibold', !app.active && 'text-muted-foreground')}>{t[app.labelKey]}</span>
         {app.descKey && <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{t[app.descKey]}</span>}
       </button>
