@@ -45,6 +45,7 @@ import { loadFirebaseConfig } from '@/lib/firebase'
 import { useStrings } from '@/lib/strings'
 import { collabErrorTextForCode } from '@/lib/collab/errors'
 import { matchesShortcut, defaultQuickActionShortcut } from '@/lib/shortcuts'
+import { GlobalTooltips } from '@/components/common/GlobalTooltips'
 
 const IS_NATIVE = typeof __NATIVE_BUILD__ !== 'undefined' && __NATIVE_BUILD__ === true
 const isStandalone = () =>
@@ -374,6 +375,7 @@ export default function App() {
       <PresetUpdateDialog />
       {showStorageWarning && <StorageWarningModal onDismiss={() => setShowStorageWarning(false)} />}
       <SpotlightOverlay open={spotlightOpen} onClose={() => setSpotlightOpen(false)} />
+      <GlobalTooltips />
       <QuickActionUndoToast />
       <UndoToast />
       <NotificationsHost />

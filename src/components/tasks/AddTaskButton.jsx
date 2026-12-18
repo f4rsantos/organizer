@@ -42,8 +42,7 @@ export function AddTaskButton({
           <DialogHeader>
             <DialogTitle>{t.addTask}</DialogTitle>
           </DialogHeader>
-          {open && (
-            <TaskForm
+          <TaskForm
               semesterId={semesterId}
               classes={classes}
               weekCount={weekCount}
@@ -53,7 +52,6 @@ export function AddTaskButton({
               dateToWeekFn={dateToWeekFn}
               onDone={() => setOpen(false)}
             />
-          )}
         </DialogContent>
       </Dialog>
     </>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Target } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
@@ -6,6 +6,7 @@ import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { EmptyState } from '@/components/common/EmptyState'
 import { FloatingAddButton } from '@/components/common/FloatingAddButton'
 import { fireConfetti } from '@/lib/confetti'
+import { useExitingValue } from '@/hooks/useExitingValue'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
@@ -61,6 +62,12 @@ export function HabitsTab() {
   const [editingHabit, setEditingHabit] = useState(null)
   const [noteFor, setNoteFor] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
+  const formSession = useMemo(
+    () => (formOpen ? { key: editingHabit?.id ?? 'new', habit: editingHabit } : null),
+    [formOpen, editingHabit],
+  )
+  const shownForm = useExitingValue(formSession)
+  const shownNote = useExitingValue(noteFor)
   const [celebratedId, setCelebratedId] = useState(null)
 
   const now = new Date()
@@ -154,13 +161,15 @@ export function HabitsTab() {
           </DialogContent>
         </Dialog>
       )}
-      {formOpen && (
-        <HabitFormDialog key={editingHabit?.id ?? 'new'} open onOpenChange={setFormOpen}
-          habit={editingHabit} onSubmit={handleSubmit} t={t} />
+      {shownForm.value && (
+        <HabitFormDialog key={shownForm.value.key} open={shownForm.open} onOpenChange={setFormOpen}
+          onOpenChangeComplete={shownForm.onExitComplete}
+          habit={shownForm.value.habit} onSubmit={handleSubmit} t={t} />
       )}
-      {noteFor && (
-        <HabitNoteDialog open onOpenChange={open => { if (!open) setNoteFor(null) }}
-          onSubmit={note => { commitCheckIn(noteFor, note); setNoteFor(null) }} t={t} />
+      {shownNote.value && (
+        <HabitNoteDialog open={shownNote.open} onOpenChange={open => { if (!open) setNoteFor(null) }}
+          onOpenChangeComplete={shownNote.onExitComplete}
+          onSubmit={note => { commitCheckIn(shownNote.value, note); setNoteFor(null) }} t={t} />
       )}
       <ConfirmDialog open={deletingId !== null} onOpenChange={open => { if (!open) setDeletingId(null) }}
         title={t.habitDeleteTitle} description={t.habitDeleteDesc}

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { TaskForm } from '@/components/tasks/TaskForm'
 import { SpotlightOverlay } from '@/apps/quickAction/SpotlightOverlay'
 import { EventForm } from '@/components/calendar/EventForm'
+import { useExitingValue } from '@/hooks/useExitingValue'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { useWeekContext } from '@/hooks/useWeekContext'
@@ -24,6 +25,7 @@ const ACTION_ICONS = {
 export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
   const [dialog, setDialog] = useState(null)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const eventDialog = useExitingValue(dialog === 'event' ? 'event' : null)
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const allClasses = useStore(s => s.classes)
@@ -163,8 +165,7 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
       <Dialog open={dialog === 'task'} onOpenChange={v => !v && setDialog(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>{t.addTask}</DialogTitle></DialogHeader>
-          {dialog === 'task' && (
-            <TaskForm
+          <TaskForm
               semesterId={scopeId}
               classes={classes}
               weekCount={weekCount}
@@ -174,12 +175,12 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
               dateToWeekFn={dateToWeekFn}
               onDone={() => setDialog(null)}
             />
-          )}
         </DialogContent>
       </Dialog>
 
-      {dialog === 'event' && (
-        <EventForm open onOpenChange={v => !v && setDialog(null)}
+      {eventDialog.value && (
+        <EventForm open={eventDialog.open} onOpenChange={v => !v && setDialog(null)}
+          onOpenChangeComplete={eventDialog.onExitComplete}
           event={null} semesterId={scopeId} defaultDate={null} />
       )}
 

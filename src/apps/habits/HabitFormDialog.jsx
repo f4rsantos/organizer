@@ -40,7 +40,7 @@ const CADENCE_LABEL_KEYS = {
 
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]
 
-export function HabitFormDialog({ open, onOpenChange, habit, onSubmit, t }) {
+export function HabitFormDialog({ open, onOpenChange, onOpenChangeComplete, habit, onSubmit, t }) {
   const [title, setTitle] = useState(habit?.title ?? '')
   const [cadenceDays, setCadenceDays] = useState(habit?.cadenceDays ?? 1)
   const [weekdays, setWeekdays] = useState(Array.isArray(habit?.weekdays) ? habit.weekdays : [])
@@ -95,7 +95,7 @@ export function HabitFormDialog({ open, onOpenChange, habit, onSubmit, t }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{habit ? t.habitEdit : t.habitAdd}</DialogTitle>

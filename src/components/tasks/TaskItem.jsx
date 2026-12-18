@@ -270,8 +270,7 @@ export function TaskItem({ task }) {
           <DialogHeader>
             <DialogTitle>{t.editTask}</DialogTitle>
           </DialogHeader>
-          {editOpen && (
-            <TaskForm
+          <TaskForm
               semesterId={task.semesterId}
               classes={classes}
               weekCount={weekCount}
@@ -284,7 +283,6 @@ export function TaskItem({ task }) {
               onSubmitTask={handleEditSubmit}
               onDone={() => setEditOpen(false)}
             />
-          )}
         </DialogContent>
       </Dialog>
 

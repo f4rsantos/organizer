@@ -42,7 +42,7 @@ function formFromEvent(event) {
   }
 }
 
-export function EventForm({ open, onOpenChange, event, semesterId, defaultDate, defaultStartTime, defaultEndTime, defaultEndDate }) {
+export function EventForm({ open, onOpenChange, onOpenChangeComplete, event, semesterId, defaultDate, defaultStartTime, defaultEndTime, defaultEndDate }) {
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const addEvent = useStore(s => s.addEvent)
@@ -246,7 +246,7 @@ export function EventForm({ open, onOpenChange, event, semesterId, defaultDate, 
   const endLabel = form.multiDay ? t.eventEndTimeLastDay : t.eventEndTime
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{event ? t.editEvent : t.newEvent}</DialogTitle>

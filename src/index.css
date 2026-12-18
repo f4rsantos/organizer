@@ -664,3 +664,32 @@
         corner-shape: superellipse(1.5);
     }
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+::view-transition-group(calendar-view) {
+    animation-duration: var(--dur-liquid);
+    animation-timing-function: var(--spring-liquid);
+}
+::view-transition-old(calendar-view) {
+    animation: view-morph-out var(--dur-snappy) var(--spring-snappy) both;
+}
+::view-transition-new(calendar-view) {
+    animation: view-morph-in var(--dur-liquid) var(--spring-liquid) both;
+}
+@keyframes view-morph-out {
+    to {
+        opacity: 0;
+        transform: scale(1.04);
+        filter: blur(6px);
+    }
+}
+@keyframes view-morph-in {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+        filter: blur(6px);
+    }
+}

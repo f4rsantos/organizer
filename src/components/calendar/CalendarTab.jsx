@@ -1,4 +1,6 @@
 import { useState, useCallback } from 'react'
+import { flushSync } from 'react-dom'
+import { morphView } from '@/lib/viewMorph'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   addWeeks, startOfWeek, endOfWeek, parseISO, format, startOfMonth,
@@ -13,6 +15,7 @@ import { useMergedTasks } from '@/hooks/useMergedTasks'
 import { useMergedEvents } from '@/hooks/useMergedEvents'
 import { CalendarEventProviders } from '@/apps/CalendarEventProviders'
 import { EventForm } from './EventForm'
+import { useExitingValue } from '@/hooks/useExitingValue'
 import { DayDetailDialog } from './DayDetailDialog'
 import { FloatingAddButton } from '@/components/common/FloatingAddButton'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -113,6 +116,7 @@ export function CalendarTab() {
   })
   const [dayDetail, setDayDetail] = useState(null)
   const [eventForm, setEventForm] = useState(null)
+  const shownEventForm = useExitingValue(eventForm)
   const [taskEdit, setTaskEdit] = useState(null)
   const updateTask = useStore(s => s.updateTask)
   const { updateSharedTask, teams, shareEventToTeam } = useCollabActions()
@@ -244,8 +248,12 @@ export function CalendarTab() {
     setEventForm({ key: target.id, event: target, defaultDate: null })
   }
 
-  const openMonth = date => { setAnchor(date); setView('month') }
-  const openDay = date => { setAnchor(date); setView('day') }
+  const changeView = (next, date = null) => morphView(() => flushSync(() => {
+    if (date) setAnchor(date)
+    setView(next)
+  }), { doc: document, reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false })
+  const openMonth = date => changeView('month', date)
+  const openDay = date => changeView('day', date)
 
   const calendarSources = [
     { id: PERSONAL_SOURCE, label: t.collabPersonal, color: 'var(--primary)' },
@@ -266,7 +274,7 @@ export function CalendarTab() {
     year: { overline: null, title: String(anchor.getFullYear()) },
   }[view]
   const viewSwitch = (
-    <Segmented label={t.calendar} value={view} onChange={setView}
+    <Segmented label={t.calendar} value={view} onChange={next => changeView(next)}
       options={VIEWS.map(v => ({ value: v, label: { day: t.viewDay, week: t.viewWeek, month: t.viewMonth, year: t.viewYear }[v] }))} />
   )
 
@@ -290,7 +298,7 @@ export function CalendarTab() {
       <div className="shrink-0 px-4 pb-3 md:hidden">{viewSwitch}</div>
 
       <SwipePager
-        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`} pageGroup={view} pageOrder={anchor.getTime()}
+        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`} pageGroup={view} pageOrder={anchor.getTime()} morphName="calendar-view"
         canPrev={canPrev} canNext={canNext}
         onPrev={goPrev} onNext={goNext}
         renderPage={step => {
@@ -361,11 +369,12 @@ export function CalendarTab() {
         </DialogContent>
       </Dialog>
 
-      {eventForm && (
-        <EventForm key={eventForm.key} open onOpenChange={v => !v && setEventForm(null)}
-          event={eventForm.event} semesterId={activeSemesterId} defaultDate={eventForm.defaultDate}
-          defaultStartTime={eventForm.defaultStartTime} defaultEndTime={eventForm.defaultEndTime}
-          defaultEndDate={eventForm.defaultEndDate} />
+      {shownEventForm.value && (
+        <EventForm key={shownEventForm.value.key} open={shownEventForm.open} onOpenChange={v => !v && setEventForm(null)}
+          onOpenChangeComplete={shownEventForm.onExitComplete}
+          event={shownEventForm.value.event} semesterId={activeSemesterId} defaultDate={shownEventForm.value.defaultDate}
+          defaultStartTime={shownEventForm.value.defaultStartTime} defaultEndTime={shownEventForm.value.defaultEndTime}
+          defaultEndDate={shownEventForm.value.defaultEndDate} />
       )}
     </div>
   )
