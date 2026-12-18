@@ -12,9 +12,8 @@ const STEP_LABEL_KEYS = {
 }
 
 function segmentTone(stepIndex, index) {
-  if (stepIndex < index) return 'bg-primary/35'
-  if (stepIndex === index) return 'bg-primary'
-  return 'bg-transparent'
+  if (stepIndex <= index) return 'bg-primary'
+  return 'bg-border'
 }
 
 function OnboardingProgress({ t, steps, index, onJump }) {
@@ -24,9 +23,9 @@ function OnboardingProgress({ t, steps, index, onJump }) {
 
   return (
     <div className="w-full">
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-border/70">
+      <div className="flex gap-1">
         {tracked.map((step, i) => (
-          <span key={step} className={cn('h-full flex-1 transition-colors duration-500', segmentTone(i + offset, index))} />
+          <span key={step} className={cn('h-1 flex-1 rounded-full transition-colors duration-(--dur-spring) ease-(--spring)', segmentTone(i + offset, index))} />
         ))}
       </div>
       <ol className="mt-2 hidden sm:flex">
@@ -36,8 +35,8 @@ function OnboardingProgress({ t, steps, index, onJump }) {
           return (
             <li key={step} className="flex-1 text-center">
               <button type="button" disabled={!done} onClick={() => onJump(stepIndex)}
-                className={cn('text-[11px] transition-colors disabled:cursor-default',
-                  stepIndex === index ? 'font-semibold text-primary' : 'text-muted-foreground',
+                className={cn('text-[11px] font-medium transition-colors disabled:cursor-default',
+                  stepIndex === index ? 'text-foreground' : 'text-muted-foreground',
                   done && 'hover:text-foreground')}>
                 {t[STEP_LABEL_KEYS[step]]}
               </button>
@@ -70,13 +69,13 @@ export function OnboardingHeader({ t, steps, index, onJump, action }) {
 
 export function OnboardingFooter({ t, isLast, blockedHint, onBack, onNext }) {
   return (
-    <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background/80 backdrop-blur pb-safe">
+    <div className="sticky bottom-0 z-10 bg-background/85 shadow-[inset_0_1px_0_var(--border)] backdrop-blur pb-safe">
       <div className="mx-auto flex w-full max-w-xl items-center gap-2 px-5 py-3">
-        <Button variant="ghost" className="gap-1.5" onClick={onBack}>
+        <Button variant="ghost" className="gap-1.5 rounded-full" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" /> {t.obBack}
         </Button>
         <p className="min-w-0 flex-1 truncate text-center text-xs text-muted-foreground">{blockedHint}</p>
-        <Button className="gap-1.5 px-5" onClick={onNext} disabled={Boolean(blockedHint)}>
+        <Button className="gap-1.5 rounded-full px-5" onClick={onNext} disabled={Boolean(blockedHint)}>
           {isLast ? t.obOpenApp : t.obNext}
           {!isLast && <ArrowRight className="h-4 w-4" />}
         </Button>

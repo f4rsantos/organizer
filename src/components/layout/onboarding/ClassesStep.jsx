@@ -15,7 +15,7 @@ export function ClassesStep({ t }) {
       <StepHeading
         title={workMode ? t.obGroupsTitle : t.obClassesTitle}
         desc={workMode ? t.obGroupsDesc : t.obClassesDesc} />
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+      <div className="rounded-3xl bg-card p-4">
         <ClassesForm semesterId={scopeId} classes={scoped} workMode={workMode} />
       </div>
       <p className="mt-3 text-center text-xs text-muted-foreground">{t.obOptionalHint}</p>

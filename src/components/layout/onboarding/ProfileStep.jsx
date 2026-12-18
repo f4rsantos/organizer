@@ -19,8 +19,10 @@ export function ProfileStep({ t }) {
         <ChoiceCard icon={Briefcase} title={t.obModeWorkToggle} desc={t.obModeWorkToggleDesc}
           selected={workMode} onClick={() => updateSettings({ workMode: true })} />
       </div>
-      <label className="mt-4 flex cursor-pointer items-center gap-3.5 rounded-2xl border border-dashed border-border p-4">
-        <CalendarRange className="h-5 w-5 shrink-0 text-muted-foreground" />
+      <label className="mt-3 flex cursor-pointer items-center gap-3.5 rounded-3xl bg-card p-4">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground">
+          <CalendarRange className="h-[18px] w-[18px]" />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">{t.obModeWeeksToggle}</span>
           <span className="block text-xs leading-relaxed text-muted-foreground">{t.obModeWeeksToggleDesc}</span>

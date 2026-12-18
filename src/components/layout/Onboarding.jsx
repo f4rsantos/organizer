@@ -38,12 +38,6 @@ function headerActionFor({ path, current, isLast, t, onDone, onBack }) {
   return null
 }
 
-const BRAND_THEME = {
-  '--primary': '#16a34a',
-  '--primary-foreground': '#ffffff',
-  '--ring': 'color-mix(in oklab, #16a34a 60%, transparent)',
-}
-
 export function Onboarding({ onDone, onSyncRestored }) {
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
@@ -105,7 +99,7 @@ export function Onboarding({ onDone, onSyncRestored }) {
 
   if (showPresets) {
     return (
-      <div className="h-full" style={BRAND_THEME}>
+      <div className="h-full">
         <PresetPicker onBack={() => setShowPresets(false)} onLoaded={afterPreset} />
       </div>
     )
@@ -115,7 +109,7 @@ export function Onboarding({ onDone, onSyncRestored }) {
   const headerAction = headerActionFor({ path, current, isLast, t, onDone, onBack: back })
 
   return (
-    <div className="h-full overflow-y-auto" style={BRAND_THEME}>
+    <div className="h-full overflow-y-auto">
       <div className="flex min-h-full flex-col">
         <OnboardingHeader t={t} steps={steps} index={safeIndex} onJump={goTo}
           action={headerAction} />

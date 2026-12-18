@@ -19,13 +19,13 @@ function StripDay({ day, label, color, onToggle, t }) {
       <button type="button" disabled={!interactive} onClick={onToggle}
         aria-label={day.done ? t.habitUndoToday : t.habitClickPrompt} aria-pressed={day.done}
         style={day.done ? { backgroundColor: color, borderColor: color } : undefined}
-        className={cn('grid h-8 w-8 place-items-center rounded-full border-[1.5px] transition-[background-color,border-color,transform] duration-(--dur-snappy) ease-(--spring-snappy)',
-          day.done ? 'text-primary-foreground' : 'border-line-strong text-transparent',
+        className={cn('relative grid h-6 w-6 place-items-center rounded-full border after:absolute after:-inset-2 transition-[background-color,border-color,transform] duration-(--dur-snappy) ease-(--spring-snappy)',
+          day.done ? 'text-primary-foreground' : 'border-ink-subtle text-transparent',
           interactive && 'active:scale-90 hover:border-primary',
-          interactive && !day.done && 'border-primary/60',
+          interactive && !day.done && 'border-primary',
           day.rest && 'border-dashed opacity-40',
           faded && !day.done && 'opacity-35')}>
-        <Check className="h-4 w-4" strokeWidth={2.75} />
+        <Check className="h-3.5 w-3.5" strokeWidth={3} />
       </button>
     </div>
   )
@@ -51,7 +51,7 @@ function HabitMenu({ t, onHistory, onEdit, onDelete }) {
 export function HabitCard({ habit, strip, streak, message, selected, t, onToggle, onHistory, onEdit, onDelete }) {
   const color = habit.color ?? 'var(--primary)'
   return (
-    <article className={cn('grid gap-3 rounded-3xl bg-card p-4 transition-[box-shadow]', selected && 'md:ring-2 md:ring-inset md:ring-primary/40')}>
+    <article className={cn('grid gap-2.5 rounded-3xl bg-card p-4 transition-[box-shadow]', selected && 'md:ring-1 md:ring-inset md:ring-border')}>
       <header className="flex items-center gap-2">
         <button type="button" onClick={onHistory} className="min-w-0 flex-1 truncate text-left text-sm font-semibold">
           {habit.title}
