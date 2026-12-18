@@ -6,6 +6,7 @@ import { ClassGradeCard } from './ClassGradeCard'
 import { PreviousSemestersSection } from './PreviousSemestersSection'
 import { GradesHero } from './GradesHero'
 import { accumulatedScore, failingFirst, passThresholdOf } from '@/lib/gradeUtils'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function GradesTab() {
   const semesters = useStore(s => s.semesters)
@@ -26,9 +27,12 @@ export function GradesTab() {
   return (
     <div className="h-tab-pane overflow-y-auto">
     <div className="mx-auto max-w-5xl space-y-5 p-4 pt-6 pb-8 md:px-8 md:pt-10">
-      <header>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semester.name}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.grades}</h1>
+      <header className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semester.name}</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.grades}</h1>
+        </div>
+        <HeaderBell />
       </header>
 
       {classes.length === 0

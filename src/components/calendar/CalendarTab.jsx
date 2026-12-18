@@ -37,6 +37,7 @@ import { APP_PLUGINS, CALENDAR_PROVIDERS } from '@/apps/registry'
 import { filterCalendarSources, DEADLINES_SOURCE, GOOGLE_SOURCE, HOLIDAYS_SOURCE, PERSONAL_SOURCE, TIMETABLE_SOURCE } from '@/lib/calendar/calendarSources'
 import { CalendarSourcesPopover } from './CalendarSourcesPopover'
 import { Segmented } from '@/components/common/Segmented'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const NO_HIDDEN_SOURCES = []
 
@@ -294,6 +295,7 @@ export function CalendarTab() {
         <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t.next} onClick={goNext} disabled={!canNext}>
           <ChevronRight className="h-4 w-4" />
         </Button>
+        <HeaderBell />
       </header>
       <div className="shrink-0 px-4 pb-3 md:hidden">{viewSwitch}</div>
 

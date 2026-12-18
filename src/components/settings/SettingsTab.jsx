@@ -32,6 +32,7 @@ import { PresetOverlay } from '@/components/presets/PresetOverlay'
 import { GuidesOverlay } from '@/components/guides/GuidesOverlay'
 import { importState } from '@/store/persist'
 import { loadFirebaseConfig } from '@/lib/firebase'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const ALWAYS_AVAILABLE_SECTIONS = ['semester', 'tasks', 'calendar', 'focus', 'notifications', 'general', 'navbar', 'data', 'apps']
 const REVEAL_FLASH_MS = 1600
@@ -163,6 +164,7 @@ export function SettingsTab({ syncStatus }) {
               </Button>
               <LangToggle />
               <ThemeToggle />
+              <HeaderBell />
             </div>
           </div>
           <Accordion type="multiple" defaultValue={[]} className="space-y-2">
@@ -263,6 +265,7 @@ export function SettingsTab({ syncStatus }) {
             </Button>
             <LangToggle />
             <ThemeToggle />
+            <HeaderBell />
           </div>
         </div>
 

@@ -9,6 +9,7 @@ import { FocusWheel } from './focusTab/FocusWheel'
 import { FocusSettingsPanel } from './focusTab/FocusSettingsPanel'
 import { FocusPomodoroStats } from './focusTab/FocusPomodoroStats'
 import { useFocusPresentation } from './focusTab/useFocusPresentation'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function FocusTab() {
   const updateFocusSettings = useStore(s => s.updateFocusSettings)
@@ -27,7 +28,10 @@ export function FocusTab() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <h1 className="shrink-0 px-4 pt-6 text-2xl font-semibold tracking-tight md:px-8 md:pt-10">{t.focus}</h1>
+      <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 md:px-8 md:pt-10">
+        <h1 className="text-2xl font-semibold tracking-tight">{t.focus}</h1>
+        <HeaderBell />
+      </div>
       <div className="grid flex-1 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-8 md:px-8 md:pb-8">
       <div className="relative flex flex-col items-center justify-center gap-6 px-6 py-8 select-none overflow-hidden md:justify-start md:min-h-full">
         {pomodoroEnabled && <FocusPomodoroStats />}

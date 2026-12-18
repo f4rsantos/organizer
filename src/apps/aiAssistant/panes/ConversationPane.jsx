@@ -9,6 +9,7 @@ import { weatherCategory } from '@/lib/weather'
 import { PlanConfirmPane } from './PlanConfirmPane'
 import { describeRunError } from '../runSummary'
 import { getSessionGreeting } from '../greetings'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const TEXTAREA_MAX_HEIGHT_PX = 200
 const EMPTY_SLOTS = {}
@@ -141,6 +142,7 @@ function ConversationHeader({ t, onOpenHistory, onNewConversation, onShowTarget 
   return (
     <div className="flex shrink-0 items-center gap-1 px-4 pt-6 pb-2 md:px-0 md:pt-10">
       <h1 className="flex-1 text-2xl font-semibold tracking-tight">{t.aiAssistant}</h1>
+      <HeaderBell />
       <HeaderIcon label={t.aiHistory} onClick={onOpenHistory}><History className="h-4 w-4" /></HeaderIcon>
       {onNewConversation && (
         <HeaderIcon label={t.aiNewConversation} onClick={onNewConversation}><MessageSquarePlus className="h-4 w-4" /></HeaderIcon>

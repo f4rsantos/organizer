@@ -12,6 +12,7 @@ import { groupRowsByWeek, lessonTableRows } from '@/lib/classes/lessonTable'
 import { OTHER_LESSON_TYPE } from '@/lib/classes/classEvents'
 import { LessonSheet } from './LessonSheet'
 import { lessonTypeLabel, progressColor, studyTypeLabel } from './labels'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const DEFAULT_SORT = { key: 'date', dir: 'desc' }
 const FIXED_COLUMNS = 6
@@ -238,7 +239,10 @@ export function ClassesTable({ t, summaries, studySteps, lessonTypes, today }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.classesPanel}</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">{t.classesPanel}</h1>
+        <HeaderBell />
+      </div>
       <ClassProgressStrip t={t} summaries={summaries.filter(s => s.sessions.length > 0)} activeId={filters.classId} onSelect={filters.setClassId} />
       <div className="flex flex-wrap items-center gap-2">
         <CompactSelect value={filters.type} onChange={filters.setType} options={filterTypes}

@@ -17,6 +17,7 @@ import { EISENHOWER_DISMISSED, isTaskDone } from '@/lib/taskUtils'
 import { fireConfetti } from '@/lib/confetti'
 import { cn } from '@/lib/utils'
 import { useTeamUserId } from '@/hooks/useTeamIdentity'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const PRIORITY_DOT = {
   high: 'bg-destructive',
@@ -262,6 +263,7 @@ export function EisenhowerTab() {
         <Button variant="outline" size="sm" className="rounded-full" disabled={!hasDoneTasks} onClick={() => setConfirmClear(true)}>
           <Check className="h-4 w-4" />{t.eisenhowerCleanDone}
         </Button>
+        <HeaderBell />
       </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd}>
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto px-4 md:grid-cols-[auto_1fr_1fr] md:grid-rows-[auto_1fr_1fr] md:overflow-hidden md:px-8">

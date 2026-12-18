@@ -6,6 +6,7 @@ import { ProgressRing } from '@/components/common/ProgressRing'
 import { SvgProgressWheel } from '@/components/common/SvgProgressWheel'
 import { cn } from '@/lib/utils'
 import { progressColor } from './labels'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const BUCKETS = [
   { id: 'todo', labelKey: 'classesBucketTodo' },
@@ -101,7 +102,10 @@ export function ClassesOverview({ t, summaries, onOpen }) {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.classesPanel}</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">{t.classesPanel}</h1>
+        <HeaderBell />
+      </div>
       <OverviewHero t={t} summaries={started} status={status} onStatusChange={setStatus} />
       {shown.length > 0 && (
         <GlassList>

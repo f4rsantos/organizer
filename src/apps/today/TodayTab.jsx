@@ -25,6 +25,7 @@ import { NextStepsSection, ScheduleSection, UpcomingSection } from './TodaySecti
 import { TodayWeather } from './TodayWeather'
 import { DueTodaySection, HabitsStrip } from './TodayChecklists'
 import { useTodaySettings } from './useTodaySettings'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const HEADLINE_GRID = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' }
 const MAX_UPCOMING = 5
@@ -146,7 +147,10 @@ export function TodayTab() {
             <h1 className="text-2xl font-semibold tracking-tight">{greeting || longDate(t, today)}</h1>
             {motivation && <p className="text-sm italic text-muted-foreground">{motivation}</p>}
           </div>
-          {settings.showWeather && <TodayWeather today={today} />}
+          <div className="flex shrink-0 items-start gap-1">
+            {settings.showWeather && <TodayWeather today={today} />}
+            <HeaderBell />
+          </div>
         </header>
         {notes.length > 0 && <NotesStrip t={t} notes={notes} />}
         {headlines.length > 0 && (

@@ -12,8 +12,7 @@ import { useNavTabs } from './useNavTabs'
 import { useLiquidLens } from './useLiquidLens'
 import { useScrollShrink } from './useScrollShrink'
 import { NavAddButton } from './NavAddButton'
-import { NotificationBell } from '@/components/notifications/NotificationBell'
-import { useNotificationBell } from '@/hooks/useNotificationBell'
+import { ConnectedNotificationBell } from '@/components/notifications/ConnectedNotificationBell'
 
 function AgentRunPill({ orientation, activeTab }) {
   const pill = useStore(useShallow(selectActiveAgentRunPill))
@@ -42,26 +41,6 @@ function AgentRunPill({ orientation, activeTab }) {
       )}>
       {label}
     </button>
-  )
-}
-
-function NavNotificationBell({ side = 'right', align = 'end' }) {
-  const { t, shouldShowBell, hasUnread, unread, upcoming, onClearUnread } = useNotificationBell()
-  if (!shouldShowBell) return null
-  return (
-    <NotificationBell
-      label={t.notifications}
-      side={side}
-      align={align}
-      unread={unread}
-      upcoming={upcoming}
-      hasUnread={hasUnread}
-      unreadLabel={t.notificationBellUnread}
-      upcomingLabel={t.notificationBellUpcoming}
-      emptyLabel={t.notificationBellEmpty}
-      clearLabel={t.notificationBellClear}
-      onClearUnread={onClearUnread}
-    />
   )
 }
 
@@ -139,7 +118,7 @@ export function NativeNavAccessories({ placement, activeTab }) {
     return (
       <div className="fixed right-4 top-native-tab-bar z-40 flex items-center gap-2">
         <AgentRunPill orientation="sidebar" activeTab={activeTab} />
-        <NavNotificationBell side="bottom" align="end" />
+        <div className="max-md:hidden"><ConnectedNotificationBell side="bottom" align="end" /></div>
       </div>
     )
   }
@@ -255,7 +234,7 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
         <div className="flex-1 cursor-pointer w-full" onClick={onToggle} />
         {!mobileSide && (
           <div className="pb-1">
-            <NavNotificationBell />
+            <ConnectedNotificationBell />
           </div>
         )}
         <AgentRunPill orientation="collapsed" activeTab={activeTab} />
@@ -288,7 +267,7 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
         {settingsItem && (
           <SideNavButton item={settingsItem} active={activeTab === settingsItem.id} showIcon={showIcon} onSelect={onTabChange} className="flex-1" />
         )}
-        {!mobileSide && <NavNotificationBell />}
+        {!mobileSide && <ConnectedNotificationBell />}
       </div>
     </nav>
   )

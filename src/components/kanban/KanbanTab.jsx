@@ -14,6 +14,7 @@ import { useMergedKanbanBoard } from "@/hooks/useMergedKanbanBoard";
 import { useCollabActions } from "@/hooks/useCollabActions";
 import { getMemberList } from "@/lib/collab/teamColors";
 import { sortByOrder } from "@/lib/utils";
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const FREE_BOARD_ID = "__free__";
 
@@ -221,9 +222,12 @@ export function KanbanTab() {
 
   return (
     <div className="relative flex flex-col h-tab-pane pt-6 pb-4 gap-4 md:pt-10">
-      <header className="shrink-0 px-4 md:px-8">
-        {semesterName && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semesterName}</p>}
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.kanban}</h1>
+      <header className="flex shrink-0 items-start justify-between gap-2 px-4 md:px-8">
+        <div className="min-w-0">
+          {semesterName && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semesterName}</p>}
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.kanban}</h1>
+        </div>
+        <HeaderBell />
       </header>
       <div className="flex items-start justify-between gap-2 shrink-0 px-4 md:px-8">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">

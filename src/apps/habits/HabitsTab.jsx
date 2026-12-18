@@ -24,6 +24,7 @@ import { HabitCard } from './HabitCard'
 import { HabitFormDialog } from './HabitFormDialog'
 import { HabitNoteDialog } from './HabitNoteDialog'
 import { HabitHistory } from './HabitHistory'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 function celebrationFor(habit, t, now) {
   const periodKey = currentPeriodKey(habit, now)
@@ -117,7 +118,10 @@ export function HabitsTab() {
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden">
-      <h1 className="shrink-0 px-4 pt-6 pb-4 text-2xl font-semibold tracking-tight md:px-8 md:pt-10">{t.habits}</h1>
+      <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 pb-4 md:px-8 md:pt-10">
+        <h1 className="text-2xl font-semibold tracking-tight">{t.habits}</h1>
+        <HeaderBell />
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 md:px-8 md:pb-8">
         {habits.length === 0 ? (

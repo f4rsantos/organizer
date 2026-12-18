@@ -13,6 +13,7 @@ import { TaskAlertsPanel } from './TaskAlertsPanel'
 import { SwipePager } from "@/components/calendar/SwipePager";
 import { ListChecks } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 function ClassRing({ groups, byClass }) {
   const withTasks = groups.filter((g) => g.tasks.length > 0);
@@ -197,7 +198,10 @@ export function TasksTab() {
     const otherGroup = groups.find(g => g.cls.id === 'other')
     return (
       <div className="relative flex flex-col h-tab-pane p-4 pt-8 gap-4 md:px-8">
-        <h1 className="shrink-0 text-2xl font-semibold tracking-tight">{t.tasks}</h1>
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{t.tasks}</h1>
+          <HeaderBell />
+        </div>
         <AddTaskButton semesterId={activeSemesterId} classes={[]} weekCount={1} currentWeek={1} startDate={null}
           className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" floating dockFor="tasks" />
         <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pb-20">
@@ -224,6 +228,7 @@ export function TasksTab() {
   return (
     <div className="relative flex flex-col h-tab-pane select-none">
       <div className="shrink-0 px-4 md:px-6 pt-8 md:pt-12 md:pb-3">
+        <HeaderBell className="-mt-4 mb-1 flex justify-end" />
         <TaskAlertsPanel tasks={semesterTasks} classNameById={classNameById} />
       </div>
 
