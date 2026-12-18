@@ -274,7 +274,7 @@ export function TaskForm({
 
         <ToggleChip icon={Clock} on={form.views.calendar}
           onToggle={() => setForm(f => ({ ...f, views: { ...f.views, calendar: !f.views.calendar } }))}>
-          {calendarDisplay}
+          {calendarDisplay || t.showOnCalendar}
         </ToggleChip>
 
         <ToggleChip icon={Repeat} on={Boolean(form.recurrence)} onToggle={handleRepeatToggle}>
