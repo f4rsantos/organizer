@@ -35,7 +35,17 @@ function ColorPalette({ shown, onPick, onCustomInput, onCustomChange, onCustomBl
   )
 }
 
-export function ClassColorDot({ color, onChange, compact = false }) {
+function ColorPillTrigger({ color, label, ...props }) {
+  return (
+    <button type="button" {...props}
+      className="flex h-10 w-full min-w-0 items-center gap-2 rounded-full border border-border pl-2 pr-3 text-sm font-medium transition-[background-color,transform] duration-(--dur-snappy) ease-(--spring-snappy) hover:bg-secondary active:scale-[0.97]">
+      <span className="h-5 w-5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+      <span className="truncate">{label}</span>
+    </button>
+  )
+}
+
+export function ClassColorDot({ color, onChange, compact = false, label }) {
   const t = useStrings(useStore(s => s.lang ?? 'en'))
   const [draft, setDraft] = useState(null)
   const [open, setOpen] = useState(false)
@@ -49,7 +59,7 @@ export function ClassColorDot({ color, onChange, compact = false }) {
   if (compact) {
     return (
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger render={<ColorSwatch color={shown} title={t.colour} />} />
+        <PopoverTrigger render={label ? <ColorPillTrigger color={shown} label={label} /> : <ColorSwatch color={shown} title={t.colour} />} />
         <PopoverContent>
           <ColorPalette shown={shown} t={t}
             onPick={c => { commit(c); setOpen(false) }}

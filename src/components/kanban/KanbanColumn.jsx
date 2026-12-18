@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useDroppable, useDndContext } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { KanbanCard } from './KanbanCard'
+import { CardDetailDialog } from './CardDetailDialog'
 import { computeCardGroups, cardsInGroup } from '@/lib/kanbanGrouping'
 
 function DividerLine({ label }) {
@@ -22,9 +21,8 @@ function DividerLine({ label }) {
 }
 
 export function KanbanColumn({ col, cards, semId, prevColumnId = null, nextColumnId = null, doneColumnId = null, localBoard, boardGroups = null }) {
-  const [adding, setAdding] = useState(false)
+  const [draft, setDraft] = useState(null)
   const [collapsed, setCollapsed] = useState(false)
-  const [title, setTitle] = useState('')
   const addCard = useStore(s => s.addKanbanCard)
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
@@ -49,11 +47,11 @@ export function KanbanColumn({ col, cards, semId, prevColumnId = null, nextColum
     [groupDescriptors, cards],
   )
 
-  const handleAdd = () => {
-    if (!title.trim()) return
-    addCard(semId, { title: title.trim(), columnId: col.id, order: cards.length })
-    setTitle('')
-    setAdding(false)
+  const openDraft = () => setDraft({ title: '', columnId: col.id, order: cards.length, checklist: [] })
+  const saveDraft = card => {
+    const title = card.title?.trim()
+    if (!title) return
+    addCard(semId, { ...card, title, columnId: col.id, order: cards.length })
   }
 
   return (
@@ -121,29 +119,14 @@ export function KanbanColumn({ col, cards, semId, prevColumnId = null, nextColum
               ))}
             </SortableContext>
           </div>
-          {adding
-            ? (
-              <div className={cn('flex gap-2 px-1 shrink-0', isBanded && 'md:self-end')} style={isBanded ? { gridRow: -1 } : undefined}>
-                <Input autoFocus className="flex-1 h-8 text-sm" placeholder={t.addCardPlaceholder} value={title}
-                  onChange={e => setTitle(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') handleAdd(); if (e.key === 'Escape') { setTitle(''); setAdding(false) } }}
-                  onBlur={e => {
-                    if (title.trim()) return
-                    if (e.relatedTarget?.closest?.('[data-add-card-save]')) return
-                    setAdding(false)
-                  }} />
-                <Button size="sm" className="h-8" data-add-card-save onClick={handleAdd}>{t.save}</Button>
-              </div>
-            )
-            : (
-              <Button variant="ghost" size="sm" className={cn('gap-1 text-muted-foreground hover:text-foreground mx-1 shrink-0', isBanded && 'md:self-end')}
-                onClick={() => setAdding(true)} style={isBanded ? { gridRow: -1 } : undefined}>
-                <Plus className="h-3.5 w-3.5" /> {t.addCard}
-              </Button>
-            )
-          }
+          <button type="button" onClick={openDraft} style={isBanded ? { gridRow: -1 } : undefined}
+            className={cn('flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-2xl text-sm font-medium text-muted-foreground transition-[background-color,color,transform] duration-(--dur-snappy) ease-(--spring-snappy) hover:bg-card hover:text-foreground active:scale-[0.98]', isBanded && 'md:self-end')}>
+            <Plus className="h-4 w-4" /> {t.addCard}
+          </button>
         </>
       )}
+      <CardDetailDialog open={Boolean(draft)} onOpenChange={open => { if (!open) setDraft(null) }}
+        card={draft} semId={semId} title={t.addCard} onSave={saveDraft} />
     </div>
   )
 }

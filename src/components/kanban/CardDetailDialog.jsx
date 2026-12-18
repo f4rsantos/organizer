@@ -15,7 +15,7 @@ import { getMemberList, getMemberDisplayName } from '@/lib/collab/teamColors'
 import { isSubmitEnter } from '@/lib/enterToSubmit'
 import { useTeamUserId, entityTeamId } from '@/hooks/useTeamIdentity'
 
-export function CardDetailDialog({ open, onOpenChange, card, semId, onSave }) {
+export function CardDetailDialog({ open, onOpenChange, card, semId, title, onSave }) {
   const [local, setLocal] = useState(card)
   const updateCard = useStore(s => s.updateKanbanCard)
   const workMode = useStore(s => s.settings?.workMode ?? false)
@@ -105,7 +105,7 @@ export function CardDetailDialog({ open, onOpenChange, card, semId, onSave }) {
   return (
     <Dialog open={open} onOpenChange={v => { if (!v) save(); onOpenChange(v) }}>
       <DialogContent className="sm:max-w-[480px]">
-        <DialogHeader><DialogTitle>{t.editCard}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{title ?? t.editCard}</DialogTitle></DialogHeader>
         <div className="grid gap-4" onKeyDown={e => { if (isSubmitEnter(e)) { e.preventDefault(); save() } }}>
           <div className="border-b border-border transition-colors focus-within:border-primary">
             <input value={local.title} onChange={handleTitleChange} aria-label={t.editCard} data-own-focus=""

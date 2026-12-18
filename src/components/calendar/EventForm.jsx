@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { CalendarDays, CalendarRange, Clock, Mic, RefreshCw, Repeat, Share2, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarDays, CalendarRange, Clock, Mic, RefreshCw, Repeat, Share2, Trash2 } from 'lucide-react'
 import { DateChip, PopoverChip, ToggleChip } from '@/components/tasks/TaskFormChips'
 import { Segmented } from '@/components/common/Segmented'
 import { formatDueDate } from '@/lib/dueDate'
@@ -271,9 +271,9 @@ export function EventForm({ open, onOpenChange, event, semesterId, defaultDate, 
             {form.multiDay ? (
               <>
                 <DateChip icon={CalendarDays} value={form.startDate} display={formatDueDate(form.startDate)}
-                  placeholder={t.eventDate} clearLabel={t.remove} onChange={e => set({ startDate: e.target.value })} />
-                <DateChip icon={CalendarRange} value={form.endDate} display={formatDueDate(form.endDate)}
-                  placeholder={t.eventRange} clearLabel={t.remove} onChange={e => set({ endDate: e.target.value })} />
+                  placeholder={t.startDate} clearLabel={t.remove} onChange={e => set({ startDate: e.target.value })} />
+                <DateChip icon={ArrowRight} value={form.endDate} display={formatDueDate(form.endDate)}
+                  placeholder={t.endDate} clearLabel={t.remove} onChange={e => set({ endDate: e.target.value })} />
               </>
             ) : (
               <DateChip icon={CalendarDays} value={form.date} display={formatDueDate(form.date)}
@@ -298,10 +298,7 @@ export function EventForm({ open, onOpenChange, event, semesterId, defaultDate, 
                 {form.recurrence ? t[REPEAT_LABEL_KEYS[form.recurrence.freq]] : t.repeat}
               </ToggleChip>
             )}
-            <div className="flex h-10 min-w-0 items-center gap-2 rounded-full border border-border pl-1.5 pr-3 text-sm font-medium">
-              <ClassColorDot color={form.color} onChange={c => set({ color: c })} compact />
-              <span className="truncate">{t.eventColor}</span>
-            </div>
+            <ClassColorDot color={form.color} onChange={c => set({ color: c })} compact label={t.eventColor} />
             {googleCalendarEnabled && (
               <ToggleChip icon={RefreshCw} on={form.syncToGoogle} label={t.eventSyncToGoogleDesc}
                 onToggle={() => set({ syncToGoogle: !form.syncToGoogle })}>
