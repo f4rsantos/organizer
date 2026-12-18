@@ -9,7 +9,7 @@ export function StandbyOverlay() {
   return (
     <div data-native-chrome-cover className="fixed inset-0 z-[100] bg-background flex p-safe">
       {panes.map((entry, i) => (
-        <div key={i} className="flex-1 flex items-center justify-center border-r border-border/40 last:border-r-0 p-4 overflow-hidden">
+        <div key={i} className="flex flex-1 items-center justify-center overflow-hidden p-6 shadow-[inset_1px_0_0_var(--border)] first:shadow-none">
           {Array.isArray(entry)
             ? <StandbyPanePager panes={entry} />
             : <StandbyPane pane={entry} />}

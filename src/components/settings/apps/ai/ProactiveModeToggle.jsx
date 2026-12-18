@@ -26,7 +26,7 @@ export function ProactiveModeToggle({ t, enabled, onChange }) {
   }
 
   return (
-    <div className="space-y-2 border-t border-border/50 pt-4">
+    <div className="space-y-2 pb-1">
       <SettingToggle label={t.aiProactiveLabel} desc={t.aiProactiveDesc} checked={enabled} onChange={handleToggle} />
 
       {showConsent && (

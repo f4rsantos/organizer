@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { StandbySettings } from '../StandbySettings'
@@ -12,6 +12,7 @@ export function StandbyAppModal({ open, onOpenChange }) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{t.standby}</DialogTitle>
+          <DialogDescription>{t.standbyDesc}</DialogDescription>
         </DialogHeader>
         <StandbySettings />
       </DialogContent>

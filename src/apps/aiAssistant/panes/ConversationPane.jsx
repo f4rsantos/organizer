@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Loader2, ArrowUp, Square, Mic, MicOff, RotateCcw, Plus, History, PanelRightOpen, Copy, Check, Paperclip, X } from 'lucide-react'
+import { Loader2, ArrowUp, Square, Mic, MicOff, RotateCcw, Plus, History, MessageSquarePlus, PanelRightOpen, Copy, Check, Paperclip, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useStore } from '@/store/useStore'
@@ -104,8 +104,8 @@ function MessageBubble({ message, onUndo, canUndo, t }) {
         )}
         <p
           className={cn(
-            'w-fit max-w-full whitespace-pre-wrap break-words text-sm rounded-2xl px-3 py-2',
-            isUser ? 'bg-secondary text-foreground' : 'text-foreground',
+            'w-fit max-w-full whitespace-pre-wrap break-words rounded-3xl px-4 py-2.5 text-sm',
+            isUser ? 'rounded-br-lg bg-primary text-primary-foreground' : 'rounded-bl-lg bg-card text-foreground',
           )}
         >
           {message.content}
@@ -123,6 +123,30 @@ function MessageBubble({ message, onUndo, canUndo, t }) {
             ? <><Check className="h-3 w-3" />{t.aiCopied ?? 'Copied'}</>
             : <><Copy className="h-3 w-3" />{t.aiCopyReply ?? 'Copy'}</>}
         </button>
+      )}
+    </div>
+  )
+}
+
+function HeaderIcon({ label, onClick, children }) {
+  return (
+    <button type="button" onClick={onClick} title={label} aria-label={label}
+      className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+      {children}
+    </button>
+  )
+}
+
+function ConversationHeader({ t, onOpenHistory, onNewConversation, onShowTarget }) {
+  return (
+    <div className="flex shrink-0 items-center gap-1 px-4 pt-6 pb-2 md:px-0 md:pt-10">
+      <h1 className="flex-1 text-2xl font-semibold tracking-tight">{t.aiAssistant}</h1>
+      <HeaderIcon label={t.aiHistory} onClick={onOpenHistory}><History className="h-4 w-4" /></HeaderIcon>
+      {onNewConversation && (
+        <HeaderIcon label={t.aiNewConversation} onClick={onNewConversation}><MessageSquarePlus className="h-4 w-4" /></HeaderIcon>
+      )}
+      {onShowTarget && (
+        <HeaderIcon label={t.aiShowTarget} onClick={onShowTarget}><PanelRightOpen className="h-4 w-4" /></HeaderIcon>
       )}
     </div>
   )
@@ -246,7 +270,7 @@ function GoalInput({ goal, setGoal, busy, onSubmit, onCancel, scope, autoMode, o
 
   return (
     <div className="w-full space-y-1.5">
-      <div className={cn('w-full rounded-2xl border border-border bg-card', size === 'lg' ? 'p-4' : 'p-3')}>
+      <div className={cn('w-full rounded-3xl bg-card shadow-[inset_0_0_0_1px_var(--border)]', size === 'lg' ? 'p-4' : 'p-3')}>
         <input
           ref={fileInputRef}
           type="file"
@@ -338,13 +362,15 @@ function GoalInput({ goal, setGoal, busy, onSubmit, onCancel, scope, autoMode, o
       </div>
       <div className="flex items-center justify-between gap-1">
         {onSetAutoMode && (
-          <button
-            type="button"
-            onClick={() => onSetAutoMode(!autoMode)}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors px-1 py-0.5 rounded font-normal capitalize"
-          >
-            {autoMode ? (t.aiModeAuto ?? 'auto') : (t.aiModeManual ?? 'manual')}
-          </button>
+          <div role="group" className="inline-flex gap-0.5 rounded-full p-0.5 ring-1 ring-inset ring-border">
+            {[[true, t.aiModeAuto], [false, t.aiModeManual]].map(([value, label]) => (
+              <button key={label} type="button" aria-pressed={autoMode === value} onClick={() => onSetAutoMode(value)}
+                className={cn('h-6 rounded-full px-2.5 text-xs font-medium capitalize transition-colors',
+                  autoMode === value ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                {label}
+              </button>
+            ))}
+          </div>
         )}
         {activeSlots.length > 0 && (
           <Select value={selectedSlot} onValueChange={setSelectedSlot}>
@@ -428,19 +454,9 @@ export function ConversationPane({
   if (!hasMessages) {
     return (
       <div className="flex flex-col h-full min-h-0">
-        <div className="flex items-center justify-between px-3 md:px-4 py-2 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenHistory}
-            title={t.aiHistory}
-            aria-label={t.aiHistory}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-          >
-            <History className="h-4 w-4" />
-          </button>
-        </div>
+        <ConversationHeader t={t} onOpenHistory={onOpenHistory} />
         <div className="flex flex-col flex-1 min-h-0 items-center justify-center p-4 gap-6 overflow-y-auto">
-          <p className="text-xl font-medium text-foreground/90 text-center">{greeting}</p>
+          <p className="text-center text-xl font-semibold tracking-tight">{greeting}</p>
           <div className="w-full max-w-2xl mx-auto">
             <GoalInput
               goal={goal}
@@ -462,40 +478,10 @@ export function ConversationPane({
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-center justify-between px-3 md:px-4 py-2 shrink-0 gap-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onOpenHistory}
-            title={t.aiHistory}
-            aria-label={t.aiHistory}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-          >
-            <History className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onNewConversation}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-md hover:bg-secondary shrink-0"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {t.aiNewConversation}
-          </button>
-        </div>
-        {targetHidden && showTarget && onShowTarget && (
-          <button
-            type="button"
-            onClick={onShowTarget}
-            title={t.aiShowTarget}
-            aria-label={t.aiShowTarget}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-          >
-            <PanelRightOpen className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+      <ConversationHeader t={t} onOpenHistory={onOpenHistory} onNewConversation={onNewConversation}
+        onShowTarget={targetHidden && showTarget ? onShowTarget : null} />
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 md:p-4 space-y-3">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 md:px-0">
         {messages.map(message => {
           const entry = (agentJournal?.entries ?? []).find(e => e.runId === message.runId)
           const canUndo = Boolean(entry && entry.undoable !== false)
@@ -534,7 +520,7 @@ export function ConversationPane({
         )}
       </div>
 
-      <div className="p-3 md:p-4 shrink-0 max-w-2xl mx-auto w-full">
+      <div className="mx-auto w-full max-w-2xl shrink-0 px-4 pt-2 pb-3 md:px-0 md:pb-0">
         <GoalInput
           goal={goal}
           setGoal={setGoal}

@@ -1,31 +1,124 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import {
+  ArrowLeft, CalendarClock, CalendarDays, CheckSquare, ChevronRight, Cloud, GraduationCap, Kanban, LayoutGrid,
+  MonitorSmartphone, Search, Settings, StickyNote, Target, Timer, Users, ArrowLeftRight, X, Zap,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { useGuides, GUIDE_SECTIONS } from '@/lib/guides'
+import { adjacentGuides, filterGuideSections } from '@/lib/guides/navigation'
+import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
+import { TomatoIcon } from '@/components/icons/TomatoIcon'
 import { GUIDE_SCENES } from './scenes'
 import { Button } from '@/components/ui/button'
 import '@/components/layout/onboarding/tour.css'
 import './guides.css'
 
-function GuideEntry({ id, entry, scene }) {
-  const Scene = scene
+const GUIDE_ICONS = {
+  tasks: CheckSquare, kanban: Kanban, grades: GraduationCap, calendar: CalendarDays, focus: Timer,
+  notes: StickyNote, eisenhower: LayoutGrid, habits: Target, quickAction: Zap,
+  googleCalendar: CalendarClock, eiCalendar: CalendarDays, pomodoro: TomatoIcon, standby: MonitorSmartphone,
+  firebaseSync: Cloud, collab: Users, dataTransfer: ArrowLeftRight, settings: Settings,
+}
+
+const OVERLINE = 'text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground'
+
+function sectionOf(id) {
+  return GUIDE_SECTIONS.find(section => section.entries.includes(id))?.id
+}
+
+function GuideSearch({ value, onChange, placeholder }) {
   return (
-    <article id={`guide-${id}`} className="guide-entry scroll-mt-24 md:scroll-mt-8">
-      <div className="grid gap-5 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-8 md:items-start">
-        <div className="guide-scene-scale order-first rounded-3xl bg-card p-2">
-          {Scene ? <Scene /> : null}
-        </div>
-        <div className="min-w-0 space-y-3">
-          <div className="space-y-1">
-            <h3 className="text-xl font-semibold tracking-tight">{entry.title}</h3>
-            <p className="text-sm text-muted-foreground">{entry.summary}</p>
+    <label className="flex h-10 min-w-0 items-center gap-2 rounded-full bg-card px-4 shadow-[inset_0_0_0_1px_var(--border)]">
+      <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+        className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+    </label>
+  )
+}
+
+function GuideIndex({ sections, g, onOpen }) {
+  return (
+    <div className="grid gap-6">
+      {sections.map(section => (
+        <section key={section.id} className="grid gap-2">
+          <h2 className="px-1 text-base font-semibold">{g.sections[section.id]}</h2>
+          <div className="divide-y divide-border overflow-hidden rounded-3xl bg-card">
+            {section.entries.map(id => {
+              const Icon = GUIDE_ICONS[id] ?? Settings
+              return (
+                <button key={id} type="button" onClick={() => onOpen(id)}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary">
+                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{g.entries[id].title}</span>
+                    <span className="block text-xs leading-relaxed text-muted-foreground">{g.entries[id].summary}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </button>
+              )
+            })}
           </div>
-          {entry.body.map((paragraph, i) => (
-            <p key={i} className="text-sm leading-relaxed text-foreground/80">{paragraph}</p>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function GuideRail({ sections, g, activeId, onOpen }) {
+  return (
+    <nav className="grid content-start gap-5">
+      {sections.map(section => (
+        <div key={section.id} className="grid gap-0.5">
+          <p className={cn(OVERLINE, 'px-3 pb-1')}>{g.sections[section.id]}</p>
+          {section.entries.map(id => (
+            <button key={id} type="button" onClick={() => onOpen(id)} aria-current={id === activeId ? 'page' : undefined}
+              className={cn('rounded-full px-3 py-1.5 text-left text-sm transition-colors',
+                id === activeId ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground')}>
+              {g.entries[id].title}
+            </button>
           ))}
         </div>
+      ))}
+    </nav>
+  )
+}
+
+function PagerCard({ label, title, align, onClick }) {
+  return (
+    <button type="button" onClick={onClick}
+      className={cn('grid gap-0.5 rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-card', align === 'end' && 'text-right')}>
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-sm font-semibold">{title}</span>
+    </button>
+  )
+}
+
+function GuideArticle({ id, g, t, sceneProps, onOpen }) {
+  const entry = g.entries[id]
+  const Scene = GUIDE_SCENES[id]
+  const { previous, next } = adjacentGuides(GUIDE_SECTIONS, id)
+  return (
+    <article className="grid gap-5">
+      {Scene && (
+        <div className="guide-scene-scale max-w-md rounded-3xl bg-card p-2">
+          <Scene {...sceneProps} />
+        </div>
+      )}
+      <div className="grid gap-1">
+        <p className={OVERLINE}>{g.sections[sectionOf(id)]}</p>
+        <h2 className="text-2xl font-semibold tracking-tight">{entry.title}</h2>
+        <p className="text-base text-muted-foreground">{entry.summary}</p>
+      </div>
+      <div className="grid gap-3">
+        {entry.body.map((paragraph, i) => (
+          <p key={i} className="text-sm leading-relaxed">{paragraph}</p>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        {previous ? <PagerCard label={t.previous} title={g.entries[previous].title} onClick={() => onOpen(previous)} /> : <span />}
+        {next && <PagerCard label={t.next} title={g.entries[next].title} align="end" onClick={() => onOpen(next)} />}
       </div>
     </article>
   )
@@ -36,94 +129,57 @@ export function GuidesPage({ onClose }) {
   const t = useStrings(lang)
   const g = useGuides(lang)
   const columns = useStore(s => s.kanbanColumns)
-  const scrollRef = useRef(null)
-  const [activeSection, setActiveSection] = useState(GUIDE_SECTIONS[0].id)
+  const isDesktop = useIsDesktopLayout()
+  const readerRef = useRef(null)
+  const [query, setQuery] = useState('')
+  const [openId, setOpenId] = useState(null)
 
   const sceneProps = useMemo(() => ({ t, columns }), [t, columns])
+  const sections = useMemo(() => filterGuideSections(GUIDE_SECTIONS, g.entries, query), [g, query])
+  const activeId = openId ?? (isDesktop ? GUIDE_SECTIONS[0].entries[0] : null)
 
-  useEffect(() => {
-    const root = scrollRef.current
-    if (!root) return
-    const headings = GUIDE_SECTIONS
-      .map(s => root.querySelector(`#guide-section-${s.id}`))
-      .filter(Boolean)
-    if (!headings.length) return
-
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries
-        .filter(e => e.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-      if (visible) setActiveSection(visible.target.id.replace('guide-section-', ''))
-    }, { root, rootMargin: '0px 0px -70% 0px', threshold: 0 })
-
-    headings.forEach(h => observer.observe(h))
-    return () => observer.disconnect()
-  }, [])
-
-  const jumpTo = id => {
-    const node = scrollRef.current?.querySelector(`#guide-section-${id}`)
-    node?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    setActiveSection(id)
+  const open = id => {
+    setOpenId(id)
+    readerRef.current?.scrollTo({ top: 0 })
   }
+
+  const reading = Boolean(activeId)
 
   return (
     <div className="flex h-full flex-col bg-background">
-      <header className="flex shrink-0 items-start justify-between gap-4 px-4 pt-4 pb-2 md:px-8 md:pt-8 md:pb-4">
-        <div className="min-w-0">
+      <header className="flex shrink-0 items-start gap-2 px-4 pt-6 pb-4 md:px-8 md:pt-8">
+        {!isDesktop && reading && (
+          <Button variant="ghost" size="icon" className="-ml-2 rounded-full" aria-label={t.back} onClick={() => setOpenId(null)}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        )}
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold tracking-tight">{g.title}</h1>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground md:text-sm">{g.subtitle}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{g.subtitle}</p>
         </div>
-        <Button variant="ghost" size="icon" aria-label={g.close} onClick={onClose}>
+        <Button variant="ghost" size="icon" className="rounded-full" aria-label={g.close} onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
       </header>
 
-      <nav className="guide-chips flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-3 md:hidden">
-        {GUIDE_SECTIONS.map(section => (
-          <button key={section.id} onClick={() => jumpTo(section.id)}
-            className={cn(
-              'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
-              activeSection === section.id ? 'bg-accent text-accent-foreground' : 'bg-card text-muted-foreground',
-            )}>
-            {g.sections[section.id]}
-          </button>
-        ))}
-      </nav>
-
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-60 shrink-0 px-4 pb-4 md:block">
-          <div className="sticky top-4 space-y-0.5">
-            {GUIDE_SECTIONS.map(section => (
-              <button key={section.id} onClick={() => jumpTo(section.id)}
-                className={cn(
-                  'w-full rounded-full px-4 py-2 text-left text-sm transition-colors',
-                  activeSection === section.id
-                    ? 'bg-accent font-medium text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-                )}>
-                {g.sections[section.id]}
-              </button>
-            ))}
-          </div>
-        </aside>
+        {isDesktop && (
+          <aside className="grid w-64 shrink-0 grid-cols-1 content-start gap-4 overflow-x-hidden overflow-y-auto px-5 pb-6 shadow-[inset_-1px_0_0_var(--border)]">
+            <GuideSearch value={query} onChange={setQuery} placeholder={t.guidesSearch} />
+            <GuideRail sections={sections} g={g} activeId={activeId} onOpen={open} />
+          </aside>
+        )}
 
-        <main ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl space-y-12 px-4 py-4 md:px-8 md:py-6">
-            {GUIDE_SECTIONS.map(section => (
-              <section key={section.id} className="space-y-8">
-                <h2 id={`guide-section-${section.id}`}
-                  className="scroll-mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                  {g.sections[section.id]}
-                </h2>
-                {section.entries.map(id => {
-                  const Scene = GUIDE_SCENES[id]
-                  return (
-                    <GuideEntry key={id} id={id} entry={g.entries[id]}
-                      scene={Scene ? () => <Scene {...sceneProps} /> : null} />
-                  )
-                })}
-              </section>
-            ))}
+        <main ref={readerRef} className="min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto grid max-w-2xl gap-4 px-4 pb-10 md:px-10">
+            {reading ? (
+              <GuideArticle id={activeId} g={g} t={t} sceneProps={sceneProps} onOpen={open} />
+            ) : (
+              <>
+                <GuideSearch value={query} onChange={setQuery} placeholder={t.guidesSearch} />
+                <GuideIndex sections={sections} g={g} onOpen={open} />
+              </>
+            )}
           </div>
         </main>
       </div>

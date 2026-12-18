@@ -69,7 +69,7 @@ export function SettingsIndex({ sections, activeId, onSelect, onBack, isDesktop,
         {shown && (
           <section className="grid min-w-0 gap-5">
             <h2 className="text-xl font-semibold tracking-tight">{shown.label}</h2>
-            <div className="min-w-0 rounded-3xl bg-card p-5"><SectionDetail section={shown} /></div>
+            <div className={cn('min-w-0', !shown.bare && 'rounded-3xl bg-card p-5')}><SectionDetail section={shown} /></div>
           </section>
         )}
       </div>
@@ -84,7 +84,7 @@ export function SettingsIndex({ sections, activeId, onSelect, onBack, isDesktop,
           <ChevronLeft className="h-5 w-5" /> {backLabel}
         </button>
         <h2 className="text-xl font-semibold tracking-tight">{active.label}</h2>
-        <div className="min-w-0 rounded-3xl bg-card p-5"><SectionDetail section={active} /></div>
+        <div className={cn('min-w-0', !active.bare && 'rounded-3xl bg-card p-5')}><SectionDetail section={active} /></div>
       </section>
     )
   }

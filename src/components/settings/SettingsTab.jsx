@@ -249,7 +249,7 @@ export function SettingsTab({ syncStatus }) {
     { id: 'general', group: t.settingsGroupApp, label: t.general, summary: summaries.general, content: <GeneralSettings /> },
     { id: 'navbar', group: t.settingsGroupApp, label: t.navbar, content: <NavbarSettings /> },
     { id: 'data', group: t.settingsGroupData, label: t.data, summary: summaries.data, content: <DataPanel syncStatus={syncStatus} /> },
-    { id: 'apps', group: t.settingsGroupData, label: t.apps, summary: summaries.apps, content: <AppsGrid /> },
+    { id: 'apps', group: t.settingsGroupData, label: t.apps, summary: summaries.apps, bare: true, content: <AppsGrid /> },
   ].filter(Boolean)
 
   return (

@@ -10,6 +10,7 @@ import { useMergedKanbanBoard } from '@/hooks/useMergedKanbanBoard'
 import { completionRatio, groupTasksByClass, getTasksForWeek } from '@/lib/taskUtils'
 import { FocusTab } from '@/components/focus/FocusTab'
 import { KanbanBoard } from '@/components/kanban/KanbanBoard'
+import { cn } from '@/lib/utils'
 
 function useScope() {
   const noneMode = useStore(s => s.settings?.semesterMode === 'none')
@@ -25,13 +26,13 @@ function useScopedWeekTasks() {
 }
 
 function WheelPane({ withTime }) {
+  const t = useStrings(useStore(s => s.lang ?? 'en'))
   const weekTasks = useScopedWeekTasks()
   const pct = completionRatio(weekTasks)
+  const percent = Math.round(pct * 100)
   return (
-    <div className="flex flex-col items-center gap-4">
-      <SvgProgressWheel pct={pct} size={180} label={`${Math.round(pct * 100)}%`}
-        center={withTime ? <AnalogClock size={120} /> : undefined} />
-    </div>
+    <SvgProgressWheel pct={pct} size={180} label={t.standbyPercentDone(percent)}
+      center={withTime ? <AnalogClock size={120} /> : undefined} />
   )
 }
 
@@ -50,19 +51,19 @@ function TasksByCategoryPane() {
   const weekTasks = useScopedWeekTasks()
   const groups = groupTasksByClass(weekTasks, classes)
   return (
-    <div className="w-full space-y-3 overflow-y-auto max-h-full px-2">
+    <div className="max-h-full w-full space-y-4 overflow-y-auto px-2">
       {groups.map(({ cls, tasks }) => (
         <div key={cls.id}>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cls.color }} />
-            <span className="text-sm font-medium truncate">{cls.name}</span>
-            <span className="text-xs text-muted-foreground">{tasks.filter(t => t.done).length}/{tasks.length}</span>
+          <div className="mb-1 flex items-center gap-2">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />
+            <span className="truncate text-sm font-semibold">{cls.name}</span>
+            <span className="text-xs tabular-nums text-muted-foreground">{tasks.filter(t => t.done).length}/{tasks.length}</span>
           </div>
-          <ul className="space-y-0.5 pl-4">
+          <ul className="space-y-1 pl-4">
             {tasks.slice(0, 5).map(t => (
               <li key={t.id}>
-                <button onClick={() => toggleTask(t.id)}
-                  className={`w-full text-left text-xs truncate cursor-pointer hover:text-foreground transition-colors ${t.done ? 'line-through text-muted-foreground' : ''}`}>
+                <button type="button" onClick={() => toggleTask(t.id)}
+                  className={cn('w-full truncate text-left text-sm text-muted-foreground transition-colors hover:text-foreground', t.done && 'text-ink-subtle line-through')}>
                   {t.title}
                 </button>
               </li>
@@ -117,25 +118,28 @@ function CalendarPane() {
     .slice(0, 5)
 
   return (
-    <div className="w-full flex flex-col items-center gap-3 px-2">
-      <div className="text-2xl font-semibold tabular-nums">{format(now, 'HH:mm')}</div>
-      <div className="text-sm font-medium capitalize">{t.months[now.getMonth()]} {now.getFullYear()}</div>
-      <div className="grid grid-cols-7 gap-0.5 text-center w-full max-w-xs">
-        {dow.map((d, i) => <div key={i} className="text-[10px] text-muted-foreground py-0.5">{d}</div>)}
+    <div className="flex w-full max-w-xs flex-col gap-3 px-2">
+      <div className="flex items-baseline justify-between">
+        <span className="text-base font-semibold capitalize">{t.months[now.getMonth()]}</span>
+        <span className="text-sm tabular-nums text-muted-foreground">{format(now, 'HH:mm')}</span>
+      </div>
+      <div className="grid w-full grid-cols-7 gap-y-1 text-center">
+        {dow.map((d, i) => <div key={i} className="py-0.5 text-[11px] font-medium text-muted-foreground">{d}</div>)}
         {days.map(day => {
           const cur = isSameMonth(day, now)
           const today = isSameDay(day, now)
           const dayEvents = eventsOnDay(day)
           const hasTask = taskDates.has(format(day, 'yyyy-MM-dd'))
           return (
-            <div key={day.toISOString()}
-              className={`relative text-[11px] pt-1 pb-2.5 rounded ${cur ? '' : 'opacity-30'} ${today ? 'bg-primary text-primary-foreground font-semibold' : ''}`}>
-              {format(day, 'd')}
+            <div key={day.toISOString()} className={cn('relative grid justify-items-center pb-2 text-sm tabular-nums', !cur && 'invisible')}>
+              <span className={cn('grid h-7 w-7 place-items-center rounded-full', today && 'bg-primary font-semibold text-primary-foreground')}>
+                {format(day, 'd')}
+              </span>
               {cur && (dayEvents.length > 0 || hasTask) && (
                 <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 flex gap-0.5">
-                  {hasTask && <span className="h-1 w-1 rounded-full bg-primary" />}
+                  {hasTask && <span className="h-1 w-1 rounded-full bg-foreground" />}
                   {dayEvents.slice(0, 3).map(e => (
-                    <span key={e.id} className="h-1 w-1 rounded-full" style={{ backgroundColor: e.color ?? '#6366f1' }} />
+                    <span key={e.id} className="h-1 w-1 rounded-full" style={{ backgroundColor: e.color ?? 'var(--primary)' }} />
                   ))}
                 </span>
               )}
@@ -144,11 +148,11 @@ function CalendarPane() {
         })}
       </div>
       {upcomingEvents.length > 0 && (
-        <div className="w-full max-w-xs space-y-1 overflow-y-auto">
+        <div className="w-full space-y-1.5 overflow-y-auto">
           {upcomingEvents.map(e => (
-            <div key={e.id} className="flex items-center gap-2 text-xs rounded px-2 py-1"
-              style={{ backgroundColor: (e.color ?? '#6366f1') + '22', color: e.color ?? '#6366f1' }}>
-              <span className="tabular-nums shrink-0">{format(parseISO(e.date ?? e.startDate), 'd MMM')}</span>
+            <div key={e.id} className="flex items-center gap-2 text-xs">
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: e.color ?? 'var(--primary)' }} />
+              <span className="w-12 shrink-0 tabular-nums text-muted-foreground">{format(parseISO(e.date ?? e.startDate), 'd MMM')}</span>
               <span className="truncate">{e.title}</span>
             </div>
           ))}
@@ -207,7 +211,8 @@ export function StandbyPanePager({ panes }) {
           style={{
             width: `${count * 100}%`,
             transform: `translateX(calc(${-index * (100 / count)}% + ${dragX}px))`,
-            transitionDuration: dragging ? '0ms' : '250ms',
+            transitionDuration: dragging ? '0ms' : 'var(--dur-spring)',
+            transitionTimingFunction: 'var(--spring)',
           }}>
           {panes.map((pane, i) => (
             <div key={i} className="flex h-full items-center justify-center overflow-hidden px-1"
@@ -219,8 +224,8 @@ export function StandbyPanePager({ panes }) {
       </div>
       <div className="flex shrink-0 items-center justify-center gap-1.5 py-1.5">
         {panes.map((_, i) => (
-          <button key={i} onClick={() => setIndex(i)}
-            className={`h-1.5 rounded-full transition-all ${i === index ? 'w-4 bg-primary' : 'w-1.5 bg-border'}`} />
+          <button key={i} type="button" aria-label={String(i + 1)} onClick={() => setIndex(i)}
+            className={cn('h-1.5 w-1.5 rounded-full transition-colors', i === index ? 'bg-foreground' : 'bg-line-strong')} />
         ))}
       </div>
     </div>
