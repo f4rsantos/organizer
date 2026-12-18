@@ -9,6 +9,7 @@ import { FocusWheel } from './focusTab/FocusWheel'
 import { FocusSettingsPanel } from './focusTab/FocusSettingsPanel'
 import { FocusPomodoroStats } from './focusTab/FocusPomodoroStats'
 import { useFocusPresentation } from './focusTab/useFocusPresentation'
+import { cn } from '@/lib/utils'
 import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function FocusTab() {
@@ -26,14 +27,27 @@ export function FocusTab() {
   const { running, phase, cycleElapsed, totalElapsed, nextScheduled,
     start, pause, resume, skipBreak } = clock
 
+  const settingsPanel = (
+    <FocusSettingsPanel
+      t={t}
+      lang={lang}
+      focus={focus}
+      newTimeH={newTimeH}
+      newTimeM={newTimeM}
+      setNewTimeH={setNewTimeH}
+      setNewTimeM={setNewTimeM}
+      updateFocusSettings={updateFocusSettings}
+    />
+  )
+
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 md:px-8 md:pt-10">
         <h1 className="text-2xl font-semibold tracking-tight">{t.focus}</h1>
         <HeaderBell />
       </div>
-      <div className="grid flex-1 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-8 md:px-8 md:pb-8">
-      <div className="relative flex flex-col items-center justify-center gap-6 px-6 py-8 select-none overflow-hidden md:justify-start md:min-h-full">
+      <div className="flex flex-1 flex-col md:flex-row md:px-8 md:pb-8">
+      <div className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-6 py-8 select-none">
         {pomodoroEnabled && <FocusPomodoroStats />}
 
         <FocusWheel data-tomato-obstacle pct={ringPct} isBreak={isBreak}
@@ -72,38 +86,20 @@ export function FocusTab() {
           </p>
         )}
 
-        <div data-tomato-obstacle className="relative z-20 flex items-center justify-center md:hidden">
+        <div data-tomato-obstacle className="relative z-20 flex items-center justify-center">
           <button type="button" onClick={() => setShowSettings(v => !v)} aria-label={t.focusSettingsTitle} aria-expanded={showSettings}
-            className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground">
+            className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground aria-expanded:bg-card aria-expanded:text-foreground">
             <SlidersHorizontal className="h-4 w-4" />
           </button>
         </div>
 
-        {showSettings && !isDesktop && (
-          <FocusSettingsPanel
-            t={t}
-            lang={lang}
-            focus={focus}
-            newTimeH={newTimeH}
-            newTimeM={newTimeM}
-            setNewTimeH={setNewTimeH}
-            setNewTimeM={setNewTimeM}
-            updateFocusSettings={updateFocusSettings}
-          />
-        )}
+        {showSettings && !isDesktop && settingsPanel}
       </div>
       {isDesktop && (
-        <div className="pt-8">
-          <FocusSettingsPanel
-            t={t}
-            lang={lang}
-            focus={focus}
-            newTimeH={newTimeH}
-            newTimeM={newTimeM}
-            setNewTimeH={setNewTimeH}
-            setNewTimeM={setNewTimeM}
-            updateFocusSettings={updateFocusSettings}
-          />
+        <div inert={!showSettings}
+          className={cn('shrink-0 self-center overflow-hidden transition-[width,opacity] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none',
+            showSettings ? 'w-88 opacity-100' : 'w-0 opacity-0')}>
+          <div className="w-88">{settingsPanel}</div>
         </div>
       )}
       </div>

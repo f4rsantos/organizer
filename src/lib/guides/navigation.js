@@ -1,5 +1,7 @@
+import { plainGuideText } from './text'
+
 function entryText(entry) {
-  return [entry.title, entry.summary, ...(entry.body ?? [])].join(' ').toLowerCase()
+  return [entry.title, entry.summary, ...(entry.body ?? []).map(plainGuideText)].join(' ').toLowerCase()
 }
 
 export function filterGuideSections(sections, entries, query) {

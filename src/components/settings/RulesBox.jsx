@@ -76,7 +76,7 @@ export function RulesBox({ label, snippet = RULES_SNIPPET }) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-secondary/60 p-3 min-w-0">
+    <div className="min-w-0 rounded-2xl bg-secondary p-4">
       <div className="flex items-center justify-between gap-2 mb-2">
         <p className="text-xs font-medium">{label}</p>
         <Button
@@ -91,7 +91,7 @@ export function RulesBox({ label, snippet = RULES_SNIPPET }) {
           }
         </Button>
       </div>
-      <pre className="text-[11px] leading-relaxed overflow-x-auto max-w-full min-w-0" style={{ width: '100%' }}>{snippet}</pre>
+      <pre className="text-[11px] leading-relaxed max-h-56 w-full min-w-0 overflow-auto">{snippet}</pre>
     </div>
   )
 }

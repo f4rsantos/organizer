@@ -14,12 +14,12 @@ export function PlaintextSyncWarning({ t, onEnable }) {
   }
 
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+    <div className="rounded-3xl bg-danger-soft p-5 space-y-3">
       <div className="flex items-center gap-2">
         <ShieldAlert className="h-4 w-4 text-destructive" />
         <span className="text-sm font-medium text-destructive">{t.encPlaintextSyncWarnTitle}</span>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed">{t.encPlaintextSyncWarnDesc}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{t.encPlaintextSyncWarnDesc}</p>
       <div className="space-y-2">
         <Button className="w-full gap-2" variant="outline" onClick={onEnable}>
           <ShieldCheck className="h-3.5 w-3.5" />

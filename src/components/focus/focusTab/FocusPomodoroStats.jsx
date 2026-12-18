@@ -32,7 +32,6 @@ export function FocusPomodoroStats() {
             pomodoros={pomodoros}
             period={resetPeriod}
             t={t}
-            lang={lang}
             trackStats={trackStats}
             onClose={() => { setLocalShowStats(false); updateFocusSettings({ showStatsModal: false }) }}
           />
@@ -40,11 +39,10 @@ export function FocusPomodoroStats() {
       )}
 
       {enabled && showPeriodStats && (
-        <div className="flex justify-center pt-1">
+        <div className="relative z-20 flex justify-center">
           <PomodoroPeriodBadge
             pomodoros={pomodoros}
             period={resetPeriod}
-            lang={lang}
             t={t}
             onClick={() => setLocalShowStats(true)}
           />

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { EditorContent, useEditor } from '@tiptap/react'
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { NoteTableKit } from './extensions/NoteTable'
 import { TaskList } from '@tiptap/extension-task-list'
@@ -24,14 +24,20 @@ import { SlashMenu } from './SlashMenu'
 import { buildSlashCommands } from './slashCommandItems'
 import { SelectionBubble } from './SelectionBubble'
 import { LinkDialog } from './LinkDialog'
+import { BlockFontSize, fontSizeRuns } from './extensions/BlockFontSize'
 import { paperTileImage } from '@/lib/notes/paper'
+import { dominantFontSize, ruledLine } from '@/lib/notes/ruling'
 import { cn } from '@/lib/utils'
 
 const CODE_TAB_SIZE = 2
-const PAPER_SURFACE = '[background-image:var(--note-paper)] [background-size:1lh_1lh] [background-position:1rem_1rem] [background-attachment:local]'
 
 const SAVE_DEBOUNCE_MS = 400
 const EMPTY = []
+
+function paperStyle(image, writingSize) {
+  const { spacing, offset } = ruledLine(writingSize)
+  return { '--note-paper': image, '--note-line': `${spacing}px`, '--note-rule-offset': `${offset}px` }
+}
 
 export function RichNoteEditor({ note, collabPlugins = null, editable = true, lead = null }) {
   if (note.sharedMeta?.remote && !collabPlugins) return lead
@@ -63,6 +69,7 @@ function NoteEditorSurface({ note, collabPlugins, editable, lead }) {
       link: { openOnClick: false, autolink: true, HTMLAttributes: { class: 'text-primary underline' } },
     }),
     TextStyleKit,
+    BlockFontSize,
     TextAlign,
     NoteTableKit,
     TaskList,
@@ -143,6 +150,10 @@ function NoteEditorSurface({ note, collabPlugins, editable, lead }) {
   }, [editor, note.id, updateNote, collaborative])
 
   const paperImage = paperTileImage(note.paper)
+  const writingSize = useEditorState({
+    editor,
+    selector: ({ editor: instance }) => (instance ? dominantFontSize(fontSizeRuns(instance.state.doc)) : null),
+  })
 
   if (!editor) return null
 
@@ -152,11 +163,11 @@ function NoteEditorSurface({ note, collabPlugins, editable, lead }) {
       <div className="relative min-h-0 flex-1">
         <div
           ref={scrollRef}
-          style={paperImage ? { '--note-paper': paperImage } : undefined}
-          className={cn('h-full overflow-y-auto', paperImage && PAPER_SURFACE)}>
-          <div className="mx-auto w-full max-w-3xl px-1 pb-24 md:px-6">
+          className="h-full overflow-x-hidden overflow-y-auto">
+          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-1 pb-24 md:px-6">
             {lead}
-            <EditorContent editor={editor} className="text-[15px] leading-relaxed" />
+            <EditorContent editor={editor} style={paperImage ? paperStyle(paperImage, writingSize) : undefined}
+              className={cn('flex-1 text-[15px] leading-relaxed', paperImage && 'note-ruled')} />
           </div>
         </div>
         <TableControls editor={editor} scrollRef={scrollRef} t={t} />

@@ -10,10 +10,10 @@ import { PRESET_COLORS } from '@/lib/constants'
 import { useSpeechInput } from '@/hooks/useSpeechInput'
 import { formatShortcut } from '@/lib/shortcuts'
 import { fontSizeInPx } from '@/lib/notes/fontSize'
+import { BODY_SIZE_PX } from '@/lib/notes/ruling'
 import { ToolButton, ToolbarDivider, ToolMenu, ToolMenuOption } from './toolbar/ToolbarControls'
 import { ColorPopover } from './toolbar/ColorPopover'
 
-const BODY_SIZE_PX = 15
 const FONT_SIZES_PX = [12, 13, 15, 18, 20, 24, 30, 36]
 const HIGHLIGHT_ALPHA = '40'
 const HEX_LENGTH = 7

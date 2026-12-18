@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Loader2, Lock, LockOpen, ShieldAlert, X } from 'lucide-react'
+import { useState } from 'react'
+import { Loader2, Lock, LockOpen, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
 import { widgetCount } from '@/lib/widgets/bridge'
@@ -16,6 +16,7 @@ import {
 import { EnableEncryptionDialog } from './EnableEncryptionDialog'
 import { KeyManagementPanel } from './KeyManagementPanel'
 import { SecretPrompt } from './SecretPrompt'
+import { OverlayPage } from '@/components/settings/OverlayPage'
 
 function resave() {
   return forceSaveState(useStore.getState())
@@ -39,12 +40,6 @@ export function EncryptionModal({ onClose }) {
   const [enabling, setEnabling] = useState(false)
   const [confirmDisable, setConfirmDisable] = useState(false)
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    const handler = e => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [onClose])
 
   const refresh = () => {
     setMode(getEncMode())
@@ -82,12 +77,12 @@ export function EncryptionModal({ onClose }) {
 
     if (mode === MODE_OFF) {
       return (
-        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <div className="rounded-3xl bg-card p-5 space-y-3">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm font-medium">{t.encOffTitle}</span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">{t.encOffDesc}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.encOffDesc}</p>
           <Button className="w-full" variant="outline" onClick={() => setEnabling(true)}>
             {t.encEnableAction}
           </Button>
@@ -97,12 +92,12 @@ export function EncryptionModal({ onClose }) {
 
     if (!unlocked) {
       return (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+        <div className="rounded-3xl bg-danger-soft p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-destructive" />
             <span className="text-sm font-medium">{t.encUnlockTitle}</span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">{t.encLockedDesc}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.encLockedDesc}</p>
           <SecretPrompt t={t} hint={getHint(wraps)} submitLabel={t.encUnlockTitle}
             onUnlock={async ({ slot, secret }) => {
               await unlockLocal({ slot, secret })
@@ -149,24 +144,11 @@ export function EncryptionModal({ onClose }) {
   }
 
   return (
-    <div data-native-chrome-cover className="fixed inset-0 z-50 bg-background overflow-y-auto p-safe">
-      <div className="flex min-h-full flex-col items-center justify-center py-16 px-8">
-        <div className="w-full max-w-xs space-y-8">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="text-xl font-semibold tracking-tight">{t.encTitle}</h2>
-            <button onClick={onClose}
-              className="mt-1 shrink-0 text-muted-foreground hover:text-foreground transition-colors">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {body()}
-        </div>
-      </div>
-
+    <OverlayPage title={t.encTitle} subtitle={t.dataEncryptionDesc} closeLabel={t.close} onClose={onClose}>
+      {body()}
       <ConfirmDialog open={confirmDisable} onOpenChange={setConfirmDisable}
         title={t.encDisableTitle} description={t.encDisableDesc}
         destructive onConfirm={handleDisable} />
-    </div>
+    </OverlayPage>
   )
 }

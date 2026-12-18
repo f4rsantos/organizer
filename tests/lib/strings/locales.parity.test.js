@@ -39,7 +39,7 @@ const POMODORO_KEYS = [
   'pomodoroTrackPeriodStats', 'pomodoroShowAbandoned', 'pomodoroShowPeriodPomodoros', 'pomodoroShowOverlay',
   'pomodoroStatsTitle', 'pomodoroTotal', 'pomodoroAbandoned', 'pomodoroFocusTime',
   'pomodoroPeriodTotal', 'pomodoroPeriodFocus', 'pomodoroVsSinceLast', 'pomodoroAllTime',
-  'pomodoroTotalTimeLabel', 'pomodoroClose', 'pomodoroEraseStats',
+  'close', 'pomodoroEraseStats',
   'pomodoroEraseStatsTitle', 'pomodoroEraseStatsDesc', 'pomodoroGraceCancel',
   'pomodoroStreakTitle', 'pomodoroCurrentStreak', 'pomodoroBestStreak',
   'pomodoroTrendTitle', 'pomodoroTrendNoData', 'pomodoroCopySummary', 'pomodoroCopiedSummary',

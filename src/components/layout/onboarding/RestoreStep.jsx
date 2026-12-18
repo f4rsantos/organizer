@@ -7,7 +7,8 @@ import { inspectRemoteState, loadFirebaseConfig, pullFromFirebase } from '@/lib/
 import { describeFirebaseError } from '@/lib/firebaseErrors'
 import { restoreFromRemote, RESTORE_TIMEOUT } from '@/lib/sync/restoreRemote'
 import { useFirebaseConnect } from '@/hooks/useFirebaseConnect'
-import { ConnectUnlockPrompt, FirebaseConfigInput } from '@/components/settings/FirebaseSyncPanel'
+import { ConnectUnlockPrompt } from '@/components/settings/FirebaseSyncPanel'
+import { FirebaseConfigInput } from '@/components/settings/FirebaseConfigInput'
 import { ChoiceCard } from './ChoiceCard'
 import { StepHeading } from './StepHeading'
 

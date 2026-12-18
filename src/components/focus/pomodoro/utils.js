@@ -210,6 +210,57 @@ export function getPomodoroStreaks(pomodoros) {
   return { current, best }
 }
 
+const DAYS_PER_WEEK = 7
+const RECENT_WEEKS = 6
+
+function addDaysLocal(ts, days) {
+  const d = new Date(ts)
+  d.setDate(d.getDate() + days)
+  return d.getTime()
+}
+
+function addFocus(totals, key, pomodoro) {
+  totals.set(key, (totals.get(key) ?? 0) + getPomodoroFocusSecs(pomodoro))
+}
+
+export function getWeeklyFocus(pomodoros, now) {
+  const secsByDay = new Map()
+  const secsByWeek = new Map()
+  pomodoros.forEach(pomodoro => {
+    const ts = getPomodoroTimestamp(pomodoro)
+    if (isPomodoroAggregate(pomodoro) || !ts) return
+    addFocus(secsByDay, startOfDayLocal(ts), pomodoro)
+    addFocus(secsByWeek, startOfWeekLocal(ts), pomodoro)
+  })
+
+  const thisWeek = startOfWeekLocal(now)
+  const days = Array.from({ length: DAYS_PER_WEEK }, (_, i) => {
+    const dayTs = addDaysLocal(thisWeek, i)
+    return { dayTs, secs: secsByDay.get(dayTs) ?? 0 }
+  })
+  const weeks = [...secsByWeek.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, RECENT_WEEKS)
+    .map(([weekTs, totalSecs]) => ({ weekTs, totalSecs, avgDaySecs: Math.round(totalSecs / DAYS_PER_WEEK) }))
+  return { days, weeks }
+}
+
+export function summarizePomodoros(pomodoros) {
+  return pomodoros.reduce((totals, pomodoro) => ({
+    completed: totals.completed + getPomodoroCompletedCount(pomodoro),
+    abandoned: totals.abandoned + getPomodoroAbandonedCount(pomodoro),
+    focusSecs: totals.focusSecs + getPomodoroFocusSecs(pomodoro),
+  }), { completed: 0, abandoned: 0, focusSecs: 0 })
+}
+
+export function periodDayCount(period, pomodoros, now) {
+  if (period === 'day') return 1
+  if (period === 'week') return DAYS_PER_WEEK
+  if (period === 'month') return new Date(now).getDate()
+  const first = Math.min(now, ...pomodoros.map(getPomodoroTimestamp).filter(ts => ts > 0))
+  return Math.round((startOfDayLocal(now) - startOfDayLocal(first)) / 86400000) + 1
+}
+
 export function getMonthlyTrend(pomodoros, months = 6) {
   const timeline = pomodoros.filter(p => !isPomodoroAggregate(p))
   const now = new Date()

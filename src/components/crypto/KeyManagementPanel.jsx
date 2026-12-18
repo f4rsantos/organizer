@@ -16,8 +16,8 @@ function ActionRow({ icon, label, onClick }) {
   const Glyph = icon
   return (
     <button onClick={onClick}
-      className="flex w-full items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-      <Glyph className="h-3.5 w-3.5" /> {label}
+      className="flex w-full items-center gap-3 py-3 text-left text-sm font-medium transition-colors hover:text-primary">
+      <Glyph className="h-4 w-4 shrink-0 text-muted-foreground" /> {label}
     </button>
   )
 }
@@ -93,22 +93,22 @@ export function KeyManagementPanel({
 
   if (recoveryCode) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="rounded-3xl bg-card p-5">
         <RecoveryCodeDisplay t={t} recoveryCode={recoveryCode} onAcknowledge={reset} />
       </div>
     )
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+    <div className="rounded-3xl bg-card p-5 space-y-3">
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium">{t.encManageTitle}</span>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed">{t.encManageDesc}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{t.encManageDesc}</p>
 
       {view === VIEW_NONE && (
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           <ActionRow icon={KeyRound} label={t.encChangePassphrase} onClick={() => setView(VIEW_PASSPHRASE)} />
           <ActionRow icon={RefreshCw} label={t.encRegenerateRecoveryCode} onClick={() => setView(VIEW_RECOVERY)} />
           <ActionRow icon={Pencil} label={t.encEditHint} onClick={() => setView(VIEW_HINT)} />
@@ -121,7 +121,7 @@ export function KeyManagementPanel({
 
       {view === VIEW_PASSPHRASE && (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground leading-relaxed">{t.encChangePassphraseDesc}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.encChangePassphraseDesc}</p>
           <PassphraseField label={t.encCurrentPassphraseLabel} value={current}
             onChange={v => { setCurrent(v); setError(null) }} autoFocus />
           <PassphraseField label={t.encPassphraseLabel} value={next}
@@ -140,7 +140,7 @@ export function KeyManagementPanel({
 
       {view === VIEW_RECOVERY && (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground leading-relaxed">{t.encRegenerateRecoveryCodeDesc}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.encRegenerateRecoveryCodeDesc}</p>
           <PassphraseField label={t.encCurrentPassphraseLabel} value={current}
             onChange={v => { setCurrent(v); setError(null) }} autoFocus onEnter={submitRecovery} />
           {error && <p className="text-xs text-destructive">{error}</p>}
@@ -155,7 +155,7 @@ export function KeyManagementPanel({
 
       {view === VIEW_ROTATE && (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground leading-relaxed">{t.encRotateDekDesc}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.encRotateDekDesc}</p>
           <p className="text-xs text-destructive leading-relaxed">{t.encRotateDekWarning}</p>
           <PassphraseField label={t.encCurrentPassphraseLabel} value={current}
             onChange={v => { setCurrent(v); setError(null) }} autoFocus />

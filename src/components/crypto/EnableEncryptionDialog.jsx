@@ -35,12 +35,12 @@ export function EnableEncryptionDialog({ t, onEnable, onDone, onCancel, busyLabe
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+    <div className="rounded-3xl bg-card p-5 space-y-3">
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium">{t.encEnableTitle}</span>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed">{t.encEnableDesc}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{t.encEnableDesc}</p>
 
       <PassphraseField label={t.encPassphraseLabel} value={passphrase}
         onChange={v => { setPassphrase(v); setError(null) }} placeholder={t.encPassphrasePlaceholder} />

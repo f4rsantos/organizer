@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft, CalendarClock, CalendarDays, CheckSquare, ChevronRight, Cloud, GraduationCap, Kanban, LayoutGrid,
   MonitorSmartphone, Search, Settings, StickyNote, Target, Timer, Users, ArrowLeftRight, X, Zap,
@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { useGuides, GUIDE_SECTIONS } from '@/lib/guides'
+import { splitGuideText } from '@/lib/guides/text'
 import { adjacentGuides, filterGuideSections } from '@/lib/guides/navigation'
 import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { TomatoIcon } from '@/components/icons/TomatoIcon'
@@ -88,10 +89,33 @@ function GuideRail({ sections, g, activeId, onOpen }) {
 function PagerCard({ label, title, align, onClick }) {
   return (
     <button type="button" onClick={onClick}
-      className={cn('grid gap-0.5 rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-card', align === 'end' && 'text-right')}>
+      className={cn('grid gap-0.5 rounded-2xl bg-card p-4 transition-colors hover:bg-secondary', align === 'end' && 'text-right')}>
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="text-sm font-semibold">{title}</span>
     </button>
+  )
+}
+
+function SettingPath({ steps }) {
+  return (
+    <span className="mx-0.5 inline-flex max-w-full flex-wrap items-center gap-x-1 rounded-full bg-card px-2.5 align-baseline text-[13px] leading-6 font-medium ring-1 ring-inset ring-border">
+      {steps.map((step, index) => (
+        <Fragment key={step}>
+          {index > 0 && <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />}
+          {step}
+        </Fragment>
+      ))}
+    </span>
+  )
+}
+
+function GuideParagraph({ text }) {
+  return (
+    <p className="text-[15px] leading-7">
+      {splitGuideText(text).map((piece, index) => (
+        piece.path ? <SettingPath key={index} steps={piece.path} /> : <Fragment key={index}>{piece.text}</Fragment>
+      ))}
+    </p>
   )
 }
 
@@ -100,9 +124,9 @@ function GuideArticle({ id, g, t, sceneProps, onOpen }) {
   const Scene = GUIDE_SCENES[id]
   const { previous, next } = adjacentGuides(GUIDE_SECTIONS, id)
   return (
-    <article className="grid gap-5">
+    <article className="grid gap-6">
       {Scene && (
-        <div className="guide-scene-scale max-w-md rounded-3xl bg-card p-2">
+        <div className="guide-scene-scale grid place-items-center rounded-3xl bg-secondary p-4 md:p-6">
           <Scene {...sceneProps} />
         </div>
       )}
@@ -111,10 +135,8 @@ function GuideArticle({ id, g, t, sceneProps, onOpen }) {
         <h2 className="text-2xl font-semibold tracking-tight">{entry.title}</h2>
         <p className="text-base text-muted-foreground">{entry.summary}</p>
       </div>
-      <div className="grid gap-3">
-        {entry.body.map((paragraph, i) => (
-          <p key={i} className="text-sm leading-relaxed">{paragraph}</p>
-        ))}
+      <div className="grid max-w-[62ch] gap-4">
+        {entry.body.map(paragraph => <GuideParagraph key={paragraph} text={paragraph} />)}
       </div>
       <div className="grid grid-cols-2 gap-3 pt-2">
         {previous ? <PagerCard label={t.previous} title={g.entries[previous].title} onClick={() => onOpen(previous)} /> : <span />}
@@ -164,7 +186,7 @@ export function GuidesPage({ onClose }) {
 
       <div className="flex min-h-0 flex-1">
         {isDesktop && (
-          <aside className="grid w-64 shrink-0 grid-cols-1 content-start gap-4 overflow-x-hidden overflow-y-auto px-5 pb-6 shadow-[inset_-1px_0_0_var(--border)]">
+          <aside className="grid w-64 shrink-0 grid-cols-1 content-start gap-4 overflow-x-hidden overflow-y-auto px-5 pt-0.5 pb-6 shadow-[inset_-1px_0_0_var(--border)]">
             <GuideSearch value={query} onChange={setQuery} placeholder={t.guidesSearch} />
             <GuideRail sections={sections} g={g} activeId={activeId} onOpen={open} />
           </aside>

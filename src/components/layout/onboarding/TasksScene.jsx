@@ -7,8 +7,8 @@ const GROUPS = [
 
 function Row({ id }) {
   return (
-    <div className={`tour-task-row tour-task-${id} flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1`}>
-      <span className={`tour-task-box tour-task-box-${id} relative flex h-3 w-3 shrink-0 items-center justify-center rounded border-[1.5px] border-muted-foreground`}>
+    <div className={`tour-task-row tour-task-${id} flex items-center gap-2 rounded-full bg-card px-2 py-1 ring-1 ring-inset ring-border`}>
+      <span className={`tour-task-box tour-task-box-${id} relative flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-[1.5px] border-muted-foreground`}>
         <svg viewBox="0 0 24 24" className={`tour-task-tick tour-task-tick-${id} absolute h-2.5 w-2.5`}
           fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
           <path d="m5 13 4 4 10-10" />

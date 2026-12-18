@@ -20,13 +20,13 @@ export function RecoveryCodeDisplay({ t, recoveryCode, onAcknowledge, acknowledg
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+    <div className="rounded-3xl bg-card p-5 space-y-3">
       <div className="space-y-1.5">
         <p className="text-sm font-medium">{t.encRecoveryCodeTitle}</p>
-        <p className="text-xs text-muted-foreground leading-relaxed">{t.encRecoveryCodeDesc}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t.encRecoveryCodeDesc}</p>
       </div>
 
-      <ol className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg border border-border bg-background p-3">
+      <ol className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-2xl bg-secondary p-4">
         {words.map((word, i) => (
           <li key={`${i}-${word}`} className="flex gap-2 text-sm font-mono">
             <span className="w-5 shrink-0 text-right text-muted-foreground">{i + 1}</span>
@@ -37,9 +37,9 @@ export function RecoveryCodeDisplay({ t, recoveryCode, onAcknowledge, acknowledg
 
       <p className="text-xs text-muted-foreground">{t.encRecoveryCodeWordsNote}</p>
 
-      <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex gap-2.5">
+      <div className="rounded-2xl bg-danger-soft p-3 flex gap-2.5">
         <ShieldAlert className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-        <p className="text-xs text-muted-foreground leading-relaxed">{t.encEnableWarning}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t.encEnableWarning}</p>
       </div>
 
       <div className="flex gap-2">
@@ -54,7 +54,7 @@ export function RecoveryCodeDisplay({ t, recoveryCode, onAcknowledge, acknowledg
       </div>
 
       {qrDataUrl && (
-        <div className="space-y-2 rounded-lg border border-border bg-background p-3">
+        <div className="space-y-2 rounded-2xl bg-secondary p-4">
           <img src={qrDataUrl} alt={t.encRecoveryCodeQr} className="mx-auto max-w-full" />
           <p className="text-center text-xs text-muted-foreground">{t.encRecoveryCodeQrDesc}</p>
         </div>

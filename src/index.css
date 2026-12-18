@@ -597,6 +597,65 @@
     pointer-events: none;
 }
 
+.note-ruled {
+    position: relative;
+}
+.note-ruled::before {
+    content: "";
+    position: absolute;
+    inset: 0 -100vw -6rem;
+    background-image: var(--note-paper);
+    background-size: var(--note-line) var(--note-line);
+    background-position: 100vw var(--note-rule-offset);
+    pointer-events: none;
+}
+.note-ruled .tiptap-note {
+    position: relative;
+    line-height: var(--note-line);
+}
+.note-ruled .tiptap-note :is(p, ul, ol, li, li + li, blockquote, h1, h2, h3) {
+    margin-block: 0;
+}
+.note-ruled .tiptap-note > :is(h1, h2, h3):not(:first-child) {
+    margin-top: var(--note-line);
+}
+.note-ruled .tiptap-note :is(h1, h2, h3) {
+    position: relative;
+    top: calc(0.35 * (15px - 1em));
+    line-height: round(up, 0.9em, var(--note-line));
+}
+.note-ruled .tiptap-note .note-sized {
+    --sized-line: round(up, calc(var(--block-size) * 0.9), var(--note-line));
+    position: relative;
+    top: calc((var(--sized-line) - var(--note-line)) / 2);
+    line-height: var(--sized-line);
+}
+.note-ruled .tiptap-note :is(.note-sized span, p code, li code) {
+    line-height: 0;
+}
+.note-ruled .tiptap-note hr {
+    margin-block: calc((var(--note-line) - 1px) / 2);
+}
+.note-ruled .tiptap-note pre {
+    margin-block: 0;
+    padding-block: calc(var(--note-line) / 2);
+}
+.note-ruled .tiptap-note pre code {
+    display: block;
+    line-height: var(--note-line);
+}
+.note-ruled .tiptap-note .tableWrapper {
+    margin: 0 0 calc(var(--note-line) - 1px);
+}
+.note-ruled .tiptap-note :is(th, td) {
+    padding-block: calc((var(--note-line) - 1px) / 2);
+}
+.note-ruled .tiptap-note ul[data-type="taskList"] li > label {
+    height: var(--note-line);
+    margin-top: 0;
+    align-items: center;
+}
+
 .tiptap-note .hljs-comment,
 .tiptap-note .hljs-quote {
     color: var(--muted-foreground);

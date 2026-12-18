@@ -112,7 +112,7 @@ function DesktopLayout({ overall, allDone, groups, byClass, t, weekSelector, onP
   };
 
   return (
-    <div className="hidden md:flex flex-1 overflow-hidden items-center gap-8 px-8 py-6" onWheel={handleWheel}>
+    <div className="hidden md:flex flex-1 overflow-hidden items-center gap-8 p-8" onWheel={handleWheel}>
       <div className="flex-1 min-h-0 overflow-y-auto space-y-3 max-h-full">
         {left.map(({ cls, tasks }) => (
           <ClassSection
@@ -227,9 +227,11 @@ export function TasksTab() {
 
   return (
     <div className="relative flex flex-col h-tab-pane select-none">
-      <div className="shrink-0 px-4 md:px-6 pt-8 md:pt-12 md:pb-3">
+      <div className="shrink-0 px-4 pt-8 md:px-6 md:pt-0">
         <HeaderBell className="-mt-4 mb-1 flex justify-end" />
-        <TaskAlertsPanel tasks={semesterTasks} classNameById={classNameById} />
+        <div className="md:not-empty:pt-8">
+          <TaskAlertsPanel tasks={semesterTasks} classNameById={classNameById} />
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 md:hidden flex flex-col">
