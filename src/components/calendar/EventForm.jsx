@@ -3,9 +3,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
-import { Mic, Circle, CircleCheck, Share2 } from 'lucide-react'
+import { CalendarDays, CalendarRange, Clock, Mic, RefreshCw, Repeat, Share2, Trash2 } from 'lucide-react'
+import { DateChip, PopoverChip, ToggleChip } from '@/components/tasks/TaskFormChips'
+import { Segmented } from '@/components/common/Segmented'
+import { formatDueDate } from '@/lib/dueDate'
 import { ClassColorDot } from '@/components/settings/ClassColorDot'
 import { ShareToTeamDialog } from '@/components/collab/ShareToTeamDialog'
 import { useCollabActions } from '@/hooks/useCollabActions'
@@ -17,6 +18,9 @@ import { pushEventDeletion } from '@/apps/googleCalendar/useGoogleCalendarSync'
 import { loadGoogleClientId } from '@/apps/googleCalendar/googleAuth'
 import { isSubmitEnter } from '@/lib/enterToSubmit'
 import { format } from 'date-fns'
+
+const REPEAT_FREQS = ['daily', 'weekly', 'monthly']
+const REPEAT_LABEL_KEYS = { daily: 'repeatFreqDaily', weekly: 'repeatFreqWeekly', monthly: 'repeatFreqMonthly' }
 
 const EMPTY = { title: '', date: '', startDate: '', endDate: '', multiDay: false, color: '#6366f1', note: '', startTime: '', endTime: '', syncToGoogle: false, recurrence: null }
 
@@ -237,137 +241,112 @@ export function EventForm({ open, onOpenChange, event, semesterId, defaultDate, 
     setShareOpen(true)
   }
 
+  const timeDisplay = form.startTime ? [form.startTime, form.endTime].filter(Boolean).join(' – ') : t.eventAllDay
+  const startLabel = form.multiDay ? t.eventStartTimeFirstDay : t.eventStartTime
+  const endLabel = form.multiDay ? t.eventEndTimeLastDay : t.eventEndTime
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{event ? t.editEvent : t.newEvent}</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-3"
+        <div className="grid gap-4"
           onKeyDown={e => { if (valid && isSubmitEnter(e)) { e.preventDefault(); submit() } }}>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t.eventTitle}</Label>
-            <div className="relative">
-              <Input autoFocus value={rawTitle} onChange={handleTitleChange}
-                onBlur={handleTitleBlur}
-                className={speechSupported ? 'pr-9' : undefined} />
-              {speechSupported && (
-                <Button type="button" variant="ghost" size="icon-sm"
-                  className={`absolute right-0.5 top-0.5 ${isListening ? 'text-primary' : 'text-muted-foreground'}`}
-                  aria-label={isListening ? t.voiceInputStopAria : t.voiceInputAria}
-                  onClick={() => (isListening ? stopListening() : startListening())}>
-                  <Mic className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
+          <div className="flex items-center gap-2 border-b border-border transition-colors focus-within:border-primary">
+            <input autoFocus value={rawTitle} onChange={handleTitleChange} onBlur={handleTitleBlur}
+              placeholder={t.eventTitle} aria-label={t.eventTitle} data-own-focus=""
+              className="min-w-0 flex-1 bg-transparent pt-2 pb-3 text-xl font-semibold tracking-tight outline-none placeholder:font-medium placeholder:text-ink-subtle md:text-[22px]" />
+            {speechSupported && (
+              <Button type="button" variant="ghost" size="icon"
+                className={isListening ? 'text-primary' : 'text-muted-foreground'}
+                aria-label={isListening ? t.voiceInputStopAria : t.voiceInputAria}
+                onClick={() => (isListening ? stopListening() : startListening())}>
+                <Mic className="h-4 w-4" />
+              </Button>
+            )}
           </div>
-          <div className="flex items-center justify-between">
-            <Label>{t.eventMultiDay}</Label>
-            <Switch checked={form.multiDay} onCheckedChange={v => set({ multiDay: v })} />
-          </div>
-          {form.multiDay ? (
-            <div className="flex gap-2">
-              <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                <Label>{t.eventDate}</Label>
-                <Input type="date" value={form.startDate} onChange={e => set({ startDate: e.target.value })} />
+
+          <div className="grid grid-cols-2 gap-2">
+            {form.multiDay ? (
+              <>
+                <DateChip icon={CalendarDays} value={form.startDate} display={formatDueDate(form.startDate)}
+                  placeholder={t.eventDate} clearLabel={t.remove} onChange={e => set({ startDate: e.target.value })} />
+                <DateChip icon={CalendarRange} value={form.endDate} display={formatDueDate(form.endDate)}
+                  placeholder={t.eventRange} clearLabel={t.remove} onChange={e => set({ endDate: e.target.value })} />
+              </>
+            ) : (
+              <DateChip icon={CalendarDays} value={form.date} display={formatDueDate(form.date)}
+                placeholder={t.eventDate} clearLabel={t.remove} onChange={handleDateChange} />
+            )}
+            <PopoverChip icon={Clock} label={`${startLabel} · ${endLabel}`} display={timeDisplay}>
+              <div className="grid gap-1.5">
+                <Label>{startLabel}</Label>
+                <Input type="time" value={form.startTime} onChange={handleStartTimeChange} />
               </div>
-              <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                <Label>{t.eventRange}</Label>
-                <Input type="date" value={form.endDate} min={form.startDate} onChange={e => set({ endDate: e.target.value })} />
+              <div className="grid gap-1.5">
+                <Label>{endLabel}</Label>
+                <Input type="time" value={form.endTime} min={form.multiDay ? undefined : form.startTime}
+                  disabled={!form.startTime} onChange={handleEndTimeChange} />
               </div>
+            </PopoverChip>
+            <ToggleChip icon={CalendarRange} on={form.multiDay} onToggle={() => set({ multiDay: !form.multiDay })}>
+              {t.eventMultiDay}
+            </ToggleChip>
+            {!form.multiDay && (
+              <ToggleChip icon={Repeat} on={Boolean(form.recurrence)} onToggle={handleRepeatToggle}>
+                {form.recurrence ? t[REPEAT_LABEL_KEYS[form.recurrence.freq]] : t.repeat}
+              </ToggleChip>
+            )}
+            <div className="flex h-10 min-w-0 items-center gap-2 rounded-full border border-border pl-1.5 pr-3 text-sm font-medium">
+              <ClassColorDot color={form.color} onChange={c => set({ color: c })} compact />
+              <span className="truncate">{t.eventColor}</span>
             </div>
-          ) : (
-            <>
-              <div className="flex flex-col gap-1.5">
-                <Label>{t.eventDate}</Label>
-                <Input type="date" value={form.date} onChange={handleDateChange} />
-              </div>
+            {googleCalendarEnabled && (
+              <ToggleChip icon={RefreshCw} on={form.syncToGoogle} label={t.eventSyncToGoogleDesc}
+                onToggle={() => set({ syncToGoogle: !form.syncToGoogle })}>
+                {t.eventSyncToGoogle}
+              </ToggleChip>
+            )}
+          </div>
 
-              <button type="button" onClick={handleRepeatToggle}
-                className="w-full rounded-lg border border-border bg-secondary/30 px-3 py-2.5 text-left transition-colors hover:bg-secondary/50">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="text-sm text-foreground">{t.repeat}</span>
-                  <span className="text-muted-foreground">
-                    {form.recurrence
-                      ? <CircleCheck className="h-4 w-4 text-primary" />
-                      : <Circle className="h-4 w-4" />}
-                  </span>
-                </span>
-              </button>
-
-              {form.recurrence && (
-                <div className="grid grid-cols-2 gap-3 p-3 mt-1.5 rounded-lg border border-border/50 bg-secondary/20">
-                  <div className="min-w-0 space-y-1.5">
-                    <Label>{t.repeatFreqLabel}</Label>
-                    <Select value={form.recurrence.freq} onValueChange={v => handleRecurrenceChange({ freq: v })}>
-                      <SelectTrigger className="w-full bg-background">
-                        <span>{{ daily: t.repeatFreqDaily, weekly: t.repeatFreqWeekly, monthly: t.repeatFreqMonthly }[form.recurrence.freq]}</span>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="daily">{t.repeatFreqDaily}</SelectItem>
-                        <SelectItem value="weekly">{t.repeatFreqWeekly}</SelectItem>
-                        <SelectItem value="monthly">{t.repeatFreqMonthly}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="min-w-0 space-y-1.5">
-                    <Label>{t.repeatEvery(form.recurrence.freq)}</Label>
-                    <Input type="number" min="1" value={localInterval}
-                      onChange={e => setLocalInterval(e.target.value)}
-                      onBlur={handleIntervalBlur}
-                      className="bg-background" />
-                  </div>
-                  <div className="col-span-2 min-w-0 space-y-1.5">
-                    <Label>{t.repeatUntil}</Label>
-                    <Input type="date" value={form.recurrence.until ?? ''}
-                      onChange={e => handleRecurrenceChange({ until: e.target.value || null })}
-                      className="bg-background" />
-                  </div>
+          {!form.multiDay && form.recurrence && (
+            <div className="ml-1 grid gap-3 border-l-2 border-border pb-1 pl-4">
+              <Segmented label={t.repeatFreqLabel} value={form.recurrence.freq}
+                onChange={freq => handleRecurrenceChange({ freq })}
+                options={REPEAT_FREQS.map(freq => ({ value: freq, label: t[REPEAT_LABEL_KEYS[freq]] }))} />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="min-w-0 space-y-1.5">
+                  <Label>{t.repeatEvery(form.recurrence.freq)}</Label>
+                  <Input type="number" min="1" value={localInterval}
+                    onChange={e => setLocalInterval(e.target.value)} onBlur={handleIntervalBlur} />
                 </div>
-              )}
-            </>
-          )}
-          <div className="flex gap-2">
-            <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-              <Label>{form.multiDay ? t.eventStartTimeFirstDay : t.eventStartTime}</Label>
-              <Input type="time" value={form.startTime} onChange={handleStartTimeChange} />
-            </div>
-            <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-              <Label>{form.multiDay ? t.eventEndTimeLastDay : t.eventEndTime}</Label>
-              <Input type="time" value={form.endTime} min={form.multiDay ? undefined : form.startTime}
-                onChange={handleEndTimeChange} />
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t.eventColor}</Label>
-            <ClassColorDot color={form.color} onChange={c => set({ color: c })} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{t.eventNote}</Label>
-            <Input value={form.note} placeholder={t.eventNotePlaceholder} onChange={e => set({ note: e.target.value })} />
-          </div>
-          {googleCalendarEnabled && (
-            <div className="flex items-center justify-between">
-              <div>
-                <Label>{t.eventSyncToGoogle}</Label>
-                <p className="text-xs text-muted-foreground">{t.eventSyncToGoogleDesc}</p>
+                <div className="min-w-0 space-y-1.5">
+                  <Label>{t.repeatUntil}</Label>
+                  <Input type="date" value={form.recurrence.until ?? ''}
+                    onChange={e => handleRecurrenceChange({ until: e.target.value || null })} />
+                </div>
               </div>
-              <Switch checked={form.syncToGoogle} onCheckedChange={v => set({ syncToGoogle: v })} />
             </div>
           )}
+
+          <textarea value={form.note} placeholder={t.eventNotePlaceholder} aria-label={t.eventNote} rows={2}
+            onChange={e => set({ note: e.target.value })}
+            className="min-h-16 w-full resize-none rounded-2xl bg-secondary/60 px-3.5 py-2.5 text-sm outline-none placeholder:text-ink-subtle focus-visible:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+            data-own-focus="" />
         </div>
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           {event && (
-            <Button variant="outline" className="text-destructive border-destructive/30 hover:bg-destructive/10 sm:mr-auto" onClick={remove}>
-              {t.delete}
+            <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive sm:mr-auto" onClick={remove}>
+              <Trash2 className="h-4 w-4" /> {t.delete}
             </Button>
           )}
           {event && !isShared && teams.length > 0 && (
-            <Button variant="outline" className="gap-1.5" onClick={openShare}>
-              <Share2 className="h-3.5 w-3.5" /> {t.collabShare}
+            <Button variant="ghost" className="gap-1.5" onClick={openShare}>
+              <Share2 className="h-4 w-4" /> {t.collabShare}
             </Button>
           )}
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{t.cancel}</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>{t.cancel}</Button>
           <Button disabled={!valid} onClick={submit}>{t.save}</Button>
         </DialogFooter>
       </DialogContent>
