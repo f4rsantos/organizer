@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import { useStore } from '@/store/useStore'
 import { readableTextColor } from '@/lib/calendar/contrast'
+import { isDarkTheme, playThemeReveal, revealCircle } from '@/lib/motion/themeReveal'
+import { morphView } from '@/lib/viewMorph'
 
 const THEME_ORDER = ['light', 'dark', 'system']
 
@@ -11,6 +14,7 @@ function getSystemPrefersDark() {
 const HIGH_CONTRAST_RATIO = 7
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 const CONTRAST_QUERY = '(prefers-contrast: more)'
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 function wantsHighContrast(contrast) {
   if (contrast === 'more') return true
@@ -112,10 +116,7 @@ export function useTheme() {
     const root = document.documentElement
 
     const applyTheme = () => {
-      const resolved = theme === 'system'
-        ? (getSystemPrefersDark() ? 'dark' : 'light')
-        : theme
-      const isDark = resolved === 'dark'
+      const isDark = isDarkTheme(theme, getSystemPrefersDark())
       const isHighContrast = wantsHighContrast(contrast)
       root.classList.toggle('dark', isDark)
       root.classList.toggle('hc', isHighContrast)
@@ -200,10 +201,21 @@ export function useTheme() {
     return () => queries.forEach(media => media.removeEventListener('change', applyTheme))
   }, [theme, contrast, serifHeadings, customAccent, themeBgColor, themeHighlightColor, themeDoneColor])
 
-  const toggle = () => {
+  const toggle = event => {
     const current = THEME_ORDER.includes(theme) ? theme : 'system'
     const currentIndex = THEME_ORDER.indexOf(current)
-    setTheme(THEME_ORDER[(currentIndex + 1) % THEME_ORDER.length])
+    const next = THEME_ORDER[(currentIndex + 1) % THEME_ORDER.length]
+    const prefersDark = getSystemPrefersDark()
+    if (isDarkTheme(next, prefersDark) === isDarkTheme(current, prefersDark)) {
+      setTheme(next)
+      return
+    }
+    playThemeReveal({
+      root: document.documentElement,
+      circle: revealCircle(event.currentTarget.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight }),
+      morph: update => morphView(update, { doc: document, reducedMotion: window.matchMedia(REDUCED_MOTION_QUERY).matches }),
+      update: () => flushSync(() => setTheme(next)),
+    })
   }
 
   return { theme, toggle }
