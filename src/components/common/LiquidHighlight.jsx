@@ -44,5 +44,9 @@ export function LiquidHighlight({ selector, activeKey, className }) {
     return () => observer.disconnect()
   }, [selector, activeKey])
 
-  return <span ref={dropRef} aria-hidden="true" className={cn('pointer-events-none absolute bg-accent motion-reduce:transition-none!', className)} />
+  return (
+    <span ref={dropRef} aria-hidden="true" className="pointer-events-none absolute motion-reduce:transition-none!">
+      <span className={cn('absolute inset-0 bg-accent transition-opacity duration-(--dur-spring) ease-(--spring) motion-reduce:transition-none', className)} />
+    </span>
+  )
 }

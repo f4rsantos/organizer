@@ -322,7 +322,7 @@ export function CalendarTab() {
                 openNewEvent(format(day, 'yyyy-MM-dd'), startTime, endTime, endDay ? format(endDay, 'yyyy-MM-dd') : null)} />
           )
           return (
-            <YearView year={pageAnchor.getFullYear()} tasks={tasks} holidays={holidays} events={events}
+            <YearView month={pageAnchor} tasks={tasks} holidays={holidays} events={events}
               onOpenMonth={openMonth} onOpenDay={openDay} semStart={semStart} semEnd={semEnd} />
           )
         }}

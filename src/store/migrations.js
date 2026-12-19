@@ -14,7 +14,7 @@ export const CURRENT_VERSION = 10
 export const FREE_BOARD_ID = '__free__'
 export const NAV_ADD_ID = '__add__'
 export const DEFAULT_TAB_ORDER = ['tasks', 'kanban', 'grades', 'calendar', 'focus', 'settings']
-export const APP_TAB_IDS = ['notes', 'eisenhower', 'habits', 'today', 'classesPanel', 'weeklyReview', 'aiAssistant']
+export const APP_TAB_IDS = ['notes', 'eisenhower', 'habits', 'today', 'classesPanel', 'weeklyReview', 'quietMode', 'aiAssistant']
 export const NAV_VISIBILITY_MODES = ['both', 'none', 'desktop', 'mobile']
 export const STANDBY_PANES = ['wheel', 'wheel-time', 'calendar', 'focus', 'kanban', 'tasks-by-category']
 

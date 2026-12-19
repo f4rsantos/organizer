@@ -24,10 +24,7 @@ export function ClassSection({ cls, tasks, ratio }) {
   const [completedOpen, setCompletedOpen] = useState(false)
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-card">
-      <span aria-hidden="true" style={{ backgroundColor: cls.color }}
-        className={cn('absolute inset-y-0 left-0 w-[3px] transition-[scale,opacity] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none',
-          open ? 'scale-y-100 opacity-100' : 'scale-y-0 opacity-0')} />
+    <section className="overflow-hidden rounded-3xl bg-card">
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="flex min-h-14 w-full items-center gap-3 px-5 py-3 text-left">
         <div className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />

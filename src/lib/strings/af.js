@@ -1135,6 +1135,7 @@ export const af = {
     dayDueTitle: 'Moet in',
     quietMode: 'Stil modus',
     quietModeDesc: 'Versteek alles behalwe die fokuswiel en jou volgende drie take.',
+    quietModeKeywords: ['stil', 'fokus', 'afleiding', 'kalm', 'zen'],
     quietLeave: 'Verlaat stil modus',
     quietNextUp: 'Volgende vandag',
     quietAllDone: 'Niks oor vir vandag nie',

@@ -34,7 +34,6 @@ export const SETTINGS_INDEX = [
   { id: 'themeColor', section: 'general', labelKey: 'themeColor', descKey: 'themeColorDesc', keywords: ['theme', 'colour', 'color', 'accent', 'appearance', 'dark', 'light'] },
   { id: 'contrast', section: 'general', labelKey: 'contrastLabel', descKey: 'contrastDesc', keywords: ['contrast', 'accessibility', 'readable', 'vision', 'outline'] },
   { id: 'serifHeadings', section: 'general', labelKey: 'headingFontLabel', descKey: 'headingFontDesc', keywords: ['font', 'title', 'heading', 'serif', 'typeface'] },
-  { id: 'quietMode', section: 'general', labelKey: 'quietMode', descKey: 'quietModeDesc', keywords: ['quiet', 'focus', 'distraction', 'calm', 'zen'] },
   { id: 'defaultTab', section: 'general', labelKey: 'defaultTabLabel', descKey: 'defaultTabDesc', keywords: ['default', 'start', 'open', 'tab', 'screen', 'launch'] },
   { id: 'workMode', section: 'general', labelKey: 'workModeLabel', descKey: 'workModeDesc', keywords: ['work', 'job', 'groups', 'office'] },
   { id: 'semesterMode', section: 'general', labelKey: 'semesterModeLabel', descKey: 'semesterModeDesc', keywords: ['semester', 'weeks', 'no semester'] },

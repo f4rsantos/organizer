@@ -76,8 +76,6 @@ export function GeneralSettings() {
         ]} />
       <SettingToggle label={t.headingFontLabel} desc={t.headingFontDesc} checked={settings.serifHeadings !== false}
         onChange={v => updateSettings({ serifHeadings: v })} />
-      <SettingToggle label={t.quietMode} desc={t.quietModeDesc} checked={settings.quietMode === true}
-        onChange={v => updateSettings({ quietMode: v })} />
       <SettingSelect label={t.defaultTabLabel} desc={t.defaultTabDesc} value={defaultTab}
         onChange={v => updateSettings({ defaultTab: v })} options={defaultTabOptions} />
       <SettingToggle label={t.speechInputLabel} desc={t.speechInputDesc} checked={speechInputEnabled}

@@ -51,15 +51,14 @@ function QuietTasks({ t }) {
   )
 }
 
-export function QuietScreen() {
+export function QuietScreen({ onLeave }) {
   const t = useStrings(useStore(s => s.lang ?? 'en'))
-  const updateSettings = useStore(s => s.updateSettings)
   return (
     <div className="h-full overflow-y-auto p-safe animate-in fade-in duration-(--dur-liquid) motion-reduce:animate-none">
       <div className="flex min-h-full flex-col gap-6 p-4 md:p-8">
         <header className="flex items-center justify-between">
           <h1 className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Moon className="h-4 w-4" />{t.quietMode}</h1>
-          <Button variant="ghost" size="icon" title={t.quietLeave} aria-label={t.quietLeave} onClick={() => updateSettings({ quietMode: false })}>
+          <Button variant="ghost" size="icon" title={t.quietLeave} aria-label={t.quietLeave} onClick={onLeave}>
             <LogOut className="h-4 w-4" />
           </Button>
         </header>

@@ -10,9 +10,10 @@ import { aiAssistantApp } from './aiAssistant'
 import { breakActivityApp } from './breakActivity'
 import { classesPanelApp } from './classesPanel'
 import { todayApp } from './today'
+import { quietModeApp } from './quietMode'
 import { weeklyReviewApp } from './weeklyReview'
 
-export const APP_PLUGINS = [todayApp, notesApp, standbyApp, eiCalendarApp, eisenhowerApp, googleCalendarApp, habitsApp, quickActionApp, pomodoroApp, breakActivityApp, classesPanelApp, weeklyReviewApp, aiAssistantApp]
+export const APP_PLUGINS = [todayApp, notesApp, standbyApp, eiCalendarApp, eisenhowerApp, googleCalendarApp, habitsApp, quickActionApp, pomodoroApp, breakActivityApp, classesPanelApp, weeklyReviewApp, quietModeApp, aiAssistantApp]
 
 export const ONBOARDING_APP_IDS = ['notes', 'standby', 'eiCalendar', 'eisenhower', 'habits', 'quickAction', 'pomodoro', 'breakActivity']
 

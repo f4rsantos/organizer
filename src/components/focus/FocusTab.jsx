@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PageHeading } from '@/components/common/PageHeading'
-import { Moon, SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
 import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
@@ -15,7 +15,6 @@ import { cn } from '@/lib/utils'
 import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function FocusTab() {
-  const updateSettings = useStore(s => s.updateSettings)
   const updateFocusSettings = useStore(s => s.updateFocusSettings)
   const [showSettings, setShowSettings] = useState(false)
   const isDesktop = useIsDesktopLayout()
@@ -46,9 +45,6 @@ export function FocusTab() {
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 md:px-8 md:pt-10">
         <PageHeading title={t.focus} />
-        <Button variant="ghost" size="icon" title={t.quietMode} aria-label={t.quietMode} onClick={() => updateSettings({ quietMode: true })}>
-          <Moon className="h-4 w-4" />
-        </Button>
         <HeaderBell />
       </div>
       <div className="flex flex-1 flex-col md:flex-row md:px-8 md:pb-8">

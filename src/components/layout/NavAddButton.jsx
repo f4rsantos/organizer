@@ -13,7 +13,7 @@ import { matchesShortcut } from '@/lib/shortcuts'
 import { ADD_ACTION_LABEL_KEYS, addPickerActionIds } from '@/lib/navAddActions'
 import { onNativeTabSelected } from '@/lib/nativeChrome'
 import { ADD_ID } from './useNavTabs'
-import { SIDE_ITEM_CLASS, SIDE_LABEL_CLASS } from './sideNavClasses'
+import { SIDE_ICON_CLASS, SIDE_ITEM_CLASS, SIDE_LABEL_CLASS } from './sideNavClasses'
 
 const ACTION_ICONS = {
   task: CheckSquare,
@@ -81,8 +81,8 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
     variant === 'native' ? null
     : isSidebar ? (
       <button type="button" onClick={onClick} title={variant === 'sidebar-collapsed' ? label : undefined}
-        className={cn(SIDE_ITEM_CLASS, 'w-full text-primary hover:bg-card')}>
-        {(showIcon || variant === 'sidebar-collapsed') && <Plus strokeWidth={1.75} className="h-5 w-5 shrink-0" />}
+        className={cn(SIDE_ITEM_CLASS, 'w-full text-primary hover:bg-card group-data-[open=false]/sidebar:bg-transparent')}>
+        {(showIcon || variant === 'sidebar-collapsed') && <Plus strokeWidth={1.75} className={SIDE_ICON_CLASS} />}
         <span className={SIDE_LABEL_CLASS}>{label}</span>
       </button>
     ) : variant === 'menu' ? (

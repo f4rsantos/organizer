@@ -1050,6 +1050,7 @@ export const cs = {
     dayDueTitle: 'K odevzdání',
     quietMode: 'Tichý režim',
     quietModeDesc: 'Skryje vše kromě kolečka soustředění a tvých tří nejbližších úkolů.',
+    quietModeKeywords: ['tichý', 'soustředění', 'rozptýlení', 'klid', 'zen'],
     quietLeave: 'Opustit tichý režim',
     quietNextUp: 'Dnes následuje',
     quietAllDone: 'Na dnešek už nic nezbývá',

@@ -23,7 +23,6 @@ import { SettingsTab } from '@/components/settings/SettingsTab'
 import { getAppTabs, getAppById } from '@/apps/registry'
 import { StorageWarningModal } from '@/components/common/StorageWarningModal'
 import { useTheme } from '@/hooks/useTheme'
-import { QuietScreen } from '@/components/quiet/QuietScreen'
 import { DaySweepHost } from '@/components/sweep/DaySweepHost'
 import { useStandby } from '@/hooks/useStandby'
 import { useWidgetSync } from '@/hooks/useWidgetSync'
@@ -66,6 +65,11 @@ function enabledPluginTabIds(state) {
     .filter(pt => !CORE_TABS.includes(pt.id))
     .filter(pt => getAppById(pt.id)?.isEnabled(state))
     .map(pt => pt.id)
+}
+
+function fullscreenAppFor(activeTab, tabs) {
+  if (!tabs.includes(activeTab)) return null
+  return getAppTabs().find(tab => tab.id === activeTab && tab.fullscreen)?.component ?? null
 }
 
 function hasNewerVersionWarning() {
@@ -165,7 +169,6 @@ export default function App() {
   useWidgetSync()
   useLiveActivities()
   const standbyActive = useStandby()
-  const quietMode = useStore(s => s.settings?.quietMode === true)
   const onboardingDone = useStore(s => s.onboardingDone)
   const completeOnboarding = useStore(s => s.completeOnboarding)
   const pluginTabsKey = useStore(s => enabledPluginTabIds(s).join(','))
@@ -183,10 +186,13 @@ export default function App() {
     const remembered = readLastTab()
     return known.includes(remembered) ? remembered : 'tasks'
   })
+  const FullscreenApp = fullscreenAppFor(activeTab, tabs)
+  const returnTab = useRef('tasks')
   useEffect(() => {
     writeLastTab(activeTab)
     useStore.getState().setCurrentTab(activeTab)
-  }, [activeTab])
+    if (!FullscreenApp) returnTab.current = activeTab
+  }, [activeTab, FullscreenApp])
 
   // State loads from IndexedDB after the first render, so the tab chosen by the
   // initializer predates defaultTab being known. Resolve it once on hydration.
@@ -338,7 +344,7 @@ export default function App() {
 
   if (standbyActive) return <AppShell><StandbyOverlay /></AppShell>
 
-  if (quietMode) return <AppShell><QuietScreen /><NotificationsHost /></AppShell>
+  if (FullscreenApp) return <AppShell><FullscreenApp onLeave={() => setActiveTab(returnTab.current)} /><NotificationsHost /></AppShell>
 
   const contentPadding = nativeTabBarActive ? `native-tab-bar-${nativeTabBarPlacement}`
     : mobileSide ? 'pb-0'
@@ -351,6 +357,7 @@ export default function App() {
         <div className={cn('relative min-w-0 flex-1 overflow-hidden md:pb-0', safeTop && 'native-safe-top', contentPadding)}>
           {tabs.map(tab => {
             const pluginTab = getAppTabs().find(pt => pt.id === tab)
+            if (pluginTab?.fullscreen) return null
             const PluginComp = pluginTab?.component
             return (
               <TabPanel key={tab} id={tab} activeTab={activeTab}>

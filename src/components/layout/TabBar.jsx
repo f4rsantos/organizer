@@ -11,7 +11,7 @@ import { useNavTabs } from './useNavTabs'
 import { useLiquidLens } from './useLiquidLens'
 import { useScrollShrink } from './useScrollShrink'
 import { NavAddButton } from './NavAddButton'
-import { SIDE_ITEM_CLASS, SIDE_LABEL_CLASS } from './sideNavClasses'
+import { SIDE_ICON_CLASS, SIDE_IDLE_CLASS, SIDE_ITEM_CLASS, SIDE_LABEL_CLASS } from './sideNavClasses'
 import { LiquidHighlight } from '@/components/common/LiquidHighlight'
 import { useNotificationBell } from '@/hooks/useNotificationBell'
 import { ConnectedNotificationBell } from '@/components/notifications/ConnectedNotificationBell'
@@ -72,8 +72,8 @@ function FolderMenu({ folder, activeTab, onTabChange, orientation, labelMode }) 
     orientation !== 'bottom' ? (
       <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}
         title={orientation === 'collapsed' ? folder.label : undefined}
-        className={cn(SIDE_ITEM_CLASS, 'w-full', holdsActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-card hover:text-foreground')}>
-        {(showIcon || orientation === 'collapsed') && <Icon strokeWidth={1.75} className="h-5 w-5 shrink-0" />}
+        className={cn(SIDE_ITEM_CLASS, 'w-full', holdsActive ? 'bg-accent text-accent-foreground group-data-[open=false]/sidebar:bg-transparent group-data-[open=false]/sidebar:text-primary' : SIDE_IDLE_CLASS)}>
+        {(showIcon || orientation === 'collapsed') && <Icon strokeWidth={1.75} className={SIDE_ICON_CLASS} />}
         <span className={SIDE_LABEL_CLASS}>{folder.label}</span>
       </button>
     ) : (
@@ -194,9 +194,9 @@ function SideNavButton({ item, active, showIcon, collapsed, onSelect, className 
   return (
     <button type="button" onClick={() => onSelect(item.id)} aria-current={active ? 'page' : undefined}
       title={collapsed ? item.label : undefined}
-      className={cn(SIDE_ITEM_CLASS, active ? 'text-accent-foreground' : 'text-muted-foreground hover:bg-card hover:text-foreground', className)}>
+      className={cn(SIDE_ITEM_CLASS, active ? 'text-accent-foreground group-data-[open=false]/sidebar:text-primary' : SIDE_IDLE_CLASS, className)}>
       {(showIcon || collapsed) && <item.icon strokeWidth={1.75}
-        className={cn('h-5 w-5 shrink-0 transition-transform duration-(--dur-spring) ease-(--spring-liquid) group-active/side:scale-90', active && 'scale-110')} />}
+        className={cn(SIDE_ICON_CLASS, 'group-active/side:scale-90', active && 'scale-110')} />}
       <span className={SIDE_LABEL_CLASS}>{item.label}</span>
     </button>
   )
@@ -208,17 +208,17 @@ function SideBarHeader({ t, canToggle, onToggle }) {
       <p className={cn(SIDE_LABEL_CLASS, 'px-3 font-heading text-xl font-semibold tracking-tight')}>{t.appName}</p>
       {canToggle && (
         <button type="button" onClick={onToggle} aria-label={t.toggleNavigation} title={t.toggleNavigation}
-          className="absolute right-0 grid h-10 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground">
-          <PanelLeft strokeWidth={1.75} className="h-5 w-5" />
+          className="absolute right-0 grid h-10 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground group-data-[open=false]/sidebar:bg-transparent group-data-[open=false]/sidebar:not-hover:text-muted-foreground/40">
+          <PanelLeft strokeWidth={1.75} className={SIDE_ICON_CLASS} />
         </button>
       )}
     </div>
   )
 }
 
-function sideBarWidth(open, mobileSide) {
-  if (open) return 'w-58'
-  return mobileSide ? 'w-15' : 'w-17'
+function sideBarSize(open, mobileSide) {
+  if (mobileSide) return open ? 'w-58 pl-safe pr-2' : 'w-[calc(2.75rem+env(safe-area-inset-left,0px))] pl-safe'
+  return open ? 'w-58 px-3 shadow-[inset_-1px_0_0_var(--border)]' : 'w-11 px-0'
 }
 
 export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = false }) {
@@ -236,10 +236,10 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
 
   return (
     <nav aria-label={t.appName} data-open={expanded}
-      className={cn('group/sidebar relative z-30 shrink-0 flex-col gap-1 pt-8 pb-3 shadow-[inset_-1px_0_0_var(--border)] transition-[width] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none',
-        mobileSide ? 'flex px-2 pt-safe pb-safe pl-safe' : 'hidden px-3 md:flex',
-        sideBarWidth(expanded, mobileSide))}>
-      <LiquidHighlight selector='[aria-current="page"]' activeKey={`${activeTab}:${labelMode}`} className="rounded-2xl" />
+      className={cn('group/sidebar relative z-30 shrink-0 flex-col gap-1 pt-8 pb-3 transition-[width,padding,box-shadow] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none',
+        mobileSide ? 'flex pt-safe pb-safe' : 'hidden md:flex',
+        sideBarSize(expanded, mobileSide))}>
+      <LiquidHighlight selector='[aria-current="page"]' activeKey={`${activeTab}:${labelMode}`} className="rounded-2xl group-data-[open=false]/sidebar:opacity-0" />
       <SideBarHeader t={t} canToggle={!isIconsOnly} onToggle={onToggle} />
       {mainItems.map(item => {
         if (item.isFolder) return <FolderMenu key={item.id} folder={item} activeTab={activeTab} onTabChange={onTabChange} orientation={orientation} labelMode={labelMode} />
@@ -253,7 +253,7 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
           className={showsBell ? 'mr-11 group-data-[open=false]/sidebar:mr-0 group-data-[open=false]/sidebar:mb-11' : undefined} />
       )}
       {showsBell && (
-        <div className="absolute right-3 bottom-3 grid h-10 w-10 place-items-center">
+        <div className="absolute right-3 bottom-3 grid h-10 w-10 place-items-center group-data-[open=false]/sidebar:right-0.5">
           <ConnectedNotificationBell />
         </div>
       )}
