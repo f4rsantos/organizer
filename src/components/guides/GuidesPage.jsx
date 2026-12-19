@@ -44,7 +44,7 @@ function GuideIndex({ sections, g, onOpen }) {
     <div className="grid gap-6">
       {sections.map(section => (
         <section key={section.id} className="grid gap-2">
-          <h2 className="px-1 text-base font-semibold">{g.sections[section.id]}</h2>
+          <h2 className="px-1 font-heading text-base font-semibold">{g.sections[section.id]}</h2>
           <div className="divide-y divide-border overflow-hidden rounded-3xl bg-card">
             {section.entries.map(id => {
               const Icon = GUIDE_ICONS[id] ?? Settings
@@ -132,7 +132,7 @@ function GuideArticle({ id, g, t, sceneProps, onOpen }) {
       )}
       <div className="grid gap-1">
         <p className={OVERLINE}>{g.sections[sectionOf(id)]}</p>
-        <h2 className="text-2xl font-semibold tracking-tight">{entry.title}</h2>
+        <h2 className="font-heading text-2xl font-semibold tracking-tight">{entry.title}</h2>
         <p className="text-base text-muted-foreground">{entry.summary}</p>
       </div>
       <div className="grid max-w-[62ch] gap-4">
@@ -176,7 +176,7 @@ export function GuidesPage({ onClose }) {
           </Button>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{g.title}</h1>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">{g.title}</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">{g.subtitle}</p>
         </div>
         <Button variant="ghost" size="icon" className="rounded-full" aria-label={g.close} onClick={onClose}>

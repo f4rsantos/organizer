@@ -123,7 +123,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: `${BASE_PATH}index.html`,
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json}'],
         globIgnores: ['**/tesseract*', '**/*.traineddata*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,

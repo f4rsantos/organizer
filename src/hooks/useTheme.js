@@ -1,10 +1,20 @@
 import { useEffect } from 'react'
 import { useStore } from '@/store/useStore'
+import { readableTextColor } from '@/lib/calendar/contrast'
 
 const THEME_ORDER = ['light', 'dark', 'system']
 
 function getSystemPrefersDark() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  return typeof window !== 'undefined' && window.matchMedia(DARK_QUERY).matches
+}
+
+const HIGH_CONTRAST_RATIO = 7
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+const CONTRAST_QUERY = '(prefers-contrast: more)'
+
+function wantsHighContrast(contrast) {
+  if (contrast === 'more') return true
+  return contrast !== 'normal' && window.matchMedia(CONTRAST_QUERY).matches
 }
 
 function hexToRgb(hex) {
@@ -89,7 +99,9 @@ function syncThemeColorMeta(root) {
 export function useTheme() {
   const theme = useStore(s => s.theme)
   const setTheme = useStore(s => s.setTheme)
-  const themeFontColor = useStore(s => s.settings?.themeFontColor)
+  const customAccent = useStore(s => s.settings?.themeFontColor)
+  const contrast = useStore(s => s.settings?.contrast ?? 'system')
+  const serifHeadings = useStore(s => s.settings?.serifHeadings !== false)
   const themeBgColor = useStore(s => s.settings?.themeBgColor)
   const themeHighlightColor = useStore(s => s.settings?.themeHighlightColor)
   const themeDoneColor = useStore(s => s.settings?.themeDoneColor)
@@ -104,7 +116,13 @@ export function useTheme() {
         ? (getSystemPrefersDark() ? 'dark' : 'light')
         : theme
       const isDark = resolved === 'dark'
+      const isHighContrast = wantsHighContrast(contrast)
       root.classList.toggle('dark', isDark)
+      root.classList.toggle('hc', isHighContrast)
+      root.classList.toggle('plain-headings', !serifHeadings)
+      const themeFontColor = customAccent && isHighContrast
+        ? readableTextColor(customAccent, { background: themeBgColor || (isDark ? '#000000' : '#ffffff'), minRatio: HIGH_CONTRAST_RATIO })
+        : customAccent
 
       if (themeFontColor) {
         const accentBg = mix(themeFontColor, isDark ? '#000000' : '#ffffff', isDark ? 0.75 : 0.85)
@@ -177,13 +195,10 @@ export function useTheme() {
 
     applyTheme()
 
-    if (theme !== 'system') return undefined
-
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => applyTheme()
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [theme, themeFontColor, themeBgColor, themeHighlightColor, themeDoneColor])
+    const queries = [DARK_QUERY, CONTRAST_QUERY].map(query => window.matchMedia(query))
+    queries.forEach(media => media.addEventListener('change', applyTheme))
+    return () => queries.forEach(media => media.removeEventListener('change', applyTheme))
+  }, [theme, contrast, serifHeadings, customAccent, themeBgColor, themeHighlightColor, themeDoneColor])
 
   const toggle = () => {
     const current = THEME_ORDER.includes(theme) ? theme : 'system'

@@ -15,7 +15,7 @@ export function OverlayPage({ title, subtitle, closeLabel, onClose, children }) 
       <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 pt-6 pb-12 md:px-8 md:pt-10">
         <header className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+            <h1 className="font-heading text-2xl font-semibold tracking-tight">{title}</h1>
             {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
           </div>
           <Button variant="ghost" size="icon" aria-label={closeLabel} onClick={onClose}>

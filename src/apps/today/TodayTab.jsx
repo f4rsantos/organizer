@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { useStore } from '@/store/useStore'
 import { cn } from '@/lib/utils'
 import { weatherCategory } from '@/lib/weather'
@@ -143,8 +144,7 @@ export function TodayTab() {
       <div className="relative mx-auto max-w-2xl space-y-6 px-4 pt-6 pb-28 md:px-6 md:pt-10">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
-            {greeting && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{longDate(t, today)}</p>}
-            <h1 className="text-2xl font-semibold tracking-tight">{greeting || longDate(t, today)}</h1>
+            <PageHeading overline={greeting ? longDate(t, today) : null} title={greeting || longDate(t, today)} />
             {motivation && <p className="text-sm italic text-muted-foreground">{motivation}</p>}
           </div>
           <div className="flex shrink-0 items-start gap-1">

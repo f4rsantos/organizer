@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRESET_COLORS } from '@/lib/constants'
+import { CLASS_COLORS } from '@/lib/constants'
 import { useStrings } from '@/lib/strings'
 import { useStore } from '@/store/useStore'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -19,14 +19,14 @@ function ColorSwatch({ color, size = 'h-6 w-6', title, onClick }) {
 function ColorPalette({ shown, onPick, onCustomInput, onCustomChange, onCustomBlur, t, singleRowOnWide = false }) {
   return (
     <div className={cn('flex gap-1.5 flex-wrap items-center max-w-[180px]', singleRowOnWide && 'md:max-w-none md:flex-nowrap')}>
-      {PRESET_COLORS.map(c => (
+      {CLASS_COLORS.map(c => (
         <button key={c} type="button" onClick={() => onPick(c)}
           className="h-6 w-6 rounded-full transition-transform hover:scale-110 shrink-0 touch-manipulation"
           style={{ backgroundColor: c, outline: shown === c ? `2px solid ${c}` : 'none', outlineOffset: 2 }}
         />
       ))}
       <span className="relative inline-flex h-6 w-6 shrink-0 rounded-full border-2 border-dashed border-border hover:border-primary transition-colors overflow-hidden touch-manipulation"
-        style={{ backgroundColor: PRESET_COLORS.includes(shown) ? 'transparent' : shown }}>
+        style={{ backgroundColor: CLASS_COLORS.includes(shown) ? 'transparent' : shown }}>
         <input type="color" value={shown} title={t.colourCustom}
           onInput={onCustomInput} onChange={onCustomChange} onBlur={onCustomBlur}
           className={PICKER_INPUT} />

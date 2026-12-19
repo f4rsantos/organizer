@@ -1,6 +1,9 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { LiquidHighlight } from '@/components/common/LiquidHighlight'
 import { cn } from '@/lib/utils'
 import { SectionIcon } from './SettingsSection'
+
+const SECTION_ENTER = 'animate-in fade-in-0 slide-in-from-bottom-3 duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:animate-none'
 
 function groupSections(sections) {
   const groups = []
@@ -12,8 +15,8 @@ function groupSections(sections) {
   return groups
 }
 
-function Overline({ children }) {
-  return <p className="px-3 pt-5 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground first:pt-0">{children}</p>
+function Overline({ isFirst, children }) {
+  return <p className={cn('px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground', !isFirst && 'pt-5')}>{children}</p>
 }
 
 function IndexRow({ section, onSelect }) {
@@ -31,8 +34,8 @@ function IndexRow({ section, onSelect }) {
 function SplitItem({ section, active, onSelect }) {
   return (
     <button type="button" onClick={() => onSelect(section.id)} aria-current={active ? 'true' : undefined}
-      className={cn('flex h-10 w-full items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium transition-colors',
-        active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-card hover:text-foreground')}>
+      className={cn('relative flex h-10 w-full items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium transition-[color,background-color,scale] duration-(--dur-snappy) ease-(--spring-snappy) active:scale-[0.98]',
+        active ? 'text-accent-foreground' : 'text-muted-foreground hover:bg-card hover:text-foreground')}>
       <SectionIcon section={section.id} className={active ? 'text-current' : undefined} />
       <span className="truncate">{section.label}</span>
     </button>
@@ -56,9 +59,10 @@ export function SettingsIndex({ sections, activeId, onSelect, onBack, isDesktop,
     return (
       <div className="grid grid-cols-[13rem_minmax(0,1fr)] items-start gap-8">
         <nav className="sticky top-0 grid gap-0.5">
-          {groups.map(group => (
+          <LiquidHighlight selector='[aria-current="true"]' activeKey={shown?.id} className="rounded-2xl" />
+          {groups.map((group, index) => (
             <div key={group.label} className="contents">
-              <Overline>{group.label}</Overline>
+              <Overline isFirst={index === 0}>{group.label}</Overline>
               {group.sections.map(section => (
                 <SplitItem key={section.id} section={section} active={section.id === shown?.id} onSelect={onSelect} />
               ))}
@@ -67,8 +71,8 @@ export function SettingsIndex({ sections, activeId, onSelect, onBack, isDesktop,
           <div className="pt-6">{footer}</div>
         </nav>
         {shown && (
-          <section className="grid min-w-0 gap-5">
-            <h2 className="text-xl font-semibold tracking-tight">{shown.label}</h2>
+          <section key={shown.id} className={cn('grid min-w-0 gap-5', SECTION_ENTER)}>
+            <h2 className="font-heading text-2xl font-semibold tracking-tight">{shown.label}</h2>
             <div className={cn('min-w-0', !shown.bare && 'rounded-3xl bg-card p-5')}><SectionDetail section={shown} /></div>
           </section>
         )}
@@ -78,12 +82,12 @@ export function SettingsIndex({ sections, activeId, onSelect, onBack, isDesktop,
 
   if (active) {
     return (
-      <section className="grid min-w-0 grid-cols-1 gap-4">
+      <section className={cn('grid min-w-0 grid-cols-1 gap-4', SECTION_ENTER)}>
         <button type="button" onClick={onBack}
           className="-ml-2 flex h-10 w-fit items-center gap-1 rounded-full pr-3 pl-1 text-sm font-medium text-muted-foreground hover:bg-card hover:text-foreground">
           <ChevronLeft className="h-5 w-5" /> {backLabel}
         </button>
-        <h2 className="text-xl font-semibold tracking-tight">{active.label}</h2>
+        <h2 className="font-heading text-2xl font-semibold tracking-tight">{active.label}</h2>
         <div className={cn('min-w-0', !active.bare && 'rounded-3xl bg-card p-5')}><SectionDetail section={active} /></div>
       </section>
     )

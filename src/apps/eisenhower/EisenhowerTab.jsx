@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors, closestCenter, useDroppable, useDraggable } from '@dnd-kit/core'
 import { Check, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
@@ -259,7 +260,7 @@ export function EisenhowerTab() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 pb-3 md:px-8 md:pt-10">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.eisenhower}</h1>
+        <PageHeading title={t.eisenhower} />
         <Button variant="outline" size="sm" className="rounded-full" disabled={!hasDoneTasks} onClick={() => setConfirmClear(true)}>
           <Check className="h-4 w-4" />{t.eisenhowerCleanDone}
         </Button>

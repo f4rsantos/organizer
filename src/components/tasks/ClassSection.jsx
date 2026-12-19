@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { SvgProgressWheel } from '@/components/common/SvgProgressWheel'
+import { Collapse } from '@/components/ui/collapse'
 import { TaskItem } from './TaskItem'
 import { splitCompletedTasks } from '@/lib/taskUtils'
 import { useTeamUserId } from '@/hooks/useTeamIdentity'
@@ -23,7 +24,10 @@ export function ClassSection({ cls, tasks, ratio }) {
   const [completedOpen, setCompletedOpen] = useState(false)
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-card">
+    <section className="relative overflow-hidden rounded-3xl bg-card">
+      <span aria-hidden="true" style={{ backgroundColor: cls.color }}
+        className={cn('absolute inset-y-0 left-0 w-[3px] transition-[scale,opacity] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none',
+          open ? 'scale-y-100 opacity-100' : 'scale-y-0 opacity-0')} />
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="flex min-h-14 w-full items-center gap-3 px-5 py-3 text-left">
         <div className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />
@@ -32,8 +36,7 @@ export function ClassSection({ cls, tasks, ratio }) {
         <SvgProgressWheel pct={ratio} size={28} strokeWidth={4} />
         <ChevronDown className={cn('h-4 w-4 text-ink-subtle transition-transform duration-(--dur-spring) ease-(--spring)', open && 'rotate-180')} />
       </button>
-      {open && (
-        <div className="grid gap-0.5 px-2 pb-2">
+      <Collapse open={open} className="grid gap-0.5 px-2 pb-2">
           {visible.length === 0 && (!hideCompleted || done === 0)
             ? <p className="px-3 py-3 text-sm text-muted-foreground">{t.noTasks}</p>
             : visible.map(task => <TaskItem key={task.id} task={task} />)
@@ -45,15 +48,12 @@ export function ClassSection({ cls, tasks, ratio }) {
                 <span className="flex-1 text-xs font-medium text-muted-foreground">{t.completedTasks(done)}</span>
                 <ChevronDown className={cn('h-3.5 w-3.5 text-ink-subtle transition-transform duration-(--dur-spring) ease-(--spring)', completedOpen && 'rotate-180')} />
               </button>
-              {completedOpen && (
-                <div className="grid gap-0.5">
-                  {completed.map(task => <TaskItem key={task.id} task={task} />)}
-                </div>
-              )}
+              <Collapse open={completedOpen} className="grid gap-0.5">
+                {completed.map(task => <TaskItem key={task.id} task={task} />)}
+              </Collapse>
             </div>
           )}
-        </div>
-      )}
+      </Collapse>
     </section>
   )
 }

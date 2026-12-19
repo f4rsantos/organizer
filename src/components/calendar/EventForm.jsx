@@ -7,6 +7,7 @@ import { ArrowRight, CalendarDays, CalendarRange, Clock, Mic, RefreshCw, Repeat,
 import { DateChip, PopoverChip, ToggleChip } from '@/components/tasks/TaskFormChips'
 import { Segmented } from '@/components/common/Segmented'
 import { formatDueDate } from '@/lib/dueDate'
+import { CLASS_COLORS } from '@/lib/constants'
 import { ClassColorDot } from '@/components/settings/ClassColorDot'
 import { ShareToTeamDialog } from '@/components/collab/ShareToTeamDialog'
 import { useCollabActions } from '@/hooks/useCollabActions'
@@ -22,7 +23,7 @@ import { format } from 'date-fns'
 const REPEAT_FREQS = ['daily', 'weekly', 'monthly']
 const REPEAT_LABEL_KEYS = { daily: 'repeatFreqDaily', weekly: 'repeatFreqWeekly', monthly: 'repeatFreqMonthly' }
 
-const EMPTY = { title: '', date: '', startDate: '', endDate: '', multiDay: false, color: '#6366f1', note: '', startTime: '', endTime: '', syncToGoogle: false, recurrence: null }
+const EMPTY = { title: '', date: '', startDate: '', endDate: '', multiDay: false, color: CLASS_COLORS[0], note: '', startTime: '', endTime: '', syncToGoogle: false, recurrence: null }
 
 function formFromEvent(event) {
   if (!event) return EMPTY
@@ -33,7 +34,7 @@ function formFromEvent(event) {
     startDate: event.startDate ?? '',
     endDate: event.endDate ?? '',
     multiDay,
-    color: event.color ?? '#6366f1',
+    color: event.color ?? CLASS_COLORS[0],
     note: event.note ?? '',
     startTime: event.startTime ?? '',
     endTime: event.endTime ?? '',

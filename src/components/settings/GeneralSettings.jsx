@@ -2,6 +2,7 @@ import { ClassColorDot } from '@/components/settings/ClassColorDot'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { getAppById, getAppTabs } from '@/apps/registry'
+import { CUSTOM_COLOR_KEYS, defaultThemeColors } from '@/lib/themeDefaults'
 import { WidgetSettings } from './WidgetSettings'
 import { SettingList, SettingRow, SettingSelect, SettingToggle } from './SettingRow'
 
@@ -13,6 +14,25 @@ function ColorSwatch({ label, value, onChange }) {
       <ClassColorDot compact color={value} onChange={onChange} />
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
     </div>
+  )
+}
+
+function ThemeColorRow({ t, settings, updateSettings }) {
+  const theme = useStore(s => s.theme)
+  const isDark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const defaults = defaultThemeColors(isDark)
+  const isCustomised = CUSTOM_COLOR_KEYS.some(key => settings[key])
+  const reset = () => updateSettings(Object.fromEntries(CUSTOM_COLOR_KEYS.map(key => [key, null])))
+  return (
+    <SettingRow label={t.themeColor} desc={t.themeColorDesc} control={isCustomised && (
+      <button type="button" onClick={reset} className="text-xs font-medium text-primary hover:underline">{t.themeColorReset}</button>
+    )}>
+      <div className="grid grid-cols-2 gap-3">
+        {CUSTOM_COLOR_KEYS.map(key => (
+          <ColorSwatch key={key} label={t[key]} value={settings[key] ?? defaults[key]} onChange={hex => updateSettings({ [key]: hex })} />
+        ))}
+      </div>
+    </SettingRow>
   )
 }
 
@@ -47,19 +67,17 @@ export function GeneralSettings() {
 
   return (
     <SettingList>
-      <SettingRow label={t.themeColor} desc={t.themeColorDesc} control={
-        <button type="button" onClick={() => updateSettings({ themeFontColor: null, themeBgColor: null, themeHighlightColor: null, themeDoneColor: null })}
-          className="text-xs font-medium text-primary hover:underline">
-          {t.themeColorReset}
-        </button>
-      }>
-        <div className="grid grid-cols-2 gap-3">
-          <ColorSwatch label={t.themeFontColor} value={settings.themeFontColor ?? '#3b5ea8'} onChange={hex => updateSettings({ themeFontColor: hex })} />
-          <ColorSwatch label={t.themeHighlightColor} value={settings.themeHighlightColor ?? '#e8e6f0'} onChange={hex => updateSettings({ themeHighlightColor: hex })} />
-          <ColorSwatch label={t.themeBgColor} value={settings.themeBgColor ?? '#fafaf9'} onChange={hex => updateSettings({ themeBgColor: hex })} />
-          <ColorSwatch label={t.themeDoneColor} value={settings.themeDoneColor ?? '#22c55e'} onChange={hex => updateSettings({ themeDoneColor: hex })} />
-        </div>
-      </SettingRow>
+      <ThemeColorRow t={t} settings={settings} updateSettings={updateSettings} />
+      <SettingSelect label={t.contrastLabel} desc={t.contrastDesc} value={settings.contrast ?? 'system'}
+        onChange={v => updateSettings({ contrast: v })} options={[
+          { value: 'system', label: t.contrastSystem },
+          { value: 'more', label: t.contrastMore },
+          { value: 'normal', label: t.contrastNormal },
+        ]} />
+      <SettingToggle label={t.headingFontLabel} desc={t.headingFontDesc} checked={settings.serifHeadings !== false}
+        onChange={v => updateSettings({ serifHeadings: v })} />
+      <SettingToggle label={t.quietMode} desc={t.quietModeDesc} checked={settings.quietMode === true}
+        onChange={v => updateSettings({ quietMode: v })} />
       <SettingSelect label={t.defaultTabLabel} desc={t.defaultTabDesc} value={defaultTab}
         onChange={v => updateSettings({ defaultTab: v })} options={defaultTabOptions} />
       <SettingToggle label={t.speechInputLabel} desc={t.speechInputDesc} checked={speechInputEnabled}

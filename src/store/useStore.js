@@ -6,12 +6,15 @@ import { EISENHOWER_DISMISSED, FREE_BOARD_ID, boardIdForTask, resolveKanbanPlace
 import { getWeekContext, remapTaskWeeks } from '@/lib/weekContext'
 import { sortByOrder } from '@/lib/utils'
 import { foldSemesterIntoAvg } from '@/lib/gradeUtils'
+import { gradeBaselineFor } from '@/lib/weeklyReview/weeklyReview'
+import { selectSemesterGPA } from './selectors'
 import { buildClassIdMap, remapCarriedTasks, remapCarriedEvents } from '@/lib/semesterTransition'
 import { cacheCollabUserId } from '@/lib/collab/identity'
 import { mergeAppToggles, mergeSyncedState } from '@/lib/sync/threeWayMerge'
 import { APP_TOGGLES_DEPTH, APP_TOGGLES_KEY, createSyncBase, syncBaseFor } from '@/lib/sync/syncBase'
 import { readAppToggles, writeAppToggles } from '@/lib/sync/appToggles'
 import { createFocusTomato } from '@/lib/focus/focusCycle'
+import { foldPomodoros } from '@/lib/focus/pomodoroHistory'
 import { planPomodoroRecovery, recoveryIntervalSecs } from '@/lib/focus/pomodoroRecovery'
 import { getPeriodPomodoros } from '@/components/focus/pomodoro/utils'
 import { resolveSeriesFolder } from '@/lib/notes/eventFolder'
@@ -63,6 +66,15 @@ function endOfColumnOrder(tasks, boardId, columnId) {
 function moveToColumn(tasks, task, columnId) {
   if (task.kanban?.columnId === columnId) return task.kanban
   return { ...task.kanban, columnId, order: endOfColumnOrder(tasks, boardIdForTask(task), columnId) }
+}
+
+function withWeeklyGradeBaseline(state, semesterId) {
+  if (state.settings?.apps?.weeklyReview !== true) return state.settings
+  const semester = state.semesters.find(candidate => candidate.id === semesterId) ?? null
+  const { currentWeek } = getWeekContext({ mode: 'semesters', semester })
+  if (!currentWeek) return state.settings
+  const current = { semesterId, week: currentWeek, average: selectSemesterGPA(semesterId, state) }
+  return { ...state.settings, weeklyReviewGrades: gradeBaselineFor(state.settings.weeklyReviewGrades, current) }
 }
 
 function applyTaskDone(state, id, resolveDone) {
@@ -878,7 +890,11 @@ export const useStore = create((set, get) => ({
   setGradeComponents: (semId, classId, components) => set(s => {
     const semGrades = s.grades[semId] ?? {}
     const classGrades = semGrades[classId] ?? { components: [], targetGrade: 9.5 }
-    return persist({ ...s, grades: { ...s.grades, [semId]: { ...semGrades, [classId]: { ...classGrades, components } } } })
+    return persist({
+      ...s,
+      settings: withWeeklyGradeBaseline(s, semId),
+      grades: { ...s.grades, [semId]: { ...semGrades, [classId]: { ...classGrades, components } } },
+    })
   }),
   setTargetGrade: (semId, classId, targetGrade) => set(s => {
     const semGrades = s.grades[semId] ?? {}
@@ -1134,10 +1150,10 @@ export const useStore = create((set, get) => ({
   }),
   erasePomodoroStats: () => set(s => persist({
     ...s,
-    pomodoros: (s.pomodoros ?? []).map(p => {
-      const { focusSecs: _focusSecs, createdAt: _createdAt, ...rest } = p
+    pomodoros: foldPomodoros((s.pomodoros ?? []).map(p => {
+      const { focusSecs: _focusSecs, createdAt: _createdAt, day: _day, ...rest } = p
       return rest
-    }),
+    }), () => true),
   })),
   reopenNextSemester: semId => set(s => persist({
     ...s,

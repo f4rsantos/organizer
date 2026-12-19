@@ -13,6 +13,7 @@ import { matchesShortcut } from '@/lib/shortcuts'
 import { ADD_ACTION_LABEL_KEYS, addPickerActionIds } from '@/lib/navAddActions'
 import { onNativeTabSelected } from '@/lib/nativeChrome'
 import { ADD_ID } from './useNavTabs'
+import { SIDE_ITEM_CLASS, SIDE_LABEL_CLASS } from './sideNavClasses'
 
 const ACTION_ICONS = {
   task: CheckSquare,
@@ -75,17 +76,14 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
   const label = customLabel || (configured === 'picker' ? t.add : t[ADD_ACTION_LABEL_KEYS[configured] ?? 'addTask'])
   const showIcon = labelMode !== 'names'
   const showLabel = labelMode !== 'icons'
+  const isSidebar = variant === 'sidebar' || variant === 'sidebar-collapsed'
   const trigger =
     variant === 'native' ? null
-    : variant === 'sidebar' ? (
-      <button onClick={onClick}
-        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-primary hover:bg-primary/10 transition-colors text-left">
-        {showIcon && <Plus className="h-4 w-4 shrink-0" />} {showLabel && label}
-      </button>
-    ) : variant === 'sidebar-collapsed' ? (
-      <button onClick={onClick}
-        className="flex items-center justify-center rounded-lg px-3 py-2.5 text-primary hover:text-primary transition-colors">
-        <Plus className="h-4 w-4" />
+    : isSidebar ? (
+      <button type="button" onClick={onClick} title={variant === 'sidebar-collapsed' ? label : undefined}
+        className={cn(SIDE_ITEM_CLASS, 'w-full text-primary hover:bg-card')}>
+        {(showIcon || variant === 'sidebar-collapsed') && <Plus strokeWidth={1.75} className="h-5 w-5 shrink-0" />}
+        <span className={SIDE_LABEL_CLASS}>{label}</span>
       </button>
     ) : variant === 'menu' ? (
       <button onClick={onClick}
@@ -101,7 +99,7 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
     )
 
   const pickerActions = addPickerActionIds({ notesEnabled, quickActionEnabled: quickActionAppEnabled })
-  const menuAnchor = variant === 'sidebar' || variant === 'sidebar-collapsed'
+  const menuAnchor = isSidebar
     ? 'left-0 bottom-full mb-2'
     : 'right-0 bottom-full mb-2'
 

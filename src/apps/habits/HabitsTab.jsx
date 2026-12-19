@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { Target } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
@@ -119,7 +120,7 @@ export function HabitsTab() {
   return (
     <div className="relative flex h-full flex-col overflow-hidden">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 pb-4 md:px-8 md:pt-10">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.habits}</h1>
+        <PageHeading title={t.habits} />
         <HeaderBell />
       </div>
 

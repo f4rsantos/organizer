@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Collapse } from '@/components/ui/collapse'
 import { cn } from '@/lib/utils'
 
 export function SettingList({ children, className }) {
@@ -38,7 +39,9 @@ export function SettingToggle({ label, desc, checked, onChange, children }) {
         </div>
         <Switch checked={checked} onCheckedChange={onChange} className="shrink-0" />
       </label>
-      {children && <div className="mt-3 space-y-3">{children}</div>}
+      {children !== undefined && (
+        <Collapse open={Boolean(children)} className="space-y-3 pt-3">{children}</Collapse>
+      )}
     </div>
   )
 }

@@ -29,7 +29,7 @@ export function ReadyStep({ t }) {
     <div className="flex flex-col items-center gap-6 text-center">
       <AppMark className="h-20 w-20 animate-in zoom-in-50 fade-in duration-700" />
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.obReadyTitle}</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{t.obReadyTitle}</h1>
         <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">{t.obReadyDesc}</p>
       </div>
       <ul className="flex max-w-md flex-wrap justify-center gap-2">

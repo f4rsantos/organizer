@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { PageHeading } from '@/components/common/PageHeading'
 import { CheckCircle2, MoreHorizontal, Trash2, X } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStrings } from "@/lib/strings";
@@ -22,7 +23,6 @@ export function KanbanTab() {
   const noneMode = useStore((s) => s.settings?.semesterMode === "none");
   const storeActiveSemesterId = useStore((s) => s.activeSemesterId);
   const activeSemesterId = noneMode ? null : storeActiveSemesterId;
-  const semesterName = useStore((s) => s.semesters.find((sem) => sem.id === activeSemesterId)?.name ?? null);
   const boardId = activeSemesterId ?? FREE_BOARD_ID;
   const localBoard = useStore((s) => s.kanban?.[boardId]);
   const board = useMergedKanbanBoard(activeSemesterId);
@@ -92,9 +92,11 @@ export function KanbanTab() {
   const [filterTeam, setFilterTeam] = useState([ALL_VALUE]);
   const [filterAssignee, setFilterAssignee] = useState([ALL_VALUE]);
 
-  const classAll = filterClass.includes(ALL_VALUE);
-  const teamAll = filterTeam.includes(ALL_VALUE);
-  const assigneeAll = filterAssignee.includes(ALL_VALUE);
+  const showClassFilter = useStore((s) => s.settings?.kanbanShowClassFilter !== false);
+  const showTeamFilters = useStore((s) => s.settings?.kanbanShowTeamFilters !== false);
+  const classAll = !showClassFilter || filterClass.includes(ALL_VALUE);
+  const teamAll = !showTeamFilters || filterTeam.includes(ALL_VALUE);
+  const assigneeAll = !showTeamFilters || filterAssignee.includes(ALL_VALUE);
 
   const buildLabel = (values, allLabel, resolve) => {
     if (!values.length) return allLabel;
@@ -223,15 +225,12 @@ export function KanbanTab() {
   return (
     <div className="relative flex flex-col h-tab-pane pt-6 pb-4 gap-4 md:pt-10">
       <header className="flex shrink-0 items-start justify-between gap-2 px-4 md:px-8">
-        <div className="min-w-0">
-          {semesterName && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semesterName}</p>}
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.kanban}</h1>
-        </div>
+        <PageHeading title={t.kanban} />
         <HeaderBell />
       </header>
       <div className="flex items-start justify-between gap-2 shrink-0 px-4 md:px-8">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-          {teams.length > 0 && (
+          {showTeamFilters && teams.length > 0 && (
             <MultiSelectFilter
               value={filterTeam}
               onValueChange={setFilterTeam}
@@ -252,7 +251,7 @@ export function KanbanTab() {
             </MultiSelectFilter>
           )}
 
-          {collabEnabled && memberships.length > 0 && (
+          {showTeamFilters && collabEnabled && memberships.length > 0 && (
             <MultiSelectFilter
               value={filterAssignee}
               onValueChange={setFilterAssignee}
@@ -282,7 +281,7 @@ export function KanbanTab() {
             </MultiSelectFilter>
           )}
 
-          {classes.length > 0 && (
+          {showClassFilter && classes.length > 0 && (
             <MultiSelectFilter
               value={filterClass}
               onValueChange={setFilterClass}

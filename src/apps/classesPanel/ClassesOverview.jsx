@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { CalendarClock, ChevronRight } from 'lucide-react'
 import { EmptyState } from '@/components/common/EmptyState'
 import { GlassList, GlassPanel } from '@/components/common/GlassPanel'
@@ -103,7 +104,7 @@ export function ClassesOverview({ t, summaries, onOpen }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.classesPanel}</h1>
+        <PageHeading title={t.classesPanel} />
         <HeaderBell />
       </div>
       <OverviewHero t={t} summaries={started} status={status} onStatusChange={setStatus} />

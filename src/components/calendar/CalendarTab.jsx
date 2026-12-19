@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { morphView } from '@/lib/viewMorph'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -11,6 +11,8 @@ import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { useWeekContext } from '@/hooks/useWeekContext'
 import { SwipePager } from './SwipePager'
+import { zoomCalendar } from './calendarZoom'
+import { PageHeading } from '@/components/common/PageHeading'
 import { useMergedTasks } from '@/hooks/useMergedTasks'
 import { useMergedEvents } from '@/hooks/useMergedEvents'
 import { CalendarEventProviders } from '@/apps/CalendarEventProviders'
@@ -107,6 +109,7 @@ export function CalendarTab() {
   const semEnd = semester ? parseISO(semester.endDate) : null
   const year = new Date().getFullYear()
 
+  const surfaceRef = useRef(null)
   const [view, setView] = useState('month')
   const [anchor, setAnchor] = useState(() => {
     const today = new Date()
@@ -201,8 +204,7 @@ export function CalendarTab() {
 
   const detail = dayDetail ? itemsForDay(dayDetail, tasks, holidays, events) : null
 
-  // EventForm reads props once at mount, so each open needs a distinct key.
-  const openNewEvent =(date, startTime = null, endTime = null, endDate = null) => {
+  const openNewEvent = (date, startTime = null, endTime = null, endDate = null) => {
     setDayDetail(null)
     setEventForm({ key: `new:${nanoid()}`, event: null, defaultDate: date, defaultStartTime: startTime, defaultEndTime: endTime, defaultEndDate: endDate })
   }
@@ -249,9 +251,12 @@ export function CalendarTab() {
     setEventForm({ key: target.id, event: target, defaultDate: null })
   }
 
-  const changeView = (next, date = null) => morphView(() => flushSync(() => {
-    if (date) setAnchor(date)
-    setView(next)
+  const changeView = (next, date = null) => morphView(() => zoomCalendar({
+    from: view, to: next, date: date ?? anchor, weekStartsOn, surfaceRef,
+    update: () => flushSync(() => {
+      if (date) setAnchor(date)
+      setView(next)
+    }),
   }), { doc: document, reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false })
   const openMonth = date => changeView('month', date)
   const openDay = date => changeView('day', date)
@@ -282,11 +287,8 @@ export function CalendarTab() {
   return (
     <div className="flex flex-col h-tab-pane select-none relative">
       <CalendarEventProviders onEvents={handleWidgetProviderEvents} />
-      <header className="flex shrink-0 items-end gap-1 px-4 pt-4 pb-3 md:px-6 md:pt-6">
-        <div className="min-w-0 flex-1">
-          {heading.overline && <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{heading.overline}</p>}
-          <h1 className="mt-1 truncate text-2xl font-semibold capitalize tracking-tight">{heading.title}</h1>
-        </div>
+      <header className="flex shrink-0 items-end gap-1 px-4 pt-6 pb-3 md:px-8 md:pt-10">
+        <PageHeading overline={heading.overline} title={heading.title} className="capitalize" />
         <div className="mr-2 hidden md:block">{viewSwitch}</div>
         <CalendarSourcesPopover label={t.calendarSources} sources={calendarSources} hidden={hiddenSources} onToggle={toggleSource} />
         <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t.previous} onClick={goPrev} disabled={!canPrev}>
@@ -300,7 +302,7 @@ export function CalendarTab() {
       <div className="shrink-0 px-4 pb-3 md:hidden">{viewSwitch}</div>
 
       <SwipePager
-        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`} pageGroup={view} pageOrder={anchor.getTime()} morphName="calendar-view"
+        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`} pageGroup={view} pageOrder={anchor.getTime()} surfaceRef={surfaceRef} morphName="calendar-view"
         canPrev={canPrev} canNext={canNext}
         onPrev={goPrev} onNext={goNext}
         renderPage={step => {

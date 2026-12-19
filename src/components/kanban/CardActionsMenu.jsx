@@ -2,9 +2,9 @@ import { ArrowLeft, ArrowRight, CheckSquare, MoreHorizontal, Pencil, Share2, Tra
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 
-export function CardActionsMenu({ t, alwaysVisible, onEdit, onMoveLeft, onMoveRight, onAddToTasks, onShare, onDelete }) {
+export function CardActionsMenu({ t, open, onOpenChange, alwaysVisible, onEdit, onMoveLeft, onMoveRight, onAddToTasks, onShare, onDelete }) {
   return (
-    <Menu>
+    <Menu open={open} onOpenChange={onOpenChange}>
       <MenuTrigger
         aria-label={t.moreActions}
         className={cn(

@@ -273,7 +273,7 @@ export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, 
           {days.map((day, dayIndex) => {
             const preview = previewFor(dayIndex)
             return (
-              <div key={day.toISOString()} className="relative flex-1 select-none shadow-[inset_1px_0_0_color-mix(in_oklch,var(--border)_60%,transparent)]"
+              <div key={day.toISOString()} data-calendar-day={format(day, 'yyyy-MM-dd')} className="relative flex-1 select-none shadow-[inset_1px_0_0_color-mix(in_oklch,var(--border)_60%,transparent)]"
                 style={{ height: DAY_HEIGHT }}>
                 {HOURS.map(h => (
                   <div key={h} className="absolute inset-x-0 border-t border-border/50"

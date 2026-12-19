@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { SettingList, SettingRow, SettingSelect, SettingToggle } from './SettingRow'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
+import { DEFAULT_SWEEP_TIME } from '@/lib/daySweep'
 import { NotificationDeliverySettings } from '@/components/settings/notifications/NotificationDeliverySettings'
 
 export function TaskSettings() {
@@ -19,6 +20,7 @@ export function TaskSettings() {
   const taskTimes = settings.taskTimes ?? false
   const hideCompletedTasks = settings.hideCompletedTasks ?? false
   const carryOverTasks = settings.carryOverTasks ?? false
+  const daySweep = settings.daySweep ?? {}
   const reminderOffsets = settings.taskReminderOffsets ?? [0]
   const taskReminderTime = settings.taskReminderTime ?? '09:00'
   const [newOffset, setNewOffset] = useState('')
@@ -56,6 +58,16 @@ export function TaskSettings() {
       <SettingToggle label={t.hideCompletedTasksLabel} desc={t.hideCompletedTasksDesc} checked={hideCompletedTasks} onChange={v => updateSettings({ hideCompletedTasks: v })} />
 
       <SettingToggle label={t.taskCarryOverLabel} desc={t.taskCarryOverDesc} checked={carryOverTasks} onChange={v => updateSettings({ carryOverTasks: v })} />
+
+      <SettingToggle label={t.sweepLabel} desc={t.sweepDesc} checked={daySweep.enabled === true} onChange={v => updateSettings({ daySweep: { ...daySweep, enabled: v } })}>
+        {daySweep.enabled === true && (
+          <label className="flex items-center justify-between gap-4 text-sm">
+            {t.sweepTimeLabel}
+            <Input type="time" value={daySweep.time ?? DEFAULT_SWEEP_TIME} className="h-8 w-28"
+              onChange={e => updateSettings({ daySweep: { ...daySweep, time: e.target.value || DEFAULT_SWEEP_TIME } })} />
+          </label>
+        )}
+      </SettingToggle>
 
       <SettingToggle label={t.taskAlertModeLabel} desc={t.taskAlertModeDesc} checked={taskAlertsEnabled} onChange={v => updateSettings({ taskAlertsEnabled: v })} />
 

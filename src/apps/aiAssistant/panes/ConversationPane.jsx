@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { Loader2, ArrowUp, Square, Mic, MicOff, RotateCcw, Plus, History, MessageSquarePlus, PanelRightOpen, Copy, Check, Paperclip, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -141,7 +142,7 @@ function HeaderIcon({ label, onClick, children }) {
 function ConversationHeader({ t, onOpenHistory, onNewConversation, onShowTarget }) {
   return (
     <div className="flex shrink-0 items-center gap-1 px-4 pt-6 pb-2 md:px-0 md:pt-10">
-      <h1 className="flex-1 text-2xl font-semibold tracking-tight">{t.aiAssistant}</h1>
+      <PageHeading title={t.aiAssistant} />
       <HeaderBell />
       <HeaderIcon label={t.aiHistory} onClick={onOpenHistory}><History className="h-4 w-4" /></HeaderIcon>
       {onNewConversation && (

@@ -36,6 +36,10 @@ export function KanbanSettings({ semesterId, columns }) {
         <SettingToggle label={t.collabSeparateByTeam} checked={separateByTeam}
           onChange={v => updateSettings({ kanbanSeparateByTeam: v })} />
       )}
+      <SettingToggle label={t.kanbanShowClassFilter} desc={t.kanbanShowClassFilterDesc} checked={settings.kanbanShowClassFilter !== false}
+        onChange={v => updateSettings({ kanbanShowClassFilter: v })} />
+      <SettingToggle label={t.kanbanShowTeamFilters} desc={t.kanbanShowTeamFiltersDesc} checked={settings.kanbanShowTeamFilters !== false}
+        onChange={v => updateSettings({ kanbanShowTeamFilters: v })} />
       <SettingRow label={t.kanbanColumns}>
         <KanbanColumnsForm semesterId={semesterId} columns={columns} />
       </SettingRow>

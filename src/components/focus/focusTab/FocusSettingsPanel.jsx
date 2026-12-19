@@ -198,7 +198,7 @@ export function FocusSettingsPanel({
   return (
     <div className="relative z-20 w-full max-w-sm space-y-4 rounded-3xl bg-card p-5 shadow-xl md:max-w-none md:shadow-none">
       <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
-        <h2 className="text-sm font-semibold">{t.focusSettingsTitle}</h2>
+        <h2 className="font-heading text-base font-semibold">{t.focusSettingsTitle}</h2>
         <Segmented label={t.focusSettingsTitle} options={modeOptions} value={mode}
           onChange={next => updateFocusSettings({ useTimer: next === 'timer' })} />
       </div>

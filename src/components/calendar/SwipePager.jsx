@@ -18,7 +18,7 @@ function glideDirection(previous, next) {
   return next.order > previous.order ? 1 : -1
 }
 
-export function SwipePager({ pageKey, pageGroup = null, pageOrder = null, morphName, renderPage, onPrev, onNext, canPrev = true, canNext = true }) {
+export function SwipePager({ pageKey, pageGroup = null, pageOrder = null, surfaceRef, morphName, renderPage, onPrev, onNext, canPrev = true, canNext = true }) {
   const viewportRef = useRef(null)
   const trackRef = useRef(null)
   const dragRef = useRef(null)
@@ -182,11 +182,11 @@ export function SwipePager({ pageKey, pageGroup = null, pageOrder = null, morphN
   }, [])
 
   return (
-    <div ref={viewportRef} className="flex-1 min-h-0 overflow-hidden swipe-viewport" style={morphName ? { viewTransitionName: morphName } : undefined}>
+    <div ref={node => { viewportRef.current = node; if (surfaceRef) surfaceRef.current = node }} className="flex-1 min-h-0 overflow-hidden swipe-viewport" style={morphName ? { viewTransitionName: morphName } : undefined}>
       <div ref={trackRef} className="flex h-full w-[300%]"
         style={{ transform: CENTER }}>
         <div className="w-1/3 h-full flex flex-col" aria-hidden>{renderPage(-1)}</div>
-        <div className="w-1/3 h-full flex flex-col">{renderPage(0)}</div>
+        <div data-pager-current className="w-1/3 h-full flex flex-col">{renderPage(0)}</div>
         <div className="w-1/3 h-full flex flex-col" aria-hidden>{renderPage(1)}</div>
       </div>
     </div>

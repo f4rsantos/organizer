@@ -23,6 +23,8 @@ import { SettingsTab } from '@/components/settings/SettingsTab'
 import { getAppTabs, getAppById } from '@/apps/registry'
 import { StorageWarningModal } from '@/components/common/StorageWarningModal'
 import { useTheme } from '@/hooks/useTheme'
+import { QuietScreen } from '@/components/quiet/QuietScreen'
+import { DaySweepHost } from '@/components/sweep/DaySweepHost'
 import { useStandby } from '@/hooks/useStandby'
 import { useWidgetSync } from '@/hooks/useWidgetSync'
 import { useLiveActivities } from '@/hooks/useLiveActivities'
@@ -163,6 +165,7 @@ export default function App() {
   useWidgetSync()
   useLiveActivities()
   const standbyActive = useStandby()
+  const quietMode = useStore(s => s.settings?.quietMode === true)
   const onboardingDone = useStore(s => s.onboardingDone)
   const completeOnboarding = useStore(s => s.completeOnboarding)
   const pluginTabsKey = useStore(s => enabledPluginTabIds(s).join(','))
@@ -217,10 +220,11 @@ export default function App() {
   const isIconsOnly = navbarLabelMode === 'icons'
   const requestedTab = useStore(s => s.activeTab)
   const clearRequestedTab = useStore(s => s.setActiveTab)
-  if (requestedTab && tabs.includes(requestedTab)) {
-    setActiveTab(requestedTab)
-    clearRequestedTab(null)
-  }
+  const canOpenRequestedTab = Boolean(requestedTab) && tabs.includes(requestedTab)
+  if (canOpenRequestedTab && requestedTab !== activeTab) setActiveTab(requestedTab)
+  useEffect(() => {
+    if (canOpenRequestedTab) clearRequestedTab(null)
+  }, [canOpenRequestedTab, clearRequestedTab])
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showStorageWarning, setShowStorageWarning] = useState(false)
   const [standalone, setStandalone] = useState(isStandalone)
@@ -334,6 +338,8 @@ export default function App() {
 
   if (standbyActive) return <AppShell><StandbyOverlay /></AppShell>
 
+  if (quietMode) return <AppShell><QuietScreen /><NotificationsHost /></AppShell>
+
   const contentPadding = nativeTabBarActive ? `native-tab-bar-${nativeTabBarPlacement}`
     : mobileSide ? 'pb-0'
     : isIconsOnly ? 'floating-tab-bar-compact'
@@ -379,6 +385,7 @@ export default function App() {
       <QuickActionUndoToast />
       <UndoToast />
       <NotificationsHost />
+      <DaySweepHost />
       <CollabAliasPromptModal />
       <SyncRulesUpdateHost syncStatus={syncStatus} onResolved={pullNow} />
       <ProactiveSuggestionHost />

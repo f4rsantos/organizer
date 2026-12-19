@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ListChecks } from "lucide-react";
+import { ArrowRight, ListChecks, MoreHorizontal } from "lucide-react";
+import { useSwipeRow } from "@/hooks/useSwipeRow";
+import { SwipeReveal } from "@/components/common/SwipeReveal";
 import { initialsOf } from "@/lib/initials";
 import { CardActionsMenu } from "./CardActionsMenu";
 import { undoToasts } from "@/lib/undoToast";
@@ -33,6 +35,7 @@ export function KanbanCard({
   localBoard,
 }) {
   const [detailOpen, setDetailOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareTeamId, setShareTeamId] = useState("");
   const restoreTask = useStore((s) => s.restoreTask);
@@ -206,7 +209,14 @@ export function KanbanCard({
     setShareOpen(true);
   };
 
+  const swipe = useSwipeRow({
+    onComplete: nextColumnId ? handleMoveRight : null,
+    onMore: () => setMenuOpen(true),
+    enabled: compactActions && !isDragging,
+  });
+
   const handleCardClick = (e) => {
+    if (swipe.swiped()) return;
     if (e.target.closest?.("button, input, textarea, a, select, [role='checkbox'], [role='menuitem'], [contenteditable]")) return;
     setDetailOpen(true);
   };
@@ -222,11 +232,23 @@ export function KanbanCard({
       <div
         ref={setNodeRef}
         style={style}
-        onClick={handleCardClick}
+        data-swipe-ignore={compactActions ? "" : undefined}
         className={cn(
-          "group relative cursor-pointer space-y-1.5 rounded-2xl bg-card p-3.5 select-none outline-offset-2 has-[[data-own-focus]:focus-visible]:outline-2 has-[[data-own-focus]:focus-visible]:outline-(--focus-ring)",
-          "transition-colors hover:bg-card/70",
+          "relative overflow-hidden rounded-2xl outline-offset-2 has-[[data-own-focus]:focus-visible]:outline-2 has-[[data-own-focus]:focus-visible]:outline-(--focus-ring)",
           isDragging && "opacity-40",
+        )}
+      >
+      <SwipeReveal swipe={swipe} completeIcon={ArrowRight} moreIcon={MoreHorizontal} />
+      <div
+        onClick={handleCardClick}
+        {...swipe.handlers}
+        style={swipe.style}
+        className={cn(
+          "group relative cursor-pointer space-y-1.5 rounded-2xl bg-card p-3.5 select-none",
+          swipe.dragging
+            ? "transition-none"
+            : "transition-[background-color,transform] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none",
+          !swipe.side && "hover:bg-card/70",
         )}
       >
         <div
@@ -234,7 +256,7 @@ export function KanbanCard({
           {...listeners}
           aria-hidden="true"
           data-own-focus=""
-          className="absolute left-1/4 top-0 z-0 h-full w-1/2 cursor-grab touch-none outline-none active:cursor-grabbing"
+          className="absolute left-1/4 top-0 z-0 h-full w-1/2 cursor-grab touch-pan-y outline-none active:cursor-grabbing"
         />
         <div className="flex items-start gap-2">
           <p className={cn("flex-1 text-sm font-semibold leading-snug", isDone && "font-normal text-ink-subtle line-through")}>
@@ -245,6 +267,8 @@ export function KanbanCard({
               t={t}
               onEdit={() => setDetailOpen(true)}
               alwaysVisible={compactActions}
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
               onMoveLeft={prevColumnId ? handleMoveLeft : null}
               onMoveRight={nextColumnId ? handleMoveRight : null}
               onAddToTasks={!isSharedRemote && card.views?.list !== true
@@ -340,6 +364,7 @@ export function KanbanCard({
             ))}
           </div>
         )}
+      </div>
       </div>
       <CardDetailDialog
         open={detailOpen}

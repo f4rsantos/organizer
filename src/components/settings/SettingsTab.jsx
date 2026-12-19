@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { Info } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
@@ -157,7 +158,7 @@ export function SettingsTab({ syncStatus }) {
       <div className="h-full overflow-y-auto">
         <div className="space-y-5 p-4 pt-6 max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-semibold tracking-tight">{t.settings}</h1>
+            <PageHeading title={t.settings} />
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" aria-label={t.guides} onClick={() => setShowGuides(true)}>
                 <Info className="h-4 w-4" />
@@ -258,7 +259,7 @@ export function SettingsTab({ syncStatus }) {
     <div ref={scrollRef} className="h-full overflow-y-auto">
       <div className="mx-auto max-w-2xl space-y-5 p-4 pt-6 md:max-w-5xl md:px-8 md:pt-10">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold tracking-tight">{t.settings}</h1>
+          <PageHeading title={t.settings} />
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label={t.guides} onClick={() => setShowGuides(true)}>
               <Info className="h-4 w-4" />

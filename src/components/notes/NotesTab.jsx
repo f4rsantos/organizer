@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { Plus, FolderPlus, Archive, FileText, StickyNote, Search } from 'lucide-react'
 import { DndContext, DragOverlay, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { Button } from '@/components/ui/button'
@@ -386,7 +387,7 @@ export function NotesTab() {
       <aside className={cn('w-full min-h-0 flex-1 flex-col border-border/50 md:w-auto md:border-r',
         selected ? 'hidden' : 'flex')}>
         <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 md:px-8 md:pt-10">
-          <h1 className="text-2xl font-semibold tracking-tight">{t.notes}</h1>
+          <PageHeading title={t.notes} />
           <HeaderBell />
         </div>
         <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-3 md:px-8">

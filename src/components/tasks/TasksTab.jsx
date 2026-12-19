@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { PageHeading } from '@/components/common/PageHeading'
 import { fireConfetti } from "@/lib/confetti";
 import { useStore } from "@/store/useStore";
 import { useStrings } from "@/lib/strings";
@@ -199,7 +200,7 @@ export function TasksTab() {
     return (
       <div className="relative flex flex-col h-tab-pane p-4 pt-8 gap-4 md:px-8">
         <div className="flex shrink-0 items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{t.tasks}</h1>
+          <PageHeading title={t.tasks} />
           <HeaderBell />
         </div>
         <AddTaskButton semesterId={activeSemesterId} classes={[]} weekCount={1} currentWeek={1} startDate={null}
@@ -227,8 +228,12 @@ export function TasksTab() {
 
   return (
     <div className="relative flex flex-col h-tab-pane select-none">
-      <div className="shrink-0 px-4 pt-8 md:px-6 md:pt-0">
-        <HeaderBell className="-mt-4 mb-1 flex justify-end" />
+      <PageHeading title={t.tasks} className="pointer-events-none absolute top-10 left-8 z-10 hidden md:block" />
+      <div className="shrink-0 px-4 pt-6 md:px-6 md:pt-0">
+        <div className="mb-2 flex items-center justify-between gap-2 md:hidden">
+          <PageHeading title={t.tasks} />
+          <HeaderBell />
+        </div>
         <div className="md:not-empty:pt-8">
           <TaskAlertsPanel tasks={semesterTasks} classNameById={classNameById} />
         </div>

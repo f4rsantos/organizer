@@ -1,4 +1,4 @@
-import { eachDayOfInterval, endOfMonth, isSameDay, isSameMonth, isWithinInterval, parseISO, startOfMonth, startOfWeek } from 'date-fns'
+import { eachDayOfInterval, endOfMonth, format, isSameDay, isSameMonth, isWithinInterval, parseISO, startOfMonth, startOfWeek } from 'date-fns'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 
@@ -21,7 +21,7 @@ function MiniMonth({ year, monthIndex, tasks, holidays, events, onOpenMonth, onO
   while (days.length < 42) days.push(new Date(days[days.length - 1].getTime() + 86400000))
 
   return (
-    <div className="flex flex-col gap-1">
+    <div data-calendar-month={format(monthDate, 'yyyy-MM')} className="flex flex-col gap-1">
       <button type="button" onClick={() => onOpenMonth(monthDate)}
         className="text-xs font-semibold capitalize text-left tracking-tight hover:text-primary transition-colors">
         {t.months[monthIndex]}
@@ -33,7 +33,7 @@ function MiniMonth({ year, monthIndex, tasks, holidays, events, onOpenMonth, onO
           const hasItems = inMonth && dayHasItems(day, tasks, holidays, events)
           const inSemester = (!semStart || day >= semStart) && (!semEnd || day <= semEnd)
           return (
-            <button key={day.toISOString()} type="button" disabled={!inSemester}
+            <button key={day.toISOString()} type="button" data-calendar-day={format(day, 'yyyy-MM-dd')} disabled={!inSemester}
               onClick={() => onOpenDay(day)}
               className={`relative aspect-square text-[8px] flex items-center justify-center rounded-full transition-colors
                 ${!inMonth ? 'opacity-25' : ''}

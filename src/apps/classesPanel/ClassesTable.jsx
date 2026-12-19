@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { ArrowDown, ArrowUp, Check, ListChecks, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -240,7 +241,7 @@ export function ClassesTable({ t, summaries, studySteps, lessonTypes, today }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.classesPanel}</h1>
+        <PageHeading title={t.classesPanel} />
         <HeaderBell />
       </div>
       <ClassProgressStrip t={t} summaries={summaries.filter(s => s.sessions.length > 0)} activeId={filters.classId} onSelect={filters.setClassId} />

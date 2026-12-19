@@ -111,7 +111,7 @@ export function PresetPicker({ onBack, onLoaded }) {
 
         <div className="space-y-2">
           <Library className="h-7 w-7 text-primary" />
-          <h2 className="text-2xl font-semibold tracking-tight">{t.loadPresetTitle}</h2>
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">{t.loadPresetTitle}</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">{t.presetPickDesc}</p>
         </div>
 

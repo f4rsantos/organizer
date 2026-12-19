@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Check, MoreHorizontal } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ShareToTeamDialog } from '@/components/collab/ShareToTeamDialog'
 import { useStore } from '@/store/useStore'
@@ -8,7 +9,8 @@ import { computeWeekCount } from '@/lib/semesterUtils'
 import { undoToasts } from '@/lib/undoToast'
 import { TaskForm } from './TaskForm'
 import { TaskActionsMenu, TaskBadge, TaskCheckbox, TaskMetaLine } from './TaskRowParts'
-import { useSwipeRow } from './useSwipeRow'
+import { useSwipeRow } from '@/hooks/useSwipeRow'
+import { SwipeReveal } from '@/components/common/SwipeReveal'
 import { useCollabActions } from '@/hooks/useCollabActions'
 import { useMergedKanbanBoard } from '@/hooks/useMergedKanbanBoard'
 import { useWeekContext } from '@/hooks/useWeekContext'
@@ -230,16 +232,13 @@ export function TaskItem({ task }) {
   return (
     <>
       <div className="relative overflow-hidden rounded-2xl" data-swipe-ignore={compactActions ? '' : undefined}>
-        {swipe.dragging && (
-          <div aria-hidden="true" className={cn('absolute inset-0 flex items-center px-5',
-            swipe.offset > 0 ? 'justify-start bg-primary text-primary-foreground' : 'justify-end bg-secondary text-muted-foreground')} />
-        )}
+        <SwipeReveal swipe={swipe} completeIcon={Check} moreIcon={MoreHorizontal} />
         <div role="button" tabIndex={0} onClick={openEdit}
           onKeyDown={e => { if (e.key === 'Enter') setEditOpen(true) }}
           {...swipe.handlers}
-          style={{ transform: swipe.offset ? `translateX(${swipe.offset}px)` : undefined }}
+          style={swipe.style}
           className={cn('group relative flex cursor-pointer items-center gap-3 rounded-2xl bg-card px-3 py-2.5 hover:bg-secondary',
-            swipe.dragging ? 'transition-none' : 'transition-[background-color,transform] duration-(--dur-spring) ease-(--spring)')}>
+            swipe.dragging ? 'transition-none' : 'transition-[background-color,transform] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none')}>
           <TaskCheckbox checked={isDoneShared} label={task.title} onToggle={toggleDone} />
           <div className="grid min-w-0 flex-1 gap-0.5">
             <span className={cn('truncate text-sm leading-snug', isDoneShared ? 'text-ink-subtle line-through decoration-1' : 'font-semibold')}>

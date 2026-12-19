@@ -1,4 +1,5 @@
 import { GraduationCap, BookOpen } from 'lucide-react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -28,10 +29,7 @@ export function GradesTab() {
     <div className="h-tab-pane overflow-y-auto">
     <div className="mx-auto max-w-5xl space-y-5 p-4 pt-6 pb-8 md:px-8 md:pt-10">
       <header className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{semester.name}</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t.grades}</h1>
-        </div>
+        <PageHeading title={t.grades} />
         <HeaderBell />
       </header>
 

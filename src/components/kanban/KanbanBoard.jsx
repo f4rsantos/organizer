@@ -1,4 +1,4 @@
-import { DndContext, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
+import { DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { useMemo, useState } from 'react'
 import { useStore } from '@/store/useStore'
@@ -24,7 +24,7 @@ export function KanbanBoard({ semId, board, localBoard, vertical = false }) {
   const personalLabel = t.collabPersonal ?? 'Personal'
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   )
   const columns = sortByOrder(board?.columns ?? [])

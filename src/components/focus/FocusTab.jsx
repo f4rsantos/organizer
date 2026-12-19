@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { PageHeading } from '@/components/common/PageHeading'
+import { Moon, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
 import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { fmtClockLabel, fmtMins } from './focusTab/formatters'
 import { CenterPomodoro } from './focusTab/CenterPomodoro'
+import { FocusControls } from './focusTab/FocusControls'
 import { FocusWheel } from './focusTab/FocusWheel'
 import { FocusSettingsPanel } from './focusTab/FocusSettingsPanel'
 import { FocusPomodoroStats } from './focusTab/FocusPomodoroStats'
@@ -13,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function FocusTab() {
+  const updateSettings = useStore(s => s.updateSettings)
   const updateFocusSettings = useStore(s => s.updateFocusSettings)
   const [showSettings, setShowSettings] = useState(false)
   const isDesktop = useIsDesktopLayout()
@@ -24,8 +27,7 @@ export function FocusTab() {
     isBreak, ringPct, focusPct, centerSize, activeFocusText, displayBreakLabel, handleReset,
   } = useFocusPresentation()
 
-  const { running, phase, cycleElapsed, totalElapsed, nextScheduled,
-    start, pause, resume, skipBreak } = clock
+  const { running, phase, cycleElapsed, nextScheduled } = clock
 
   const settingsPanel = (
     <FocusSettingsPanel
@@ -43,7 +45,10 @@ export function FocusTab() {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 md:px-8 md:pt-10">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.focus}</h1>
+        <PageHeading title={t.focus} />
+        <Button variant="ghost" size="icon" title={t.quietMode} aria-label={t.quietMode} onClick={() => updateSettings({ quietMode: true })}>
+          <Moon className="h-4 w-4" />
+        </Button>
         <HeaderBell />
       </div>
       <div className="flex flex-1 flex-col md:flex-row md:px-8 md:pb-8">
@@ -63,21 +68,7 @@ export function FocusTab() {
           sublabel={isBreak ? displayBreakLabel : running ? activeFocusText : t.focusReady} />
 
         <div data-tomato-obstacle className="relative z-20 flex items-center gap-3">
-          {!running && totalElapsed === 0 && !isBreak && (
-            <Button onClick={start} className="w-28">{t.focusStart}</Button>
-          )}
-          {running && !isBreak && (
-            <Button variant="outline" onClick={pause} className="w-28">{t.focusPause}</Button>
-          )}
-          {!running && totalElapsed > 0 && !isBreak && (
-            <>
-              <Button onClick={resume} className="w-28">{t.focusResume}</Button>
-              <Button variant="ghost" size="sm" onClick={handleReset}>{t.focusReset}</Button>
-            </>
-          )}
-          {isBreak && (
-            <Button variant="outline" onClick={skipBreak}>{t.focusSkipBreak}</Button>
-          )}
+          <FocusControls t={t} clock={clock} isBreak={isBreak} onReset={handleReset} />
         </div>
 
         {focus.useScheduled && nextScheduled !== null && !isBreak && (

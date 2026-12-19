@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { Collapse } from '@/components/ui/collapse'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
@@ -50,8 +51,7 @@ export function ClassGradeCard({ cls, semId, gradeData }) {
         {hasComponents && <NeededGradePanel semId={semId} classId={cls.id} gradeData={gradeData} editable={open} />}
       </div>
 
-      {open && (
-        <div className="border-t border-border px-5 pb-2">
+      <Collapse open={open} className="border-t border-border px-5 pb-2">
           {hasComponents
             ? components.map(c => (
                 <GradeComponentRow key={c.id ?? c.name} component={c} onChange={updateGrade}
@@ -60,8 +60,7 @@ export function ClassGradeCard({ cls, semId, gradeData }) {
                 />
               ))
             : <p className="py-3 text-sm text-muted-foreground">{t.noGradeComponents}</p>}
-        </div>
-      )}
+      </Collapse>
     </article>
   )
 }

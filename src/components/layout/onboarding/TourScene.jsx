@@ -17,7 +17,7 @@ export function TourScene({ title, desc, children, className }) {
       <div className={cn('flex w-full max-w-[19rem] flex-col gap-2', className)}>
         {children}
       </div>
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="font-heading text-xl font-semibold">{title}</h2>
       <p className="max-w-xs text-sm text-muted-foreground">{desc}</p>
     </div>
   )
