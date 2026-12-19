@@ -217,7 +217,7 @@ function SideBarHeader({ t, canToggle, onToggle }) {
 }
 
 function sideBarSize(open, mobileSide) {
-  if (mobileSide) return open ? 'w-58 pl-safe pr-2' : 'w-[calc(2.75rem+env(safe-area-inset-left,0px))] pl-safe'
+  if (mobileSide) return open ? 'w-58 pl-[calc(0.5rem+env(safe-area-inset-left,0px))] pr-2' : 'w-[calc(2.75rem+env(safe-area-inset-left,0px))] pl-safe'
   return open ? 'w-58 px-3 shadow-[inset_-1px_0_0_var(--border)]' : 'w-11 px-0'
 }
 
@@ -237,7 +237,7 @@ export function SideBar({ activeTab, onTabChange, open, onToggle, mobileSide = f
   return (
     <nav aria-label={t.appName} data-open={expanded}
       className={cn('group/sidebar relative z-30 shrink-0 flex-col gap-1 pt-8 pb-3 transition-[width,padding,box-shadow] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none',
-        mobileSide ? 'flex pt-safe pb-safe' : 'hidden md:flex',
+        mobileSide ? 'flex pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]' : 'hidden md:flex',
         sideBarSize(expanded, mobileSide))}>
       <LiquidHighlight selector='[aria-current="page"]' activeKey={`${activeTab}:${labelMode}`} className="rounded-2xl group-data-[open=false]/sidebar:opacity-0" />
       <SideBarHeader t={t} canToggle={!isIconsOnly} onToggle={onToggle} />

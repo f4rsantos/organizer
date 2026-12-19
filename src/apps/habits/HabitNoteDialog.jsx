@@ -24,7 +24,7 @@ export function HabitNoteDialog({ open, onOpenChange, onOpenChangeComplete, onSu
           placeholder={t.habitNotePlaceholder}
           onKeyDown={e => e.key === 'Enter' && note.trim() && submit()}
         />
-        <DialogFooter className="-mx-4 -mb-4">
+        <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>{t.cancel}</Button>
           <Button onClick={submit} disabled={!note.trim()}>{t.save}</Button>
         </DialogFooter>

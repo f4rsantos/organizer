@@ -353,7 +353,7 @@ export default function App() {
   return (
     <AppShell>
       <div className="flex h-full overflow-hidden">
-        {!nativeTabBarActive && <SideBar activeTab={activeTab} onTabChange={setActiveTab} open={sidebarOpen} onToggle={() => setSidebarOpen(v => !v)} mobileSide={mobileSide} />}
+        {!nativeTabBarActive && <SideBar activeTab={activeTab} onTabChange={setActiveTab} open={sidebarOpen} onToggle={() => setSidebarOpen(v => !v)} mobileSide={mobileSide && !isDesktopLayout} />}
         <div className={cn('relative min-w-0 flex-1 overflow-hidden md:pb-0', safeTop && 'native-safe-top', contentPadding)}>
           {tabs.map(tab => {
             const pluginTab = getAppTabs().find(pt => pt.id === tab)

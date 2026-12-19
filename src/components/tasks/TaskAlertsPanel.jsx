@@ -307,7 +307,7 @@ export function TaskAlertsPanel({ tasks, classNameById }) {
             value={reminderTime}
             onChange={e => setReminderTime(e.target.value)}
           />
-          <DialogFooter className="-mx-4 -mb-4">
+          <DialogFooter>
             <Button variant="ghost" onClick={() => setReminderTask(null)}>{t.cancel}</Button>
             <Button onClick={() => handleRemindAt(reminderTask)} disabled={!reminderTask || !reminderTime}>{t.save}</Button>
           </DialogFooter>
