@@ -150,10 +150,7 @@ const GLASS_SCROLL_TABS = new Set(['settings', 'grades', 'focus'])
 function TabPanel({ id, activeTab, children }) {
   const isActive = id === activeTab
   return (
-    <div aria-hidden={!isActive} data-tab-panel data-glass-scroll={GLASS_SCROLL_TABS.has(id) || undefined} className={cn(
-      'transition-opacity duration-150 h-full w-full',
-      isActive ? 'opacity-100' : 'pointer-events-none opacity-0 invisible absolute inset-0'
-    )}>
+    <div aria-hidden={!isActive} data-tab-panel data-active={isActive || undefined} data-glass-scroll={GLASS_SCROLL_TABS.has(id) || undefined} className="h-full min-h-0 w-full min-w-0">
       {children}
     </div>
   )
@@ -354,7 +351,7 @@ export default function App() {
     <AppShell>
       <div className="flex h-full overflow-hidden">
         {!nativeTabBarActive && <SideBar activeTab={activeTab} onTabChange={setActiveTab} open={sidebarOpen} onToggle={() => setSidebarOpen(v => !v)} mobileSide={mobileSide && !isDesktopLayout} />}
-        <div className={cn('relative min-w-0 flex-1 overflow-hidden md:pb-0', safeTop && 'native-safe-top', contentPadding)}>
+        <div className={cn('relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden md:pb-0', safeTop && 'native-safe-top', contentPadding)}>
           {tabs.map(tab => {
             const pluginTab = getAppTabs().find(pt => pt.id === tab)
             if (pluginTab?.fullscreen) return null
