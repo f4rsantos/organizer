@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { Button } from '@/components/ui/button'
 import { SettingList, SettingSelect, SettingToggle } from './SettingRow'
 import { useStore } from '@/store/useStore'
@@ -6,12 +8,29 @@ import { PomodoroRecoverPanel } from './PomodoroRecoverPanel'
 
 const DEFAULT = { enabled: false, resetPeriod: 'week', trackStats: false, showAbandoned: true, showPeriodStats: true, showOverlay: false, requireFocusOnScreen: true }
 
+function PomodoroEraseActions({ t, tracksStats }) {
+  const [confirming, setConfirming] = useState(null)
+  const clearPomodoros = useStore(s => s.clearPomodoros)
+  const erasePomodoroStats = useStore(s => s.erasePomodoroStats)
+  const close = open => !open && setConfirming(null)
+  const buttonClass = 'text-destructive hover:bg-destructive/10 hover:text-destructive'
+  return (
+    <div className="-ml-3 flex flex-wrap gap-1 pt-3.5">
+      <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={() => setConfirming('pomodoros')}>{t.clearPomodoros}</Button>
+      {tracksStats && <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={() => setConfirming('stats')}>{t.pomodoroEraseStats}</Button>}
+      <ConfirmDialog open={confirming === 'pomodoros'} onOpenChange={close}
+        title={t.clearPomodorosTitle} description={t.clearPomodorosDesc} onConfirm={() => clearPomodoros()} />
+      <ConfirmDialog open={confirming === 'stats'} onOpenChange={close}
+        title={t.pomodoroEraseStatsTitle} description={t.pomodoroEraseStatsDesc} onConfirm={() => erasePomodoroStats()} />
+    </div>
+  )
+}
+
 export function PomodoroSettings() {
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const pom = useStore(s => s.settings?.pomodoro ?? DEFAULT)
   const updatePomodoroSettings = useStore(s => s.updatePomodoroSettings)
-  const erasePomodoroStats = useStore(s => s.erasePomodoroStats)
   const requiresFocus = pom.requireFocusOnScreen !== false
 
   const periodOptions = [
@@ -50,13 +69,7 @@ export function PomodoroSettings() {
       <SettingToggle label={t.pomodoroRequireFocus} checked={requiresFocus}
         onChange={() => updatePomodoroSettings({ requireFocusOnScreen: !requiresFocus })} />
       <PomodoroRecoverPanel t={t} />
-      <div className="pt-3.5">
-        <Button type="button" variant="ghost" size="sm"
-          className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={() => erasePomodoroStats()}>
-          {t.pomodoroEraseStats}
-        </Button>
-      </div>
+      <PomodoroEraseActions t={t} tracksStats={Boolean(pom.trackStats)} />
     </SettingList>
   )
 }

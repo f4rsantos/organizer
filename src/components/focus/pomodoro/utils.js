@@ -9,15 +9,20 @@ export const LEGACY_FULL_PCT_UNITS = 2.5
 export const MAX_TOMATO_SCALE = 5
 export const WEEK_STARTS_ON = 0
 
-export const POMODORO_AGGREGATE_ID = 'pomodoro-aggregate'
+const POMODORO_AGGREGATE_ID = 'pomodoro-aggregate'
+
+export function aggregateIdFor(day) {
+  return day ? `${POMODORO_AGGREGATE_ID}:${day}` : POMODORO_AGGREGATE_ID
+}
 
 export function isPomodoroAggregate(pomodoro) {
   return pomodoro?.kind === 'aggregate'
 }
 
 export function withAggregateId(pomodoro) {
-  if (!isPomodoroAggregate(pomodoro) || pomodoro.id === POMODORO_AGGREGATE_ID) return pomodoro
-  return { ...pomodoro, id: POMODORO_AGGREGATE_ID }
+  if (!isPomodoroAggregate(pomodoro)) return pomodoro
+  const id = aggregateIdFor(pomodoro.day)
+  return pomodoro.id === id ? pomodoro : { ...pomodoro, id }
 }
 
 export function sizeFromPct(pct) {
@@ -119,7 +124,14 @@ export function getPeriodStart(period) {
   return 0
 }
 
+function dayStart(day) {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year, month - 1, date).getTime()
+}
+
 export function getPomodoroTimestamp(pomodoro) {
+  if (isPomodoroAggregate(pomodoro)) return pomodoro.day ? dayStart(pomodoro.day) : 0
+
   if (typeof pomodoro?.createdAt === 'number' && Number.isFinite(pomodoro.createdAt)) {
     return pomodoro.createdAt
   }
@@ -158,8 +170,8 @@ export function getPrevPeriodPomodoros(pomodoros, period) {
   if (period === 'semester') return []
   const now = getPeriodStart(period)
   let prev
-  if (period === 'day') prev = now - 86400000
-  else if (period === 'week') prev = now - 7 * 86400000
+  if (period === 'day') prev = addDaysLocal(now, -1)
+  else if (period === 'week') prev = addDaysLocal(now, -DAYS_PER_WEEK)
   else prev = new Date(new Date(now).setMonth(new Date(now).getMonth() - 1)).getTime()
   return pomodoros.filter(p => {
     const ts = getPomodoroTimestamp(p)
@@ -176,9 +188,10 @@ function startOfDayLocal(ts) {
 export function getPomodoroStreaks(pomodoros) {
   const completedDays = new Set(
     pomodoros
-      .filter(p => !isPomodoroAggregate(p) && getPomodoroCompletedCount(p) > 0)
-      .map(p => startOfDayLocal(getPomodoroTimestamp(p)))
+      .filter(p => getPomodoroCompletedCount(p) > 0)
+      .map(getPomodoroTimestamp)
       .filter(ts => ts > 0)
+      .map(startOfDayLocal)
   )
 
   if (completedDays.size === 0) return { current: 0, best: 0 }
@@ -210,8 +223,58 @@ export function getPomodoroStreaks(pomodoros) {
   return { current, best }
 }
 
+const DAYS_PER_WEEK = 7
+const RECENT_WEEKS = 6
+
+function addDaysLocal(ts, days) {
+  const d = new Date(ts)
+  d.setDate(d.getDate() + days)
+  return d.getTime()
+}
+
+function addFocus(totals, key, pomodoro) {
+  totals.set(key, (totals.get(key) ?? 0) + getPomodoroFocusSecs(pomodoro))
+}
+
+export function getWeeklyFocus(pomodoros, now) {
+  const secsByDay = new Map()
+  const secsByWeek = new Map()
+  pomodoros.forEach(pomodoro => {
+    const ts = getPomodoroTimestamp(pomodoro)
+    if (!ts) return
+    addFocus(secsByDay, startOfDayLocal(ts), pomodoro)
+    addFocus(secsByWeek, startOfWeekLocal(ts), pomodoro)
+  })
+
+  const thisWeek = startOfWeekLocal(now)
+  const days = Array.from({ length: DAYS_PER_WEEK }, (_, i) => {
+    const dayTs = addDaysLocal(thisWeek, i)
+    return { dayTs, secs: secsByDay.get(dayTs) ?? 0 }
+  })
+  const weeks = [...secsByWeek.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, RECENT_WEEKS)
+    .map(([weekTs, totalSecs]) => ({ weekTs, totalSecs, avgDaySecs: Math.round(totalSecs / DAYS_PER_WEEK) }))
+  return { days, weeks }
+}
+
+export function summarizePomodoros(pomodoros) {
+  return pomodoros.reduce((totals, pomodoro) => ({
+    completed: totals.completed + getPomodoroCompletedCount(pomodoro),
+    abandoned: totals.abandoned + getPomodoroAbandonedCount(pomodoro),
+    focusSecs: totals.focusSecs + getPomodoroFocusSecs(pomodoro),
+  }), { completed: 0, abandoned: 0, focusSecs: 0 })
+}
+
+export function periodDayCount(period, pomodoros, now) {
+  if (period === 'day') return 1
+  if (period === 'week') return DAYS_PER_WEEK
+  if (period === 'month') return new Date(now).getDate()
+  const first = Math.min(now, ...pomodoros.map(getPomodoroTimestamp).filter(ts => ts > 0))
+  return Math.round((startOfDayLocal(now) - startOfDayLocal(first)) / 86400000) + 1
+}
+
 export function getMonthlyTrend(pomodoros, months = 6) {
-  const timeline = pomodoros.filter(p => !isPomodoroAggregate(p))
   const now = new Date()
   const buckets = []
   for (let i = months - 1; i >= 0; i--) {
@@ -219,7 +282,7 @@ export function getMonthlyTrend(pomodoros, months = 6) {
     buckets.push({ monthTs: d.getTime(), year: d.getFullYear(), month: d.getMonth(), secs: 0, completed: 0 })
   }
 
-  timeline.forEach(p => {
+  pomodoros.forEach(p => {
     const ts = getPomodoroTimestamp(p)
     if (!ts) return
     const d = new Date(ts)

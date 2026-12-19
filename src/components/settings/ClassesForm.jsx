@@ -5,14 +5,15 @@ import { Label } from '@/components/ui/label'
 import { Check, Pencil, Trash2, X } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
+import { CLASS_COLORS } from '@/lib/constants'
 import { ClassColorDot } from './ClassColorDot'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export function ClassesForm({ semesterId, classes, workMode = false }) {
-  const [form, setForm] = useState({ name: '', ects: 6, color: '#6366f1' })
+  const [form, setForm] = useState({ name: '', ects: 6, color: CLASS_COLORS[0] })
   const [deleteId, setDeleteId] = useState(null)
   const [editId, setEditId] = useState(null)
-  const [editForm, setEditForm] = useState({ name: '', ects: 6, color: '#6366f1' })
+  const [editForm, setEditForm] = useState({ name: '', ects: 6, color: CLASS_COLORS[0] })
   const addClass = useStore(s => s.addClass)
   const deleteClass = useStore(s => s.deleteClass)
   const updateClass = useStore(s => s.updateClass)
@@ -23,7 +24,7 @@ export function ClassesForm({ semesterId, classes, workMode = false }) {
     e.preventDefault()
     if (!form.name.trim()) return
     addClass({ semesterId, ...form, ects: workMode ? 0 : form.ects })
-    setForm({ name: '', ects: 6, color: '#6366f1' })
+    setForm({ name: '', ects: 6, color: CLASS_COLORS[0] })
   }
 
   const startEdit = cls => {
@@ -33,7 +34,7 @@ export function ClassesForm({ semesterId, classes, workMode = false }) {
 
   const cancelEdit = () => {
     setEditId(null)
-    setEditForm({ name: '', ects: 6, color: '#6366f1' })
+    setEditForm({ name: '', ects: 6, color: CLASS_COLORS[0] })
   }
 
   const saveEdit = () => {
@@ -72,7 +73,7 @@ export function ClassesForm({ semesterId, classes, workMode = false }) {
 
       <div className="space-y-2">
         {classes.map(cls => (
-          <div key={cls.id} className="rounded-lg border border-border p-2.5">
+          <div key={cls.id} className="rounded-2xl border border-border p-2.5">
             {editId === cls.id ? (
               <div className="flex flex-wrap items-center gap-2">
                 <ClassColorDot compact color={editForm.color} onChange={c => setEditForm(f => ({ ...f, color: c }))} />

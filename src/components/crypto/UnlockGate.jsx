@@ -11,7 +11,7 @@ export function UnlockGate({ lang = 'en', hint, storeError, onUnlock }) {
         <div className="w-full max-w-xs space-y-6">
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-primary" />
-            <h1 className="text-xl font-semibold tracking-tight">{t.encUnlockTitle}</h1>
+            <h1 className="font-heading text-xl font-semibold tracking-tight">{t.encUnlockTitle}</h1>
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed">{t.encUnlockDesc}</p>

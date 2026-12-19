@@ -2,16 +2,14 @@ import { format } from 'date-fns'
 import { parseDayKey } from '@/lib/habits'
 import { HabitCalendar } from './HabitCalendar'
 
-export function HabitHistory({ habit, periods, completion, message, t }) {
+export function HabitHistory({ habit, periods, completion, t }) {
   const notes = periods.filter(p => p.done && p.note).reverse()
 
   return (
-    <div className="min-h-full flex flex-col items-center justify-center gap-4 py-4">
+    <div className="flex flex-col items-center gap-4 py-4">
       <div className="w-full max-w-md flex justify-center">
         <HabitCalendar periods={periods} color={habit.color} restLabel={t.habitRestDay} weekdayLabels={t.weekdaysShort} />
       </div>
-
-      {message && <p className="text-sm font-medium text-center">{message}</p>}
 
       {completion?.kind === 'count' && (
         <p className="text-xs text-muted-foreground text-center">
@@ -30,7 +28,7 @@ export function HabitHistory({ habit, periods, completion, message, t }) {
           {notes.map(period => {
             const date = parseDayKey(period.key)
             return (
-              <div key={period.key} className="rounded-lg border border-border bg-card p-2.5">
+              <div key={period.key} className="rounded-2xl bg-card p-3">
                 <p className="text-xs text-muted-foreground">{date ? format(date, 'PP') : period.key}</p>
                 <p className="text-sm">{period.note}</p>
               </div>

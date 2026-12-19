@@ -17,7 +17,7 @@ export const myApp = {
   cleanup: (state) => state, // optional: extra erasing on disable for data kept outside owned slices (e.g. fields on shared tasks, localStorage)
   needsSetup: false, // true opens SettingsModal when switched on instead of enabling directly
   SettingsModal: MyAppModal, // settings for the enabled app, or null when there is nothing to configure
-  tab: { id: "my-app", component: MyAppTab }, // or null for no navbar tab
+  tab: { id: "my-app", component: MyAppTab }, // or null for no navbar tab; add fullscreen: true to replace the whole app, navbar included (the component gets onLeave)
 };
 ```
 

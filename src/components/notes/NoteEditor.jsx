@@ -1,11 +1,10 @@
 import { lazy, useEffect, useRef, useState } from 'react'
-import { Star, Trash2, Archive, ArchiveRestore, Download, Upload, FileText, PenLine, ChevronLeft, Folder, Share2, Users, CopyPlus, Cloud, CloudOff } from 'lucide-react'
+import { Star, CloudOff, Trash2, Archive, ArchiveRestore, Download, Upload, FileText, PenLine, ChevronLeft, ChevronRight, Folder, Share2, Users, CopyPlus, MoreHorizontal } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
-import { cn } from '@/lib/utils'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { PillSwitch } from '@/components/common/PillSwitch'
 import { ShareToTeamDialog } from '@/components/collab/ShareToTeamDialog'
@@ -59,36 +58,102 @@ function NoteKindToggle({ note, t, onChangeKind }) {
   )
 }
 
-function LocalNoteActions({ note, t, canShare, onChangeKind, onToggleFavorite, onToggleArchive, onToggleOfflineOnly, onShare, onChangePaper }) {
+function NoteMenu({ note, t, shared, canShare, canDelete, onToggleFavorite, onToggleArchive, onToggleOfflineOnly, onShare, onSaveLocalCopy, onImport, onExport, onDelete }) {
+  const formats = note.kind === 'canvas' ? DRAWING_EXPORT_FORMATS : EXPORT_FORMATS
   return (
-    <>
-      <NoteKindToggle note={note} t={t} onChangeKind={onChangeKind} />
-      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleFavorite}>
-        <Star className={cn('h-3.5 w-3.5', note.favorite && 'fill-amber-400 text-amber-400')} />
+    <Menu>
+      <MenuTrigger render={
+        <Button type="button" variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground"
+          aria-label={t.moreActions} title={t.moreActions} />
+      }>
+        <MoreHorizontal className="h-4 w-4" />
+      </MenuTrigger>
+      <MenuContent className="w-60">
+        {shared ? (
+          <MenuItem icon={CopyPlus} onClick={onSaveLocalCopy}>{t.notesSaveLocalCopy}</MenuItem>
+        ) : (
+          <>
+            <MenuCheckboxItem icon={Star} checked={Boolean(note.favorite)} onCheckedChange={onToggleFavorite}>{t.notesFavorite}</MenuCheckboxItem>
+            {canShare && <MenuItem icon={Share2} onClick={onShare}>{t.collabShareNote}</MenuItem>}
+            <MenuItem icon={note.archived ? ArchiveRestore : Archive} onClick={onToggleArchive}>
+              {note.archived ? t.notesUnarchive : t.notesArchive}
+            </MenuItem>
+            <MenuCheckboxItem icon={CloudOff} checked={Boolean(note.offlineOnly)} onCheckedChange={onToggleOfflineOnly}>{t.notesOfflineOnlyOff}</MenuCheckboxItem>
+          </>
+        )}
+        <MenuSeparator />
+        {note.kind !== 'canvas' && !shared && <MenuItem icon={Upload} onClick={onImport}>{t.notesImport}</MenuItem>}
+        <MenuSub>
+          <MenuSubTrigger icon={Download}>{t.notesExport}</MenuSubTrigger>
+          <MenuContent side="left" align="start" sideOffset={4} className="w-48">
+            {formats.map(format => (
+              <MenuItem key={format.value} onClick={() => onExport(format.value)}>{format.label}</MenuItem>
+            ))}
+          </MenuContent>
+        </MenuSub>
+        {canDelete && (
+          <>
+            <MenuSeparator />
+            <MenuItem icon={Trash2} danger onClick={onDelete}>{t.notesDeleteNote}</MenuItem>
+          </>
+        )}
+      </MenuContent>
+    </Menu>
+  )
+}
+
+function NotePager({ position, hasPrev, hasNext, onPrev, onNext, t }) {
+  if (!position?.total) return null
+  return (
+    <div className="hidden items-center gap-0.5 text-xs text-muted-foreground md:flex">
+      <span className="mr-1 tabular-nums">{t.notesPosition(position.index, position.total)}</span>
+      <Button type="button" variant="ghost" size="icon" className="h-7 w-7 rounded-full" disabled={!hasPrev}
+        aria-label={t.previous} title={t.previous} onClick={onPrev}>
+        <ChevronLeft className="h-4 w-4" />
       </Button>
-      <Button type="button" variant="ghost" size="icon" className="h-7 w-7"
-        title={note.archived ? t.notesUnarchive : t.notesArchive}
-        onClick={onToggleArchive}>
-        {note.archived ? <ArchiveRestore className="h-3.5 w-3.5 text-primary" /> : <Archive className="h-3.5 w-3.5" />}
+      <Button type="button" variant="ghost" size="icon" className="h-7 w-7 rounded-full" disabled={!hasNext}
+        aria-label={t.next} title={t.next} onClick={onNext}>
+        <ChevronRight className="h-4 w-4" />
       </Button>
-      <Button type="button" variant="ghost" size="icon" className="h-7 w-7"
-        title={note.offlineOnly ? t.notesOfflineOnlyOn : t.notesOfflineOnlyOff}
-        onClick={onToggleOfflineOnly}>
-        {note.offlineOnly ? <CloudOff className="h-3.5 w-3.5 text-primary" /> : <Cloud className="h-3.5 w-3.5" />}
-      </Button>
-      <PaperPicker paper={note.paper} t={t} onChange={onChangePaper} />
-      {canShare && (
-        <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={t.collabShareNote} onClick={onShare}>
-          <Share2 className="h-3.5 w-3.5" />
-        </Button>
-      )}
-    </>
+    </div>
+  )
+}
+
+function NoteTitleBlock({ value, placeholder, disabled, onChange, folderName, editedLabel, teamLabel }) {
+  return (
+    <div className="mb-4 space-y-1 pt-2">
+      <input
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        aria-label={placeholder}
+        data-own-focus=""
+        className="w-full bg-transparent text-3xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/40 disabled:opacity-60"
+        onChange={e => onChange(e.target.value)}
+      />
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+        {folderName && (
+          <>
+            <Folder className="h-3 w-3 shrink-0" />
+            <span className="truncate">{folderName}</span>
+            <span aria-hidden>·</span>
+          </>
+        )}
+        <span>{editedLabel}</span>
+        {teamLabel && (
+          <span className="ml-1 flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-accent-foreground">
+            <Users className="h-3 w-3" />
+            {teamLabel}
+          </span>
+        )}
+      </p>
+    </div>
   )
 }
 
 export function NoteEditor({
   note, onDeleted, onReplaced, onPrev, onNext, hasPrev = false, hasNext = false,
-  folderName = null, onBack = null,
+  folderName = null, onBack = null, position = null,
 }) {
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
@@ -110,7 +175,6 @@ export function NoteEditor({
   const [shareTeamId, setShareTeamId] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [editorRetry, setEditorRetry] = useState(0)
-  const [exportOpen, setExportOpen] = useState(false)
   const importRef = useRef(null)
   const touchStartRef = useRef(null)
 
@@ -178,114 +242,65 @@ export function NoteEditor({
     })
   }
 
+  const titleBlock = (
+    <NoteTitleBlock
+      value={sharedMeta ? sharedTitle.title : note.title}
+      placeholder={t.notesTitle}
+      disabled={Boolean(sharedMeta) && (!collab || !canEditShared)}
+      onChange={value => (sharedMeta ? sharedTitle.onTitleChange(value) : updateNote(note.id, { title: value }))}
+      folderName={folderName}
+      editedLabel={`${t.notesLastEdit} ${formatDistanceToNow(note.updatedAt, { addSuffix: true })}`}
+      teamLabel={sharedMeta ? (teamName ?? t.collabShared) : null}
+    />
+  )
+
   return (
-    <div className="flex flex-col gap-2 h-full">
+    <div className="flex h-full flex-col gap-3">
       <div
-        className="flex items-center justify-between pb-1 select-none"
+        className="flex items-center gap-2 select-none"
         onTouchStart={onHeaderTouchStart}
         onTouchEnd={onHeaderTouchEnd}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
-          {onBack && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 -ml-1 text-xs gap-1 text-muted-foreground hover:text-foreground"
-              onClick={onBack}
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-              <span>{t.notesBack || 'Back'}</span>
-            </Button>
-          )}
-          {folderName && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground/80 truncate max-w-[140px] md:max-w-[220px]">
-              <Folder className="h-3 w-3 shrink-0 text-muted-foreground/60" />
-              <span className="truncate">{folderName}</span>
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="space-y-1">
-        <input
-          value={sharedMeta ? sharedTitle.title : note.title}
-          placeholder={t.notesTitle}
-          disabled={Boolean(sharedMeta) && (!collab || !canEditShared)}
-          className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground/40 disabled:opacity-60"
-          onChange={e => (sharedMeta
-            ? sharedTitle.onTitleChange(e.target.value)
-            : updateNote(note.id, { title: e.target.value }))}
-        />
-        <p className="flex items-center gap-2 text-[11px] text-muted-foreground/50">
-          <span>{t.notesLastEdit} {formatDistanceToNow(note.updatedAt, { addSuffix: true })}</span>
-          {sharedMeta && (
-            <span className="flex items-center gap-1 rounded-full border border-border/60 px-1.5 py-0.5">
-              <Users className="h-3 w-3" />
-              {teamName ?? t.collabShared}
-            </span>
-          )}
-        </p>
-      </div>
-
-      <div className="flex items-center gap-1">
-        <div className="flex items-center gap-0.5 flex-1">
-          {sharedMeta ? (
-            <Button type="button" variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs"
-              title={t.notesSaveLocalCopy}
-              onClick={() => saveLocalCopyOfSharedNote(sharedMeta.teamId, sharedMeta.sharedNoteId)}>
-              <CopyPlus className="h-3.5 w-3.5" />
-              <span>{t.notesSaveLocalCopy}</span>
-            </Button>
-          ) : (
-            <LocalNoteActions
-              note={note}
-              t={t}
-              canShare={teams.length > 0}
-              onChangeKind={kind => updateNote(note.id, { kind })}
-              onToggleFavorite={() => toggleFavoriteNote(note.id)}
-              onToggleArchive={() => note.archived ? unarchiveNote(note.id) : archiveNote(note.id)}
-              onToggleOfflineOnly={() => toggleOfflineOnlyNote(note.id)}
-              onShare={() => setShareOpen(true)}
-              onChangePaper={paper => updateNote(note.id, { paper })}
-            />
-          )}
-
-          {note.kind !== 'canvas' && (
-            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={t.notesImport}
-              onClick={() => importRef.current?.click()}>
-              <Upload className="h-3.5 w-3.5" />
-            </Button>
-          )}
-          <div className="relative">
-            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={t.notesExport}
-              onClick={() => setExportOpen(v => !v)}>
-              <Download className="h-3.5 w-3.5" />
-            </Button>
-            {exportOpen && (
-              <div className="absolute left-0 top-8 z-30 w-44 rounded-lg border border-border bg-popover p-1 shadow-md">
-                {(note.kind === 'canvas' ? DRAWING_EXPORT_FORMATS : EXPORT_FORMATS).map(format => (
-                  <button key={format.value} type="button"
-                    className="w-full rounded px-2 py-1.5 text-left text-xs hover:bg-accent"
-                    onClick={() => { exportCurrent(format.value); setExportOpen(false) }}>
-                    {format.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-        {canEditShared && (
-          <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground/50 hover:text-destructive transition-colors" title={t.notesDeleteNote} onClick={() => setConfirmDelete(true)}>
-            <Trash2 className="h-3.5 w-3.5" />
+        {onBack && (
+          <Button type="button" variant="ghost" size="sm"
+            className="-ml-2 h-8 gap-1 rounded-full px-2 text-sm text-muted-foreground hover:text-foreground"
+            onClick={onBack}>
+            <ChevronLeft className="h-4 w-4" />
+            <span>{t.notes}</span>
           </Button>
         )}
+        <NotePager position={position} hasPrev={hasPrev} hasNext={hasNext} onPrev={onPrev} onNext={onNext} t={t} />
+        <div className="ml-auto flex items-center gap-1">
+          {!sharedMeta && <NoteKindToggle note={note} t={t} onChangeKind={kind => updateNote(note.id, { kind })} />}
+          {!sharedMeta && <PaperPicker paper={note.paper} t={t} onChange={paper => updateNote(note.id, { paper })} />}
+          <NoteMenu
+            note={note}
+            t={t}
+            shared={Boolean(sharedMeta)}
+            canShare={teams.length > 0}
+            canDelete={canEditShared}
+            onToggleFavorite={() => toggleFavoriteNote(note.id)}
+            onToggleArchive={() => (note.archived ? unarchiveNote(note.id) : archiveNote(note.id))}
+            onToggleOfflineOnly={() => toggleOfflineOnlyNote(note.id)}
+            onShare={() => setShareOpen(true)}
+            onSaveLocalCopy={() => saveLocalCopyOfSharedNote(sharedMeta.teamId, sharedMeta.sharedNoteId)}
+            onImport={() => importRef.current?.click()}
+            onExport={exportCurrent}
+            onDelete={() => setConfirmDelete(true)}
+          />
+        </div>
       </div>
-
-      <Separator />
 
       <div className="flex-1 min-h-0">
         {note.kind === 'canvas'
-          ? <NoteCanvas note={note} collab={collab} editable={canEditShared} />
+          ? (
+            <div className="flex h-full flex-col">
+              {titleBlock}
+              <div className="min-h-0 flex-1">
+                <NoteCanvas note={note} collab={collab} editable={canEditShared} />
+              </div>
+            </div>
+          )
           : (
             <LazyBoundary
               retryKey={editorRetry}
@@ -293,7 +308,7 @@ export function NoteEditor({
               errorLabel={t.chunkLoadError}
               retryLabel={t.chunkRetry}
             >
-              <RichNoteEditor note={note} collabPlugins={collab?.plugins ?? null} editable={canEditShared} />
+              <RichNoteEditor note={note} collabPlugins={collab?.plugins ?? null} editable={canEditShared} lead={titleBlock} />
             </LazyBoundary>
           )}
       </div>

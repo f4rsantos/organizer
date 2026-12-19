@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { format, isSameDay, isWithinInterval, parseISO } from 'date-fns'
 import { layoutDayEvents, minutesToTime, MINUTES_PER_DAY } from '@/lib/calendar/eventLayout'
 import { useStore } from '@/store/useStore'
 import { readableTextColor } from '@/lib/calendar/contrast'
 import { useWeatherForecast } from '@/hooks/useWeatherForecast'
+import { cn } from '@/lib/utils'
 import { WeatherIcon } from './WeatherIcon'
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
@@ -12,9 +13,13 @@ const DAY_HEIGHT = HOUR_HEIGHT * 24
 const SNAP_MINUTES = 15
 const MIN_DURATION_MINUTES = 30
 const DEFAULT_COLOR = '#6366f1'
-const BLOCK_GUTTER = 2
+const BLOCK_GUTTER = 1
 const BLOCK_GUTTER_WIDE = 14
 const DRAG_STRIP_WIDTH = 8
+const EVENT_RADIUS = 8
+const NOTE_MIN_HEIGHT = 34
+const TIME_MIN_HEIGHT = 60
+const ALL_DAY_TITLE_CLASS = 'line-clamp-4 break-words @max-[4rem]:block @max-[4rem]:max-h-40 @max-[4rem]:truncate @max-[4rem]:text-[10px] @max-[4rem]:leading-none @max-[1.25rem]:text-[9px] @max-[4rem]:[writing-mode:vertical-rl]'
 
 function allDayItemsForDay(day, tasks, holidays) {
   const dayHolidays = holidays.filter(h => isWithinInterval(day, { start: parseISO(h.startDate), end: parseISO(h.endDate) }))
@@ -50,7 +55,7 @@ function AllDayStrip({ day, tasks, holidays, classes }) {
     <div className="flex flex-col gap-0.5 p-1">
       {chips.map(c => (
         <div key={c.key} onClick={c.onClick} title={c.label}
-          className="text-[10px] leading-tight px-1 rounded truncate cursor-pointer"
+          className="text-[10px] leading-tight px-1 rounded line-clamp-3 break-words cursor-pointer"
           style={{ backgroundColor: c.color + '33', color: c.color }}>
           {c.label}
         </div>
@@ -62,9 +67,10 @@ function AllDayStrip({ day, tasks, holidays, classes }) {
 function EventBlock({ segment, onOpenEvent, gutter = BLOCK_GUTTER }) {
   const { event, startMinutes, endMinutes, column, columnCount, continuesBefore, continuesAfter, allDay } = segment
   const color = event.color ?? DEFAULT_COLOR
-  const width = 100 / columnCount
+  const columnWidth = `(100% - ${DRAG_STRIP_WIDTH}px) / ${columnCount}`
   const blockHeight = ((endMinutes - startMinutes) / 60) * HOUR_HEIGHT
-  const showNote = Boolean(event.note) && blockHeight >= 34
+  const showNote = Boolean(event.note) && blockHeight >= NOTE_MIN_HEIGHT
+  const showTime = !allDay && blockHeight >= TIME_MIN_HEIGHT
   const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   const textColor = readableTextColor(color, { background: isDark ? '#1a1a1a' : '#ffffff' })
 
@@ -73,25 +79,33 @@ function EventBlock({ segment, onOpenEvent, gutter = BLOCK_GUTTER }) {
       onPointerDown={e => e.stopPropagation()}
       onClick={() => onOpenEvent?.(event)}
       title={event.title}
-      className="absolute overflow-hidden pl-1.5 pr-1 py-0.5 text-[10px] leading-tight cursor-pointer"
+      className="@container absolute overflow-clip py-1 text-[11px] leading-tight cursor-pointer transition-[filter] hover:brightness-95"
       style={{
         top: (startMinutes / 60) * HOUR_HEIGHT,
         height: Math.max(18, ((endMinutes - startMinutes) / 60) * HOUR_HEIGHT),
         ...(allDay ? { backgroundImage: `repeating-linear-gradient(45deg, ${color}14 0 6px, transparent 6px 12px)` } : null),
-        left: `calc(${column * width}% + ${gutter}px)`,
-        width: `calc(${width}% - ${gutter * 2}px - ${DRAG_STRIP_WIDTH}px)`,
-        backgroundColor: color + '26',
+        left: `calc(${columnWidth} * ${column} + ${gutter}px)`,
+        width: `calc(${columnWidth} - ${gutter * 2}px)`,
+        backgroundColor: `color-mix(in oklab, ${color} 16%, var(--card))`,
+        boxShadow: `inset 3px 0 0 ${color}`,
         color: textColor,
-        borderLeft: `3px solid ${color}`,
-        borderTopLeftRadius: continuesBefore ? 0 : 3,
-        borderTopRightRadius: continuesBefore ? 0 : 3,
-        borderBottomLeftRadius: continuesAfter ? 0 : 3,
-        borderBottomRightRadius: continuesAfter ? 0 : 3,
+        borderTopLeftRadius: continuesBefore ? 0 : EVENT_RADIUS,
+        borderTopRightRadius: continuesBefore ? 0 : EVENT_RADIUS,
+        borderBottomLeftRadius: continuesAfter ? 0 : EVENT_RADIUS,
+        borderBottomRightRadius: continuesAfter ? 0 : EVENT_RADIUS,
       }}>
-      <span className="font-medium sticky top-0 block truncate">{event.title}</span>
-      {showNote && (
-        <span className="block truncate opacity-70">{event.note}</span>
-      )}
+      <div className="sticky top-[calc(var(--grid-header-height,0px)+4px)] pr-1.5 pl-2 @max-[4rem]:pr-0 @max-[4rem]:pl-1">
+        <span className={cn('font-semibold', allDay ? ALL_DAY_TITLE_CLASS : 'block truncate')}>
+          {event.title}
+          {event.note && !showNote && <span className="font-normal text-muted-foreground"> · {event.note}</span>}
+        </span>
+        {showNote && (
+          <span className="block truncate text-muted-foreground">{event.note}</span>
+        )}
+        {showTime && (
+          <span className="mt-0.5 block truncate tabular-nums text-muted-foreground">{minutesToTime(startMinutes)}–{minutesToTime(endMinutes)}</span>
+        )}
+      </div>
     </div>
   )
 }
@@ -114,6 +128,16 @@ function useMinuteTick() {
   return now
 }
 
+function useHeaderHeightVar(scrollRef, headerRef) {
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(() => {
+      scrollRef.current?.style.setProperty('--grid-header-height', `${headerRef.current?.offsetHeight ?? 0}px`)
+    })
+    observer.observe(headerRef.current)
+    return () => observer.disconnect()
+  }, [scrollRef, headerRef])
+}
+
 export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, onOpenTask, onCreateRange }) {
   const now = useMinuteTick()
   const nowColor = useStore(s => s.settings?.calendarNowColor ?? '#ef4444')
@@ -125,6 +149,8 @@ export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, 
   const blockGutter = days.length === 1 ? BLOCK_GUTTER_WIDE : BLOCK_GUTTER
   const columnsRef = useRef(null)
   const scrollRef = useRef(null)
+  const headerRef = useRef(null)
+  useHeaderHeightVar(scrollRef, headerRef)
   const [drag, setDrag] = useState(null)
 
   const rangeKey = days.length ? `${days[0].toDateString()}|${days[days.length - 1].toDateString()}` : ''
@@ -220,7 +246,7 @@ export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, 
 
   return (
     <div ref={scrollRef} className="flex-1 min-h-0 overflow-auto" data-swipe-ignore>
-      <div className="flex border-b border-border/40 sticky top-0 bg-background z-10">
+      <div ref={headerRef} className="flex border-b border-border/40 sticky top-0 bg-background z-10">
         <div className="w-12 shrink-0" />
         {days.map(day => {
           const isToday = isSameDay(day, new Date())
@@ -228,11 +254,11 @@ export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, 
           return (
             <div key={day.toISOString()} className="flex-1 min-w-0">
               {showHeader && (
-                <div className="flex flex-col items-center gap-0.5 py-1.5">
-                  <span className={`text-[9px] uppercase tracking-wide ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>
+                <div className="flex flex-col items-center gap-0.5 py-2">
+                  <span className={`text-[11px] font-medium ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>
                     {format(day, 'EEE')}
                   </span>
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${isToday ? 'bg-primary text-primary-foreground' : 'text-foreground'}`}>
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-full text-[15px] font-semibold tabular-nums ${isToday ? 'bg-primary text-primary-foreground' : 'text-foreground'}`}>
                     {format(day, 'd')}
                   </span>
                   {weather && <WeatherIcon code={weather.code} className={`h-3 w-3 ${isToday ? 'text-primary' : 'text-foreground'}`} />}
@@ -263,10 +289,10 @@ export function HourGrid({ days, tasks, holidays, events, classes, onOpenEvent, 
           {days.map((day, dayIndex) => {
             const preview = previewFor(dayIndex)
             return (
-              <div key={day.toISOString()} className="relative flex-1 select-none"
+              <div key={day.toISOString()} data-calendar-day={format(day, 'yyyy-MM-dd')} className="relative flex-1 select-none shadow-[inset_1px_0_0_color-mix(in_oklch,var(--border)_60%,transparent)]"
                 style={{ height: DAY_HEIGHT }}>
                 {HOURS.map(h => (
-                  <div key={h} className="absolute inset-x-0 border-t border-border/25"
+                  <div key={h} className="absolute inset-x-0 border-t border-border/50"
                     style={{ top: h * HOUR_HEIGHT }} />
                 ))}
                 {layoutDayEvents([...events, ...gridTasks], day, { includeAllDay: true }).map(segment => (

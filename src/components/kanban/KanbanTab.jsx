@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, Trash2, User, Users, X } from "lucide-react";
+import { PageHeading } from '@/components/common/PageHeading'
+import { CheckCircle2, MoreHorizontal, Trash2, X } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStrings } from "@/lib/strings";
 import { KanbanBoard } from "./KanbanBoard";
 import { KanbanBoardSkeleton } from "./KanbanBoardSkeleton";
+import { AddCardButton } from "./AddCardButton";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { MultiSelectFilter, MultiSelectItem } from "./MultiSelectFilter";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { ALL_VALUE } from "@/lib/multiSelectFilter";
 import { useMergedKanbanBoard } from "@/hooks/useMergedKanbanBoard";
 import { useCollabActions } from "@/hooks/useCollabActions";
 import { getMemberList } from "@/lib/collab/teamColors";
 import { sortByOrder } from "@/lib/utils";
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const FREE_BOARD_ID = "__free__";
 
@@ -88,9 +92,11 @@ export function KanbanTab() {
   const [filterTeam, setFilterTeam] = useState([ALL_VALUE]);
   const [filterAssignee, setFilterAssignee] = useState([ALL_VALUE]);
 
-  const classAll = filterClass.includes(ALL_VALUE);
-  const teamAll = filterTeam.includes(ALL_VALUE);
-  const assigneeAll = filterAssignee.includes(ALL_VALUE);
+  const showClassFilter = useStore((s) => s.settings?.kanbanShowClassFilter !== false);
+  const showTeamFilters = useStore((s) => s.settings?.kanbanShowTeamFilters !== false);
+  const classAll = !showClassFilter || filterClass.includes(ALL_VALUE);
+  const teamAll = !showTeamFilters || filterTeam.includes(ALL_VALUE);
+  const assigneeAll = !showTeamFilters || filterAssignee.includes(ALL_VALUE);
 
   const buildLabel = (values, allLabel, resolve) => {
     if (!values.length) return allLabel;
@@ -100,7 +106,7 @@ export function KanbanTab() {
   };
 
   const teamLabel = teamAll
-    ? t.kanbanAllTeams
+    ? t.all
     : buildLabel(filterTeam, t.kanbanAllTeams, (value) =>
         value === "__personal__"
           ? (t.collabPersonal ?? "Personal")
@@ -109,7 +115,7 @@ export function KanbanTab() {
       );
 
   const assigneeLabel = assigneeAll
-    ? t.kanbanAllAssignees
+    ? t.all
     : buildLabel(filterAssignee, t.kanbanAllAssignees, (value) => {
         if (value === "__me__") return t.collabMe ?? "Me";
         if (value === "__unassigned__") return t.collabUnassigned ?? "Unassigned";
@@ -120,7 +126,7 @@ export function KanbanTab() {
       });
 
   const classLabel = classAll
-    ? t.kanbanAllClasses
+    ? t.all
     : buildLabel(filterClass, t.kanbanAllClasses, (value) =>
         value === "__none__"
           ? (t.kanbanNoClass ?? "No class")
@@ -134,6 +140,7 @@ export function KanbanTab() {
     setFilterAssignee([ALL_VALUE]);
   };
 
+  const firstColumn = sortByOrder(board?.columns ?? [])[0] ?? null;
   const filteredBoard = useMemo(() => {
     const cards = (board?.cards ?? []).filter((card) => {
       if (!classAll) {
@@ -216,16 +223,19 @@ export function KanbanTab() {
   };
 
   return (
-    <div className="flex flex-col h-tab-pane py-4 gap-3">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0 px-4">
+    <div className="relative flex flex-col h-tab-pane pt-6 pb-4 gap-4 md:pt-10">
+      <header className="flex shrink-0 items-start justify-between gap-2 px-4 md:px-8">
+        <PageHeading title={t.kanban} />
+        <HeaderBell />
+      </header>
+      <div className="flex items-start justify-between gap-2 shrink-0 px-4 md:px-8">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-          {teams.length > 0 && (
+          {showTeamFilters && teams.length > 0 && (
             <MultiSelectFilter
               value={filterTeam}
               onValueChange={setFilterTeam}
-              icon={Users}
+              name={t.kanbanFilterTeam}
               label={teamLabel}
-              className="sm:min-w-[110px]"
             >
               <MultiSelectItem value={ALL_VALUE}>
                 {t.kanbanAllTeams}
@@ -241,13 +251,12 @@ export function KanbanTab() {
             </MultiSelectFilter>
           )}
 
-          {collabEnabled && memberships.length > 0 && (
+          {showTeamFilters && collabEnabled && memberships.length > 0 && (
             <MultiSelectFilter
               value={filterAssignee}
               onValueChange={setFilterAssignee}
-              icon={User}
+              name={t.collabAssignee}
               label={assigneeLabel}
-              className="sm:min-w-[120px]"
             >
               <MultiSelectItem value={ALL_VALUE}>
                 {t.kanbanAllAssignees}
@@ -272,13 +281,12 @@ export function KanbanTab() {
             </MultiSelectFilter>
           )}
 
-          {classes.length > 0 && (
+          {showClassFilter && classes.length > 0 && (
             <MultiSelectFilter
               value={filterClass}
               onValueChange={setFilterClass}
-              icon={BookOpen}
+              name={t.kanbanFilterClass}
               label={classLabel}
-              className="sm:min-w-[110px]"
             >
               <MultiSelectItem value={ALL_VALUE}>
                 {t.kanbanAllClasses}
@@ -298,7 +306,7 @@ export function KanbanTab() {
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+              className="h-8 px-3 text-xs gap-1 text-muted-foreground hover:text-foreground"
               onClick={resetFilters}
             >
               <X className="h-3 w-3" />
@@ -307,31 +315,14 @@ export function KanbanTab() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 text-xs gap-1"
-            onClick={() => setConfirm("done")}
-            title={t.clearDoneTitle}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span className="capitalize">{t.done}</span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 text-xs gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
-            onClick={() => setConfirm("all")}
-            title={t.wipeAllTitle}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span className="capitalize">{t.all ?? "All"}</span>
-          </Button>
-        </div>
+        <BoardActionsMenu
+          t={t}
+          onClearDone={() => setConfirm("done")}
+          onDeleteAll={() => setConfirm("all")}
+        />
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto md:overflow-y-hidden md:overflow-x-auto flex px-4 has-[[data-kanban-banded]]:md:overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto md:overflow-y-hidden md:overflow-x-auto flex px-4 md:px-8 has-[[data-kanban-banded]]:md:overflow-y-auto">
         {boardReady
           ? (
             <KanbanBoard
@@ -342,6 +333,11 @@ export function KanbanTab() {
           )
           : <KanbanBoardSkeleton />}
       </div>
+      {boardReady && firstColumn && (
+        <AddCardButton semId={boardId} columnId={firstColumn.id} floating
+          order={(board?.cards ?? []).filter((card) => card.columnId === firstColumn.id).length}
+          className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" />
+      )}
 
       <ConfirmDialog
         open={confirm === "done"}
@@ -358,5 +354,23 @@ export function KanbanTab() {
         onConfirm={handleWipeAll}
       />
     </div>
+  );
+}
+
+function BoardActionsMenu({ t, onClearDone, onDeleteAll }) {
+  return (
+    <Menu>
+      <MenuTrigger
+        aria-label={t.moreActions}
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground data-popup-open:bg-card"
+      >
+        <MoreHorizontal className="h-4 w-4" />
+      </MenuTrigger>
+      <MenuContent>
+        <MenuItem icon={CheckCircle2} onClick={onClearDone}>{t.kanbanClearDone}</MenuItem>
+        <MenuSeparator />
+        <MenuItem icon={Trash2} danger onClick={onDeleteAll}>{t.kanbanDeleteAll}</MenuItem>
+      </MenuContent>
+    </Menu>
   );
 }

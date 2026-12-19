@@ -8,10 +8,13 @@ function AppToggle({ app, t, enabled, onToggle }) {
   const Icon = app.icon
   return (
     <label className={cn(
-      'flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors',
-      enabled ? 'border-primary/50 bg-primary/[0.05]' : 'border-border bg-card hover:border-foreground/20',
+      'flex cursor-pointer items-start gap-3 rounded-3xl p-4 transition-colors',
+      enabled ? 'bg-accent' : 'bg-card hover:bg-secondary',
     )}>
-      <Icon className={cn('mt-0.5 h-5 w-5 shrink-0 transition-colors', enabled ? 'text-primary' : 'text-muted-foreground')} />
+      <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors',
+        enabled ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground')}>
+        <Icon className="h-4 w-4" />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">{t[app.labelKey]}</span>
         <span className="block text-xs leading-relaxed text-muted-foreground">{t[app.descKey]}</span>

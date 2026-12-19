@@ -1,4 +1,5 @@
-import { POMODORO_AGGREGATE_ID, getPomodoroTimestamp, isPomodoroAggregate, pomodoroFocusSecsRaw } from '../components/focus/pomodoro/utils'
+import { getPeriodStart, getPomodoroTimestamp } from '../components/focus/pomodoro/utils'
+import { foldPomodoros } from '../lib/focus/pomodoroHistory'
 import { migrateState, normalizeState } from './migrations'
 import {
   isEnvelope, decryptForSlot, aadForLocalSlice, aadForPersonalSlice, aadForExport, WHOLE_STATE,
@@ -48,65 +49,16 @@ function backupOnce(previous) {
   }
 }
 
-function startOfWeekLocal(ts, weekStartsOn = 0) {
-  const d = new Date(ts)
-  d.setHours(0, 0, 0, 0)
-  const day = d.getDay()
-  const diff = (day - weekStartsOn + 7) % 7
-  d.setDate(d.getDate() - diff)
-  return d.getTime()
-}
-
-function getPeriodStart(period) {
-  const now = new Date()
-  if (period === 'day') return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  if (period === 'week') return startOfWeekLocal(now.getTime(), 0)
-  if (period === 'month') return new Date(now.getFullYear(), now.getMonth(), 1).getTime()
-  return 0
-}
-
 function compactPomodorosForStorage(state) {
   const all = Array.isArray(state?.pomodoros) ? state.pomodoros : []
-  if (!all.length) return all
-
   const period = state?.settings?.pomodoro?.resetPeriod ?? 'week'
-  if (period === 'semester') return all
+  if (!all.length || period === 'semester') return all
 
   const start = getPeriodStart(period)
-  const active = []
-  const aggregate = {
-    id: POMODORO_AGGREGATE_ID,
-    kind: 'aggregate',
-    completedCount: 0,
-    abandonedCount: 0,
-    focusSecs: 0,
-  }
-
-  all.forEach(p => {
-    if (isPomodoroAggregate(p)) {
-      aggregate.completedCount += Math.max(0, Number(p.completedCount) || 0)
-      aggregate.abandonedCount += Math.max(0, Number(p.abandonedCount) || 0)
-      aggregate.focusSecs += Math.max(0, Number(p.focusSecs) || 0)
-      return
-    }
-
-    const ts = getPomodoroTimestamp(p)
-    const inActivePeriod = ts > 0 && ts >= start
-    if (inActivePeriod) {
-      active.push(p)
-      return
-    }
-
-    if (p?.abandoned) aggregate.abandonedCount += 1
-    else aggregate.completedCount += 1
-    aggregate.focusSecs += pomodoroFocusSecsRaw(p)
+  return foldPomodoros(all, pomodoro => {
+    const ts = getPomodoroTimestamp(pomodoro)
+    return ts > 0 && ts >= start
   })
-
-  if (aggregate.completedCount + aggregate.abandonedCount > 0) {
-    return [...active, aggregate]
-  }
-
-  return active
 }
 
 function addLoadWarning(warning) {

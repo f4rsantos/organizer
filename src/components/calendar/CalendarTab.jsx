@@ -1,18 +1,23 @@
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useRef } from 'react'
+import { flushSync } from 'react-dom'
+import { morphView } from '@/lib/viewMorph'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   addWeeks, startOfWeek, endOfWeek, parseISO, format, startOfMonth,
-  addMonths, subMonths, addDays, subDays, setISOWeek, startOfISOWeek,
+  addMonths, subMonths, addDays, subDays, setISOWeek, startOfISOWeek, getWeek,
 } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { useWeekContext } from '@/hooks/useWeekContext'
 import { SwipePager } from './SwipePager'
+import { zoomCalendar } from './calendarZoom'
+import { PageHeading } from '@/components/common/PageHeading'
 import { useMergedTasks } from '@/hooks/useMergedTasks'
 import { useMergedEvents } from '@/hooks/useMergedEvents'
 import { CalendarEventProviders } from '@/apps/CalendarEventProviders'
 import { EventForm } from './EventForm'
+import { useExitingValue } from '@/hooks/useExitingValue'
 import { DayDetailDialog } from './DayDetailDialog'
 import { FloatingAddButton } from '@/components/common/FloatingAddButton'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -30,6 +35,13 @@ import { setProviderEvents } from '@/lib/widgets/extraEvents'
 import { nanoid } from '@/lib/ids'
 import { nonClassEventDates } from '@/lib/classes/classEvents'
 import { usePublicHolidays } from '@/hooks/usePublicHolidays'
+import { APP_PLUGINS, CALENDAR_PROVIDERS } from '@/apps/registry'
+import { filterCalendarSources, DEADLINES_SOURCE, GOOGLE_SOURCE, HOLIDAYS_SOURCE, PERSONAL_SOURCE, TIMETABLE_SOURCE } from '@/lib/calendar/calendarSources'
+import { CalendarSourcesPopover } from './CalendarSourcesPopover'
+import { Segmented } from '@/components/common/Segmented'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
+
+const NO_HIDDEN_SOURCES = []
 
 const VIEWS = ['day', 'week', 'month', 'year']
 
@@ -79,7 +91,14 @@ export function CalendarTab() {
     handleProviderEvents(id, events)
     setProviderEvents(id, events)
   }, [handleProviderEvents])
-  const providerEvents = useMemo(() => Object.values(pluginEvents).flat(), [pluginEvents])
+  const hiddenSources = useStore(s => s.settings?.calendarHiddenSources ?? NO_HIDDEN_SOURCES)
+  const updateSettings = useStore(s => s.updateSettings)
+  const enabledProviderIds = useStore(s => CALENDAR_PROVIDERS.filter(plugin => plugin.isEnabled?.(s)).map(plugin => plugin.id).join(','))
+  const googleEnabled = useStore(s => Boolean(APP_PLUGINS.find(plugin => plugin.id === 'googleCalendar')?.isEnabled?.(s)))
+  const hasTimetable = useStore(s => (s.scheduleImports ?? []).length > 0)
+  const toggleSource = id => updateSettings({
+    calendarHiddenSources: hiddenSources.includes(id) ? hiddenSources.filter(x => x !== id) : [...hiddenSources, id],
+  })
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const weekStartsOn = useStore(s => s.settings?.weekStartsOn ?? 1)
@@ -90,6 +109,7 @@ export function CalendarTab() {
   const semEnd = semester ? parseISO(semester.endDate) : null
   const year = new Date().getFullYear()
 
+  const surfaceRef = useRef(null)
   const [view, setView] = useState('month')
   const [anchor, setAnchor] = useState(() => {
     const today = new Date()
@@ -100,6 +120,7 @@ export function CalendarTab() {
   })
   const [dayDetail, setDayDetail] = useState(null)
   const [eventForm, setEventForm] = useState(null)
+  const shownEventForm = useExitingValue(eventForm)
   const [taskEdit, setTaskEdit] = useState(null)
   const updateTask = useStore(s => s.updateTask)
   const { updateSharedTask, teams, shareEventToTeam } = useCollabActions()
@@ -107,21 +128,27 @@ export function CalendarTab() {
   const [shareTeamId, setShareTeamId] = useState('')
 
   const classes = hasScope ? allClasses.filter(c => c.semesterId === activeSemesterId) : []
-  const holidays = hasScope ? [...(allHolidays ?? []).filter(h => h.semesterId === activeSemesterId), ...publicHolidays] : []
+  const visible = filterCalendarSources({
+    events: allEvents,
+    providerEvents: pluginEvents,
+    tasks: allTasks,
+    holidays: [...(allHolidays ?? []).filter(h => h.semesterId === activeSemesterId), ...publicHolidays],
+  }, hiddenSources)
+  const holidays = hasScope ? visible.holidays : []
   const expandRangeStart = new Date(anchor.getFullYear() - 1, 0, 1)
   const expandRangeEnd = new Date(anchor.getFullYear() + 1, 11, 31)
   const events = hasScope
     ? [
         ...expandEventsForRange(
-          allEvents.filter(e => e.semesterId === activeSemesterId || e.semesterId == null),
+          visible.events.filter(e => e.semesterId === activeSemesterId || e.semesterId == null),
           expandRangeStart, expandRangeEnd,
         ),
-        ...providerEvents,
+        ...visible.providerEvents,
       ].map(e => ({ ...e, _range: eventDateRange(e) }))
     : []
   const tasks = hasScope
     ? expandTasksForRange(
-        allTasks.filter(tk => tk.views?.calendar !== false),
+        visible.tasks.filter(tk => tk.views?.calendar !== false),
         expandRangeStart, expandRangeEnd,
       ).map(tk => ({
         ...tk,
@@ -177,8 +204,7 @@ export function CalendarTab() {
 
   const detail = dayDetail ? itemsForDay(dayDetail, tasks, holidays, events) : null
 
-  // EventForm reads props once at mount, so each open needs a distinct key.
-  const openNewEvent =(date, startTime = null, endTime = null, endDate = null) => {
+  const openNewEvent = (date, startTime = null, endTime = null, endDate = null) => {
     setDayDetail(null)
     setEventForm({ key: `new:${nanoid()}`, event: null, defaultDate: date, defaultStartTime: startTime, defaultEndTime: endTime, defaultEndDate: endDate })
   }
@@ -225,50 +251,58 @@ export function CalendarTab() {
     setEventForm({ key: target.id, event: target, defaultDate: null })
   }
 
-  const openMonth = date => { setAnchor(date); setView('month') }
-  const openDay = date => { setAnchor(date); setView('day') }
+  const changeView = (next, date = null) => morphView(() => zoomCalendar({
+    from: view, to: next, date: date ?? anchor, weekStartsOn, surfaceRef,
+    update: () => flushSync(() => {
+      if (date) setAnchor(date)
+      setView(next)
+    }),
+  }), { doc: document, reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false })
+  const openMonth = date => changeView('month', date)
+  const openDay = date => changeView('day', date)
 
-  const headerLabel = () => {
-    if (view === 'day') return `${t.weekdays[(anchor.getDay() + 6) % 7]}, ${anchor.getDate()} ${t.months[anchor.getMonth()]} ${anchor.getFullYear()}`
-    if (view === 'week') {
-      const ws = startOfWeek(anchor, { weekStartsOn })
-      const we = endOfWeek(anchor, { weekStartsOn })
-      return `${format(ws, 'd MMM')} – ${format(we, 'd MMM yyyy')}`
-    }
-    if (view === 'year') return String(anchor.getFullYear())
-    return `${t.months[anchor.getMonth()]} ${anchor.getFullYear()}`
-  }
+  const calendarSources = [
+    { id: PERSONAL_SOURCE, label: t.collabPersonal, color: 'var(--primary)' },
+    hasTimetable && { id: TIMETABLE_SOURCE, label: t.calendarSourceTimetable, color: 'var(--ink-subtle)' },
+    googleEnabled && { id: GOOGLE_SOURCE, label: t.googleCalendar, color: 'var(--focus-ring)' },
+    ...CALENDAR_PROVIDERS
+      .filter(plugin => enabledProviderIds.split(',').includes(plugin.id))
+      .map(plugin => ({ id: plugin.id, label: t[plugin.labelKey], color: 'var(--muted-foreground)' })),
+    { id: DEADLINES_SOURCE, label: t.calendarSourceDeadlines, color: 'var(--due)' },
+    { id: HOLIDAYS_SOURCE, label: t.holidays, color: 'var(--destructive)' },
+  ].filter(Boolean)
+
+  const monthYear = `${t.months[anchor.getMonth()]} ${anchor.getFullYear()}`
+  const heading = {
+    day: { overline: monthYear, title: `${t.weekdays[(anchor.getDay() + 6) % 7].slice(0, 3)} ${anchor.getDate()}` },
+    week: { overline: monthYear, title: t.weekLabel(getWeek(anchor, { weekStartsOn })) },
+    month: { overline: String(anchor.getFullYear()), title: t.months[anchor.getMonth()] },
+    year: { overline: null, title: String(anchor.getFullYear()) },
+  }[view]
+  const viewSwitch = (
+    <Segmented label={t.calendar} value={view} onChange={next => changeView(next)}
+      options={VIEWS.map(v => ({ value: v, label: { day: t.viewDay, week: t.viewWeek, month: t.viewMonth, year: t.viewYear }[v] }))} />
+  )
 
   return (
     <div className="flex flex-col h-tab-pane select-none relative">
       <CalendarEventProviders onEvents={handleWidgetProviderEvents} />
-      <div className="flex items-center gap-1 px-4 pt-3 pb-2 shrink-0">
-        <p className="flex-1 text-xl font-semibold capitalize truncate tracking-tight">{headerLabel()}</p>
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={goPrev} disabled={!canPrev}>
+      <header className="flex shrink-0 items-end gap-1 px-4 pt-6 pb-3 md:px-8 md:pt-10">
+        <PageHeading overline={heading.overline} title={heading.title} className="capitalize" />
+        <div className="mr-2 hidden md:block">{viewSwitch}</div>
+        <CalendarSourcesPopover label={t.calendarSources} sources={calendarSources} hidden={hiddenSources} onToggle={toggleSource} />
+        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t.previous} onClick={goPrev} disabled={!canPrev}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={goNext} disabled={!canNext}>
+        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={t.next} onClick={goNext} disabled={!canNext}>
           <ChevronRight className="h-4 w-4" />
         </Button>
-      </div>
-
-      <div className="flex items-center justify-center px-4 pb-2 shrink-0">
-        <div className="relative grid grid-cols-4 w-full max-w-xs rounded-full bg-muted/60 p-0.5">
-          <div
-            className="absolute inset-y-0.5 rounded-full bg-background shadow-sm transition-[left] duration-200 ease-out"
-            style={{ width: `calc(25% - 4px)`, left: `calc(${VIEWS.indexOf(view)} * 25% + 2px)` }}
-          />
-          {VIEWS.map(v => (
-            <button key={v} type="button" onClick={() => setView(v)}
-              className={`relative z-10 flex items-center justify-center min-w-0 text-xs px-2.5 py-1.5 rounded-full transition-colors ${view === v ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`}>
-              {{ day: t.viewDay, week: t.viewWeek, month: t.viewMonth, year: t.viewYear }[v]}
-            </button>
-          ))}
-        </div>
-      </div>
+        <HeaderBell />
+      </header>
+      <div className="shrink-0 px-4 pb-3 md:hidden">{viewSwitch}</div>
 
       <SwipePager
-        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`}
+        pageKey={`${view}:${format(anchor, 'yyyy-MM-dd')}`} pageGroup={view} pageOrder={anchor.getTime()} surfaceRef={surfaceRef} morphName="calendar-view"
         canPrev={canPrev} canNext={canNext}
         onPrev={goPrev} onNext={goNext}
         renderPage={step => {
@@ -288,14 +322,14 @@ export function CalendarTab() {
                 openNewEvent(format(day, 'yyyy-MM-dd'), startTime, endTime, endDay ? format(endDay, 'yyyy-MM-dd') : null)} />
           )
           return (
-            <YearView year={pageAnchor.getFullYear()} tasks={tasks} holidays={holidays} events={events}
+            <YearView month={pageAnchor} tasks={tasks} holidays={holidays} events={events}
               onOpenMonth={openMonth} onOpenDay={openDay} semStart={semStart} semEnd={semEnd} />
           )
         }}
       />
 
       {hasScope && (
-        <FloatingAddButton label={t.addEvent} className="absolute bottom-6 right-6 z-20"
+        <FloatingAddButton label={t.addEvent} dockFor="calendar" className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6"
           onClick={() => openNewEvent(format(new Date(), 'yyyy-MM-dd'))} />
       )}
 
@@ -339,11 +373,12 @@ export function CalendarTab() {
         </DialogContent>
       </Dialog>
 
-      {eventForm && (
-        <EventForm key={eventForm.key} open onOpenChange={v => !v && setEventForm(null)}
-          event={eventForm.event} semesterId={activeSemesterId} defaultDate={eventForm.defaultDate}
-          defaultStartTime={eventForm.defaultStartTime} defaultEndTime={eventForm.defaultEndTime}
-          defaultEndDate={eventForm.defaultEndDate} />
+      {shownEventForm.value && (
+        <EventForm key={shownEventForm.value.key} open={shownEventForm.open} onOpenChange={v => !v && setEventForm(null)}
+          onOpenChangeComplete={shownEventForm.onExitComplete}
+          event={shownEventForm.value.event} semesterId={activeSemesterId} defaultDate={shownEventForm.value.defaultDate}
+          defaultStartTime={shownEventForm.value.defaultStartTime} defaultEndTime={shownEventForm.value.defaultEndTime}
+          defaultEndDate={shownEventForm.value.defaultEndDate} />
       )}
     </div>
   )

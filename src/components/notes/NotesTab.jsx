@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, useRef } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { Plus, FolderPlus, Archive, FileText, StickyNote, Search } from 'lucide-react'
 import { DndContext, DragOverlay, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { Button } from '@/components/ui/button'
+import { FloatingAddButton } from '@/components/common/FloatingAddButton'
 import { Input } from '@/components/ui/input'
 import { useStore } from '@/store/useStore'
 import { useMergedNotes } from '@/hooks/useMergedNotes'
@@ -23,6 +25,7 @@ import {
   reorderArray,
   resolveFolderHoverAction,
 } from './notesUtils'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function NotesTab() {
   const lang = useStore(s => s.lang ?? 'en')
@@ -369,32 +372,38 @@ export function NotesTab() {
 
   const activeItemData = activeDrag?.note || activeDrag?.folder
 
+  const archivedToggle = (
+    <button onClick={() => setShowArchived(v => !v)}
+      className={cn('flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors',
+        showArchived ? 'bg-accent text-accent-foreground' : 'text-muted-foreground ring-1 ring-inset ring-border hover:bg-card')}>
+      <Archive className="h-3.5 w-3.5" />
+      {t.notesArchived}
+      {archivedCount > 0 && <span className="tabular-nums opacity-70">{archivedCount}</span>}
+    </button>
+  )
+
   return (
     <div className="relative flex flex-col md:flex-row h-tab-pane">
-      <aside className={cn('w-full shrink-0 border-b md:border-b-0 md:border-r border-border/50 flex flex-col md:w-auto md:flex-1',
+      <aside className={cn('w-full min-h-0 flex-1 flex-col border-border/50 md:w-auto md:border-r',
         selected ? 'hidden' : 'flex')}>
-        <div className="p-3 flex items-center gap-2 shrink-0">
+        <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 md:px-8 md:pt-10">
+          <PageHeading title={t.notes} />
+          <HeaderBell />
+        </div>
+        <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-3 md:px-8">
           <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-            <Input value={query} placeholder={t.notesSearch} className="h-8 pl-8" onChange={e => setQuery(e.target.value)} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input value={query} placeholder={t.notesSearch} className="h-10 rounded-full pl-9" onChange={e => setQuery(e.target.value)} />
           </div>
-          <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground" title={t.notesNewFolder}
+          <Button size="icon" variant="ghost" className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground" title={t.notesNewFolder} aria-label={t.notesNewFolder}
             onClick={() => addNoteFolder(t.notesNewFolder, !searching ? mosaicFolderId : null)}>
             <FolderPlus className="h-4 w-4" />
           </Button>
         </div>
-        <div className="px-3 pb-2 shrink-0 flex items-center gap-2">
-          <button onClick={() => setShowArchived(v => !v)}
-            className={cn('flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
-              showArchived ? 'bg-primary/10 border-primary/40 text-primary' : 'border-border/60 text-muted-foreground hover:bg-secondary')}>
-            <Archive className="h-3.5 w-3.5" />
-            {t.notesArchived}
-            {archivedCount > 0 && <span className="text-[10px] opacity-70">({archivedCount})</span>}
-          </button>
-        </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-2 pb-2 space-y-1">
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 space-y-1 md:px-8">
           {showArchived ? (
             <div>
+              <div className="mb-3 flex justify-end">{archivedToggle}</div>
               {filtered.length > 0 ? (
                 <NoteGrid notes={filtered.slice().sort(noteOrder)} folders={EMPTY} selectedId={selectedId} onSelect={handleSelectNote} onDeleteNote={handleDeleteNote} canDeleteNote={canDeleteNote} t={t} flat={true} teamNameFor={getTeamName} />
               ) : (
@@ -410,7 +419,7 @@ export function NotesTab() {
                   currentFolderId={mosaicFolderId} onOpenFolder={setMosaicFolderId}
                   flat={searching} noteCountFor={noteCountFor} onRenameFolder={renameNoteFolder}
                   onDeleteFolder={deleteMosaicFolder} dragHover={dragHover} teamNameFor={getTeamName}
-                  emptyLabel={searching ? t.notesFilterEmpty : t.notesFolderEmpty} />
+                  emptyLabel={searching ? t.notesFilterEmpty : t.notesFolderEmpty} toolbarEnd={archivedToggle} />
                 <DragOverlay dropAnimation={dropOverlayConfig}>
                   {activeDrag ? (
                     <DragOverlayItem item={activeItemData} count={noteCountFor(activeDrag.id)} width={activeDrag?.width} height={activeDrag?.height} t={t} />
@@ -446,6 +455,7 @@ export function NotesTab() {
               hasNext={hasNext}
               folderName={selectedFolder}
               onBack={() => setSelectedId(null)}
+              position={currentIndex >= 0 ? { index: currentIndex + 1, total: activeNoteList.length } : null}
             />
           </div>
         ) : (
@@ -457,10 +467,8 @@ export function NotesTab() {
       </main>
 
       {!selected && (
-        <Button size="icon" className="absolute bottom-6 right-6 z-20 h-12 w-12 rounded-full shadow-lg"
-          title={t.notesNew} onClick={() => create('text')}>
-          <Plus className="h-5 w-5" />
-        </Button>
+        <FloatingAddButton label={t.notesNew} dockFor="notes" onClick={() => create('text')}
+          className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" />
       )}
 
       <ConfirmDialog

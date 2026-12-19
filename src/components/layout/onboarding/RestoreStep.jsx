@@ -7,7 +7,8 @@ import { inspectRemoteState, loadFirebaseConfig, pullFromFirebase } from '@/lib/
 import { describeFirebaseError } from '@/lib/firebaseErrors'
 import { restoreFromRemote, RESTORE_TIMEOUT } from '@/lib/sync/restoreRemote'
 import { useFirebaseConnect } from '@/hooks/useFirebaseConnect'
-import { ConnectUnlockPrompt, FirebaseConfigInput } from '@/components/settings/FirebaseSyncPanel'
+import { ConnectUnlockPrompt } from '@/components/settings/FirebaseSyncPanel'
+import { FirebaseConfigInput } from '@/components/settings/FirebaseConfigInput'
 import { ChoiceCard } from './ChoiceCard'
 import { StepHeading } from './StepHeading'
 
@@ -28,7 +29,7 @@ const OUTCOME_TEXT_KEYS = { empty: 'obRestoreEmpty', newer: 'obRestoreNewer', in
 function RestoreStatus({ t, status, onRetry, onStartFresh }) {
   if (status.phase === 'working') {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
+      <div className="flex items-center gap-3 rounded-3xl bg-card p-4 text-sm">
         <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
         <span>{t.obRestoreWorking}</span>
       </div>
@@ -36,7 +37,7 @@ function RestoreStatus({ t, status, onRetry, onStartFresh }) {
   }
   if (status.phase !== 'error') return null
   return (
-    <div className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+    <div className="space-y-3 rounded-3xl bg-danger-soft p-4">
       <div className="flex gap-2.5 text-sm">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
         <p className="leading-relaxed">{status.message}</p>

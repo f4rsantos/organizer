@@ -1,4 +1,5 @@
-import { eachDayOfInterval, endOfMonth, isSameDay, isSameMonth, isWithinInterval, parseISO, startOfMonth, startOfWeek } from 'date-fns'
+import { useLayoutEffect, useRef } from 'react'
+import { eachDayOfInterval, endOfMonth, format, isSameDay, isSameMonth, isWithinInterval, parseISO, startOfMonth, startOfWeek } from 'date-fns'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 
@@ -21,7 +22,7 @@ function MiniMonth({ year, monthIndex, tasks, holidays, events, onOpenMonth, onO
   while (days.length < 42) days.push(new Date(days[days.length - 1].getTime() + 86400000))
 
   return (
-    <div className="flex flex-col gap-1">
+    <div data-calendar-month={format(monthDate, 'yyyy-MM')} className="flex flex-col gap-1">
       <button type="button" onClick={() => onOpenMonth(monthDate)}
         className="text-xs font-semibold capitalize text-left tracking-tight hover:text-primary transition-colors">
         {t.months[monthIndex]}
@@ -33,7 +34,7 @@ function MiniMonth({ year, monthIndex, tasks, holidays, events, onOpenMonth, onO
           const hasItems = inMonth && dayHasItems(day, tasks, holidays, events)
           const inSemester = (!semStart || day >= semStart) && (!semEnd || day <= semEnd)
           return (
-            <button key={day.toISOString()} type="button" disabled={!inSemester}
+            <button key={day.toISOString()} type="button" data-calendar-day={format(day, 'yyyy-MM-dd')} disabled={!inSemester}
               onClick={() => onOpenDay(day)}
               className={`relative aspect-square text-[8px] flex items-center justify-center rounded-full transition-colors
                 ${!inMonth ? 'opacity-25' : ''}
@@ -51,10 +52,23 @@ function MiniMonth({ year, monthIndex, tasks, holidays, events, onOpenMonth, onO
   )
 }
 
-export function YearView({ year, tasks, holidays, events, onOpenMonth, onOpenDay, semStart, semEnd }) {
+function useCenteredMonth(scrollRef, month) {
+  const monthKey = format(month, 'yyyy-MM')
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current
+    const box = scroller.querySelector(`[data-calendar-month="${monthKey}"]`).getBoundingClientRect()
+    const offsetTop = box.top - scroller.getBoundingClientRect().top + scroller.scrollTop
+    scroller.scrollTop = offsetTop - (scroller.clientHeight - box.height) / 2
+  }, [scrollRef, monthKey])
+}
+
+export function YearView({ month, tasks, holidays, events, onOpenMonth, onOpenDay, semStart, semEnd }) {
+  const scrollRef = useRef(null)
+  useCenteredMonth(scrollRef, month)
+  const year = month.getFullYear()
   const months = Array.from({ length: 12 }, (_, i) => i)
   return (
-    <div className="flex-1 min-h-0 overflow-auto p-3">
+    <div ref={scrollRef} className="flex-1 min-h-0 overflow-auto p-3">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {months.map(m => (
           <MiniMonth key={m} year={year} monthIndex={m} tasks={tasks} holidays={holidays} events={events}

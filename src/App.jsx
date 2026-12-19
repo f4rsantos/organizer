@@ -23,6 +23,7 @@ import { SettingsTab } from '@/components/settings/SettingsTab'
 import { getAppTabs, getAppById } from '@/apps/registry'
 import { StorageWarningModal } from '@/components/common/StorageWarningModal'
 import { useTheme } from '@/hooks/useTheme'
+import { DaySweepHost } from '@/components/sweep/DaySweepHost'
 import { useStandby } from '@/hooks/useStandby'
 import { useWidgetSync } from '@/hooks/useWidgetSync'
 import { useLiveActivities } from '@/hooks/useLiveActivities'
@@ -34,6 +35,7 @@ import { BreakActivityHost } from '@/components/breakActivity/BreakActivityHost'
 import { useTodayLanding } from '@/apps/today/useTodayLanding'
 import { SpotlightOverlay } from '@/apps/quickAction/SpotlightOverlay'
 import { QuickActionUndoToast } from '@/components/tasks/quickAction/QuickActionUndoToast'
+import { UndoToast } from '@/components/common/UndoToast'
 import { NotificationsHost } from '@/components/notifications/NotificationsHost'
 import { CollabAliasPromptModal } from '@/components/collab/CollabAliasPromptModal'
 import { SyncRulesUpdateHost } from '@/components/settings/SyncRulesUpdateHost'
@@ -44,6 +46,7 @@ import { loadFirebaseConfig } from '@/lib/firebase'
 import { useStrings } from '@/lib/strings'
 import { collabErrorTextForCode } from '@/lib/collab/errors'
 import { matchesShortcut, defaultQuickActionShortcut } from '@/lib/shortcuts'
+import { GlobalTooltips } from '@/components/common/GlobalTooltips'
 
 const IS_NATIVE = typeof __NATIVE_BUILD__ !== 'undefined' && __NATIVE_BUILD__ === true
 const isStandalone = () =>
@@ -62,6 +65,11 @@ function enabledPluginTabIds(state) {
     .filter(pt => !CORE_TABS.includes(pt.id))
     .filter(pt => getAppById(pt.id)?.isEnabled(state))
     .map(pt => pt.id)
+}
+
+function fullscreenAppFor(activeTab, tabs) {
+  if (!tabs.includes(activeTab)) return null
+  return getAppTabs().find(tab => tab.id === activeTab && tab.fullscreen)?.component ?? null
 }
 
 function hasNewerVersionWarning() {
@@ -142,10 +150,7 @@ const GLASS_SCROLL_TABS = new Set(['settings', 'grades', 'focus'])
 function TabPanel({ id, activeTab, children }) {
   const isActive = id === activeTab
   return (
-    <div aria-hidden={!isActive} data-tab-panel data-glass-scroll={GLASS_SCROLL_TABS.has(id) || undefined} className={cn(
-      'transition-opacity duration-150 h-full w-full',
-      isActive ? 'opacity-100' : 'pointer-events-none opacity-0 invisible absolute inset-0'
-    )}>
+    <div aria-hidden={!isActive} data-tab-panel data-active={isActive || undefined} data-glass-scroll={GLASS_SCROLL_TABS.has(id) || undefined} className="h-full min-h-0 w-full min-w-0">
       {children}
     </div>
   )
@@ -178,10 +183,13 @@ export default function App() {
     const remembered = readLastTab()
     return known.includes(remembered) ? remembered : 'tasks'
   })
+  const FullscreenApp = fullscreenAppFor(activeTab, tabs)
+  const returnTab = useRef('tasks')
   useEffect(() => {
     writeLastTab(activeTab)
     useStore.getState().setCurrentTab(activeTab)
-  }, [activeTab])
+    if (!FullscreenApp) returnTab.current = activeTab
+  }, [activeTab, FullscreenApp])
 
   // State loads from IndexedDB after the first render, so the tab chosen by the
   // initializer predates defaultTab being known. Resolve it once on hydration.
@@ -215,10 +223,11 @@ export default function App() {
   const isIconsOnly = navbarLabelMode === 'icons'
   const requestedTab = useStore(s => s.activeTab)
   const clearRequestedTab = useStore(s => s.setActiveTab)
-  if (requestedTab && tabs.includes(requestedTab)) {
-    setActiveTab(requestedTab)
-    clearRequestedTab(null)
-  }
+  const canOpenRequestedTab = Boolean(requestedTab) && tabs.includes(requestedTab)
+  if (canOpenRequestedTab && requestedTab !== activeTab) setActiveTab(requestedTab)
+  useEffect(() => {
+    if (canOpenRequestedTab) clearRequestedTab(null)
+  }, [canOpenRequestedTab, clearRequestedTab])
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showStorageWarning, setShowStorageWarning] = useState(false)
   const [standalone, setStandalone] = useState(isStandalone)
@@ -332,17 +341,20 @@ export default function App() {
 
   if (standbyActive) return <AppShell><StandbyOverlay /></AppShell>
 
+  if (FullscreenApp) return <AppShell><FullscreenApp onLeave={() => setActiveTab(returnTab.current)} /><NotificationsHost /></AppShell>
+
   const contentPadding = nativeTabBarActive ? `native-tab-bar-${nativeTabBarPlacement}`
     : mobileSide ? 'pb-0'
-    : isIconsOnly ? 'pb-tab-bar-compact'
-    : 'pb-tab-bar'
+    : isIconsOnly ? 'floating-tab-bar-compact'
+    : 'floating-tab-bar'
   return (
     <AppShell>
       <div className="flex h-full overflow-hidden">
-        {!nativeTabBarActive && <SideBar activeTab={activeTab} onTabChange={setActiveTab} open={sidebarOpen} onToggle={() => setSidebarOpen(v => !v)} mobileSide={mobileSide} />}
-        <div className={cn('relative min-w-0 flex-1 overflow-hidden md:pb-0', safeTop && 'native-safe-top', contentPadding)}>
+        {!nativeTabBarActive && <SideBar activeTab={activeTab} onTabChange={setActiveTab} open={sidebarOpen} onToggle={() => setSidebarOpen(v => !v)} mobileSide={mobileSide && !isDesktopLayout} />}
+        <div className={cn('relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden md:pb-0', safeTop && 'native-safe-top', contentPadding)}>
           {tabs.map(tab => {
             const pluginTab = getAppTabs().find(pt => pt.id === tab)
+            if (pluginTab?.fullscreen) return null
             const PluginComp = pluginTab?.component
             return (
               <TabPanel key={tab} id={tab} activeTab={activeTab}>
@@ -373,8 +385,11 @@ export default function App() {
       <PresetUpdateDialog />
       {showStorageWarning && <StorageWarningModal onDismiss={() => setShowStorageWarning(false)} />}
       <SpotlightOverlay open={spotlightOpen} onClose={() => setSpotlightOpen(false)} />
+      <GlobalTooltips />
       <QuickActionUndoToast />
+      <UndoToast />
       <NotificationsHost />
+      <DaySweepHost />
       <CollabAliasPromptModal />
       <SyncRulesUpdateHost syncStatus={syncStatus} onResolved={pullNow} />
       <ProactiveSuggestionHost />

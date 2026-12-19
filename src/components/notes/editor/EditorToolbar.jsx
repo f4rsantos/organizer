@@ -1,92 +1,85 @@
-﻿import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef } from 'react'
+import { useEditorState } from '@tiptap/react'
 import {
-  Bold, Italic, Strikethrough, Code, Heading1, Heading2, Heading3,
-  List, ListOrdered, ListChecks, Quote, Table as TableIcon, Link2, Link2Off,
-  Undo2, Redo2, Palette, Type, Minus, Plus, Mic,
+  Bold, Italic, Underline, Strikethrough, Code, Heading1, Heading2, Heading3, Pilcrow, Quote, SquareCode,
+  List, ListOrdered, ListChecks, Table as TableIcon, Link2, Link2Off, Minus, Undo2, Redo2, Mic,
+  Baseline, Highlighter, AlignLeft, AlignCenter, AlignRight, AlignJustify, RemoveFormatting,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { cn } from '@/lib/utils'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { PRESET_COLORS } from '@/lib/constants'
 import { useSpeechInput } from '@/hooks/useSpeechInput'
 import { formatShortcut } from '@/lib/shortcuts'
+import { fontSizeInPx } from '@/lib/notes/fontSize'
+import { BODY_SIZE_PX } from '@/lib/notes/ruling'
+import { ToolButton, ToolbarDivider, ToolMenu, ToolMenuOption } from './toolbar/ToolbarControls'
+import { ColorPopover } from './toolbar/ColorPopover'
 
-const FONT_SIZES = [
-  { value: null, labelKey: 'notesSizeNormal' },
-  { value: '0.85em', labelKey: 'notesSizeSmall' },
-  { value: '1.25em', labelKey: 'notesSizeLarge' },
-  { value: '1.6em', labelKey: 'notesSizeHuge' },
+const FONT_SIZES_PX = [12, 13, 15, 18, 20, 24, 30, 36]
+const HIGHLIGHT_ALPHA = '40'
+const HEX_LENGTH = 7
+const TABLE_SIZE = { rows: 3, cols: 3, withHeaderRow: true }
+
+const FONT_FAMILIES = [
+  { id: 'sans', value: null, labelKey: 'notesFontSans' },
+  { id: 'serif', value: 'ui-serif, Georgia, Cambria, serif', labelKey: 'notesFontSerif' },
+  { id: 'mono', value: 'ui-monospace, SFMono-Regular, Menlo, monospace', labelKey: 'notesFontMono' },
+]
+
+const BLOCK_STYLES = [
+  { id: 'paragraph', labelKey: 'notesText', icon: Pilcrow, isActive: e => e.isActive('paragraph'), apply: c => c.setParagraph() },
+  { id: 'h1', labelKey: 'notesHeading1', icon: Heading1, isActive: e => e.isActive('heading', { level: 1 }), apply: c => c.setHeading({ level: 1 }) },
+  { id: 'h2', labelKey: 'notesHeading2', icon: Heading2, isActive: e => e.isActive('heading', { level: 2 }), apply: c => c.setHeading({ level: 2 }) },
+  { id: 'h3', labelKey: 'notesHeading3', icon: Heading3, isActive: e => e.isActive('heading', { level: 3 }), apply: c => c.setHeading({ level: 3 }) },
+  { id: 'quote', labelKey: 'notesQuote', icon: Quote, isActive: e => e.isActive('blockquote'), apply: c => c.toggleBlockquote() },
+  { id: 'code', labelKey: 'notesCodeBlock', icon: SquareCode, isActive: e => e.isActive('codeBlock'), apply: c => c.toggleCodeBlock() },
+]
+
+const ALIGNMENTS = [
+  { id: 'left', labelKey: 'notesAlignLeft', icon: AlignLeft },
+  { id: 'center', labelKey: 'notesAlignCenter', icon: AlignCenter },
+  { id: 'right', labelKey: 'notesAlignRight', icon: AlignRight },
+  { id: 'justify', labelKey: 'notesAlignJustify', icon: AlignJustify },
 ]
 
 const TOOL_SHORTCUTS = {
   bold: { key: 'b', ctrl: true },
   italic: { key: 'i', ctrl: true },
+  underline: { key: 'u', ctrl: true },
   strike: { key: 's', ctrl: true, shift: true },
-  heading1: { key: '1', ctrl: true, alt: true },
-  heading2: { key: '2', ctrl: true, alt: true },
-  heading3: { key: '3', ctrl: true, alt: true },
   bulletList: { key: '8', ctrl: true, shift: true },
   orderedList: { key: '7', ctrl: true, shift: true },
   taskList: { key: '9', ctrl: true, shift: true },
-  quote: { key: 'b', ctrl: true, shift: true },
-  codeBlock: { key: 'c', ctrl: true, alt: true },
   undo: { key: 'z', ctrl: true },
   redo: { key: 'z', ctrl: true, shift: true },
 }
 
-function toolTitle(label, shortcutId) {
-  const shortcut = TOOL_SHORTCUTS[shortcutId]
-  if (!shortcut) return label
-  return `${label} (${formatShortcut(shortcut)})`
-}
+const shortcutLabel = id => formatShortcut(TOOL_SHORTCUTS[id])
 
-function ToolButton({ icon: Icon, active, disabled, title, shortcut, onClick }) {
-  return (
-    <Button type="button" variant="ghost" size="icon" title={shortcut ? toolTitle(title, shortcut) : title} disabled={disabled}
-      onMouseDown={e => e.preventDefault()}
-      onClick={onClick}
-      className={cn('h-7 w-7 shrink-0', active && 'bg-primary/15 text-primary')}>
-      <Icon className="h-3.5 w-3.5" />
-    </Button>
-  )
-}
-
-function Popover({ open, children }) {
-  if (!open) return null
-  return (
-    <div className="absolute left-0 top-8 z-20 rounded-lg border border-border bg-popover p-2 shadow-md">
-      {children}
-    </div>
-  )
-}
-
-function normalizeHex(value) {
-  const raw = String(value ?? '').trim().replace(/^#/, '')
-  if (!/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(raw)) return null
-  const full = raw.length === 3 ? raw.split('').map(c => c + c).join('') : raw
-  return `#${full.toLowerCase()}`
-}
-
-export function EditorToolbar({ editor, t, lang }) {
-  const [palette, setPalette] = useState(false)
-  const [sizes, setSizes] = useState(false)
-  const [linkOpen, setLinkOpen] = useState(false)
-  const [linkUrl, setLinkUrl] = useState('')
-  const [hex, setHex] = useState('')
-
-  const chain = () => editor.chain().focus()
-
-  const applyHex = () => {
-    const color = normalizeHex(hex)
-    if (!color) return
-    chain().setColor(color).run()
-    setHex('')
-    setPalette(false)
+function readToolbarState(editor) {
+  const textStyle = editor.getAttributes('textStyle')
+  const align = editor.getAttributes('paragraph').textAlign ?? editor.getAttributes('heading').textAlign ?? 'left'
+  return {
+    bold: editor.isActive('bold'),
+    italic: editor.isActive('italic'),
+    underline: editor.isActive('underline'),
+    strike: editor.isActive('strike'),
+    code: editor.isActive('code'),
+    link: editor.isActive('link'),
+    bulletList: editor.isActive('bulletList'),
+    orderedList: editor.isActive('orderedList'),
+    taskList: editor.isActive('taskList'),
+    blockStyle: BLOCK_STYLES.find(style => style.isActive(editor))?.id ?? 'paragraph',
+    fontFamily: FONT_FAMILIES.find(font => font.value && font.value === textStyle.fontFamily)?.id ?? 'sans',
+    fontSize: fontSizeInPx(textStyle.fontSize, BODY_SIZE_PX),
+    color: textStyle.color ?? null,
+    highlight: textStyle.backgroundColor ? textStyle.backgroundColor.slice(0, HEX_LENGTH) : null,
+    align,
+    canUndo: editor.can().undo(),
+    canRedo: editor.can().redo(),
   }
+}
 
-  // Recognition resends the full transcript on every event, so the previously
-  // inserted span is replaced rather than appended to.
+function useDictation(editor, lang) {
   const dictationRef = useRef(null)
   const speech = useSpeechInput({
     lang,
@@ -104,157 +97,123 @@ export function EditorToolbar({ editor, t, lang }) {
     if (!speech.isListening) dictationRef.current = null
   }, [speech.isListening])
 
-  const applyLink = () => {
-    const url = linkUrl.trim()
-    if (url) chain().extendMarkRange('link').setLink({ href: url }).run()
-    setLinkOpen(false)
-    setLinkUrl('')
+  return speech
+}
+
+export function EditorToolbar({ editor, t, lang, onOpenLink }) {
+  const state = useEditorState({ editor, selector: ({ editor: instance }) => readToolbarState(instance) })
+  const speech = useDictation(editor, lang)
+  const chain = () => editor.chain().focus()
+
+  const blockStyle = BLOCK_STYLES.find(style => style.id === state.blockStyle) ?? BLOCK_STYLES[0]
+  const fontFamily = FONT_FAMILIES.find(font => font.id === state.fontFamily) ?? FONT_FAMILIES[0]
+  const alignment = ALIGNMENTS.find(entry => entry.id === state.align) ?? ALIGNMENTS[0]
+
+  const setFontSize = px => {
+    if (px === BODY_SIZE_PX) chain().unsetFontSize().run()
+    else chain().setFontSize(`${px}px`).run()
+  }
+
+  const setFontFamily = font => {
+    if (font.value) chain().setFontFamily(font.value).run()
+    else chain().unsetFontFamily().run()
   }
 
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-border/60 bg-card/40 p-1">
-        <ToolButton icon={Bold} title={t.notesBold} shortcut="bold" active={editor.isActive('bold')}
+    <TooltipProvider>
+      <div role="toolbar" aria-label={t.notesFormatting}
+        className="flex items-center gap-0.5 overflow-x-auto rounded-full bg-card p-1 shadow-[inset_0_0_0_1px_var(--border)] [scrollbar-width:none]">
+        <ToolButton icon={Undo2} label={t.notesUndo} shortcut={shortcutLabel('undo')} disabled={!state.canUndo}
+          onClick={() => chain().undo().run()} />
+        <ToolButton icon={Redo2} label={t.notesRedo} shortcut={shortcutLabel('redo')} disabled={!state.canRedo}
+          onClick={() => chain().redo().run()} />
+
+        <ToolbarDivider />
+
+        <ToolMenu label={t.notesBlockStyle} icon={blockStyle.icon} value={t[blockStyle.labelKey]} width="w-52">
+          {BLOCK_STYLES.map(style => (
+            <ToolMenuOption key={style.id} icon={style.icon} selected={style.id === state.blockStyle}
+              onSelect={() => style.apply(chain()).run()}>
+              {t[style.labelKey]}
+            </ToolMenuOption>
+          ))}
+        </ToolMenu>
+        <ToolMenu label={t.notesFont} value={t[fontFamily.labelKey]}>
+          {FONT_FAMILIES.map(font => (
+            <ToolMenuOption key={font.id} selected={font.id === state.fontFamily} style={{ fontFamily: font.value ?? undefined }}
+              onSelect={() => setFontFamily(font)}>
+              {t[font.labelKey]}
+            </ToolMenuOption>
+          ))}
+        </ToolMenu>
+        <ToolMenu label={t.notesTextSize} value={String(state.fontSize)} width="w-28">
+          {FONT_SIZES_PX.map(px => (
+            <ToolMenuOption key={px} selected={px === state.fontSize} onSelect={() => setFontSize(px)}>
+              <span className="tabular-nums">{px}</span>
+            </ToolMenuOption>
+          ))}
+        </ToolMenu>
+
+        <ToolbarDivider />
+
+        <ToolButton icon={Bold} label={t.notesBold} shortcut={shortcutLabel('bold')} active={state.bold}
           onClick={() => chain().toggleBold().run()} />
-        <ToolButton icon={Italic} title={t.notesItalic} shortcut="italic" active={editor.isActive('italic')}
+        <ToolButton icon={Italic} label={t.notesItalic} shortcut={shortcutLabel('italic')} active={state.italic}
           onClick={() => chain().toggleItalic().run()} />
-        <ToolButton icon={Strikethrough} title={t.notesStrike} shortcut="strike" active={editor.isActive('strike')}
+        <ToolButton icon={Underline} label={t.notesUnderline} shortcut={shortcutLabel('underline')} active={state.underline}
+          onClick={() => chain().toggleUnderline().run()} />
+        <ToolButton icon={Strikethrough} label={t.notesStrike} shortcut={shortcutLabel('strike')} active={state.strike}
           onClick={() => chain().toggleStrike().run()} />
+        <ToolButton icon={Code} label={t.notesInlineCode} active={state.code}
+          onClick={() => chain().toggleCode().run()} />
+        <ColorPopover icon={Baseline} label={t.notesTextColor} resetLabel={t.notesColorReset}
+          customLabel={t.notesColorCustom} applyLabel={t.notesColorApply}
+          colors={PRESET_COLORS} current={state.color}
+          swatchStyle={color => ({ backgroundColor: color })}
+          onPick={color => chain().setColor(color).run()}
+          onReset={() => chain().unsetColor().run()} />
+        <ColorPopover icon={Highlighter} label={t.notesHighlight} resetLabel={t.notesHighlightNone}
+          customLabel={t.notesColorCustom} applyLabel={t.notesColorApply}
+          colors={PRESET_COLORS} current={state.highlight}
+          swatchStyle={color => ({ backgroundColor: `${color}${HIGHLIGHT_ALPHA}`, boxShadow: `inset 0 0 0 1.5px ${color}` })}
+          onPick={color => chain().setBackgroundColor(`${color.slice(0, HEX_LENGTH)}${HIGHLIGHT_ALPHA}`).run()}
+          onReset={() => chain().unsetBackgroundColor().run()} />
 
-        <span className="mx-1 h-4 w-px bg-border" />
+        <ToolbarDivider />
 
-        <ToolButton icon={Heading1} title={t.notesHeading1} shortcut="heading1" active={editor.isActive('heading', { level: 1 })}
-          onClick={() => chain().toggleHeading({ level: 1 }).run()} />
-        <ToolButton icon={Heading2} title={t.notesHeading2} shortcut="heading2" active={editor.isActive('heading', { level: 2 })}
-          onClick={() => chain().toggleHeading({ level: 2 }).run()} />
-        <ToolButton icon={Heading3} title={t.notesHeading3} shortcut="heading3" active={editor.isActive('heading', { level: 3 })}
-          onClick={() => chain().toggleHeading({ level: 3 }).run()} />
-
-        <span className="mx-1 h-4 w-px bg-border" />
-
-        <ToolButton icon={List} title={t.notesBulletList} shortcut="bulletList" active={editor.isActive('bulletList')}
+        <ToolMenu label={t.notesAlign} icon={alignment.icon} width="w-48">
+          {ALIGNMENTS.map(entry => (
+            <ToolMenuOption key={entry.id} icon={entry.icon} selected={entry.id === state.align}
+              onSelect={() => chain().setTextAlign(entry.id).run()}>
+              {t[entry.labelKey]}
+            </ToolMenuOption>
+          ))}
+        </ToolMenu>
+        <ToolButton icon={List} label={t.notesBulletList} shortcut={shortcutLabel('bulletList')} active={state.bulletList}
           onClick={() => chain().toggleBulletList().run()} />
-        <ToolButton icon={ListOrdered} title={t.notesOrderedList} shortcut="orderedList" active={editor.isActive('orderedList')}
+        <ToolButton icon={ListOrdered} label={t.notesOrderedList} shortcut={shortcutLabel('orderedList')} active={state.orderedList}
           onClick={() => chain().toggleOrderedList().run()} />
-        <ToolButton icon={ListChecks} title={t.notesTaskList} shortcut="taskList" active={editor.isActive('taskList')}
+        <ToolButton icon={ListChecks} label={t.notesTaskList} shortcut={shortcutLabel('taskList')} active={state.taskList}
           onClick={() => chain().toggleTaskList().run()} />
-        <ToolButton icon={Quote} title={t.notesQuote} shortcut="quote" active={editor.isActive('blockquote')}
-          onClick={() => chain().toggleBlockquote().run()} />
 
-        <span className="mx-1 h-4 w-px bg-border" />
+        <ToolbarDivider />
 
-        <ToolButton icon={TableIcon} title={t.notesInsertTable}
-          onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} />
-        <ToolButton icon={Code} title={t.notesCodeBlock} shortcut="codeBlock" active={editor.isActive('codeBlock')}
-          onClick={() => chain().toggleCodeBlock().run()} />
-        <ToolButton icon={Minus} title={t.notesDivider}
-          onClick={() => chain().setHorizontalRule().run()} />
-
-        {editor.isActive('link') ? (
-          <ToolButton icon={Link2Off} title={t.notesRemoveLink} active
-            onClick={() => chain().unsetLink().run()} />
-        ) : (
-          <ToolButton icon={Link2} title={t.notesAddLink}
-            onClick={() => { setLinkUrl(''); setLinkOpen(true) }} />
-        )}
-
-        <span className="mx-1 h-4 w-px bg-border" />
-
-        <div className="relative">
-          <ToolButton icon={Palette} title={t.notesTextColor} active={palette}
-            onClick={() => { setPalette(v => !v); setSizes(false) }} />
-          <Popover open={palette}>
-            <div className="grid w-44 grid-cols-6 gap-1">
-              {PRESET_COLORS.map(color => (
-                <button key={color} type="button" title={color}
-                  className="h-5 w-5 rounded-full border border-border/50"
-                  style={{ backgroundColor: color }}
-                  onMouseDown={e => e.preventDefault()}
-                  onClick={() => { chain().setColor(color).run(); setPalette(false) }} />
-              ))}
-              <label title={t.notesColorCustom}
-                className="relative flex h-5 w-5 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-muted-foreground/60 text-muted-foreground hover:text-foreground">
-                <Plus className="h-3 w-3" />
-                <input type="color"
-                  className="absolute inset-0 h-full w-full cursor-pointer appearance-none border-0 bg-transparent p-0 opacity-0"
-                  onChange={e => { chain().setColor(e.target.value).run(); setPalette(false) }} />
-              </label>
-            </div>
-            <div className="mt-2 flex items-center gap-1.5">
-              <span className="text-[11px] text-muted-foreground">#</span>
-              <input value={hex} placeholder="7c3aed" spellCheck={false} maxLength={7}
-                className="h-6 w-20 rounded border border-border bg-background px-1.5 font-mono text-[11px] outline-none focus:ring-1 focus:ring-primary/40"
-                onMouseDown={e => e.stopPropagation()}
-                onChange={e => setHex(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') applyHex() }} />
-              <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px]"
-                disabled={!normalizeHex(hex)}
-                onMouseDown={e => e.preventDefault()}
-                onClick={applyHex}>
-                {t.notesColorApply}
-              </Button>
-            </div>
-            <button type="button"
-              className="mt-2 w-full rounded px-2 py-1 text-left text-xs text-muted-foreground hover:bg-accent"
-              onMouseDown={e => e.preventDefault()}
-              onClick={() => { chain().unsetColor().run(); setPalette(false) }}>
-              {t.notesColorReset}
-            </button>
-          </Popover>
-        </div>
-
-        <div className="relative">
-          <ToolButton icon={Type} title={t.notesTextSize} active={sizes}
-            onClick={() => { setSizes(v => !v); setPalette(false) }} />
-          <Popover open={sizes}>
-            <div className="flex w-32 flex-col">
-              {FONT_SIZES.map(size => (
-                <button key={size.labelKey} type="button"
-                  className="rounded px-2 py-1 text-left text-xs hover:bg-accent"
-                  style={size.value ? { fontSize: size.value } : undefined}
-                  onMouseDown={e => e.preventDefault()}
-                  onClick={() => {
-                    if (size.value) chain().setFontSize(size.value).run()
-                    else chain().unsetFontSize().run()
-                    setSizes(false)
-                  }}>
-                  {t[size.labelKey]}
-                </button>
-              ))}
-            </div>
-          </Popover>
-        </div>
-
-        <span className="mx-1 h-4 w-px bg-border" />
+        {state.link
+          ? <ToolButton icon={Link2Off} label={t.notesRemoveLink} active onClick={() => chain().unsetLink().run()} />
+          : <ToolButton icon={Link2} label={t.notesAddLink} onClick={onOpenLink} />}
+        <ToolButton icon={TableIcon} label={t.notesInsertTable} onClick={() => chain().insertTable(TABLE_SIZE).run()} />
+        <ToolButton icon={Minus} label={t.notesDivider} onClick={() => chain().setHorizontalRule().run()} />
+        <ToolButton icon={RemoveFormatting} label={t.notesClearFormatting}
+          onClick={() => chain().unsetAllMarks().setTextAlign('left').run()} />
 
         {speech.isSupported && (
-          <ToolButton icon={Mic} active={speech.isListening}
-            title={speech.isListening ? t.voiceInputStopAria : t.voiceInputAria}
-            onClick={() => (speech.isListening ? speech.stop() : speech.start())} />
+          <>
+            <ToolbarDivider />
+            <ToolButton icon={Mic} label={speech.isListening ? t.voiceInputStopAria : t.voiceInputAria} active={speech.isListening}
+              onClick={() => (speech.isListening ? speech.stop() : speech.start())} />
+          </>
         )}
-
-        <ToolButton icon={Undo2} title={t.notesUndo} shortcut="undo" disabled={!editor.can().undo()}
-          onClick={() => chain().undo().run()} />
-        <ToolButton icon={Redo2} title={t.notesRedo} shortcut="redo" disabled={!editor.can().redo()}
-          onClick={() => chain().redo().run()} />
       </div>
-
-      <Dialog open={linkOpen} onOpenChange={setLinkOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{t.notesAddLink}</DialogTitle>
-          </DialogHeader>
-          <Input value={linkUrl} placeholder="https://" autoFocus
-            onChange={e => setLinkUrl(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') applyLink() }} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setLinkOpen(false)}>{t.cancel}</Button>
-            <Button onClick={applyLink}>{t.save}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+    </TooltipProvider>
   )
 }
-
-

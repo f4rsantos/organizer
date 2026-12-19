@@ -15,7 +15,7 @@ export function TaskMentionPopup({ tasks, activeIndex, onSelect, onHover, emptyL
 
   return (
     <div style={style}
-      className="absolute z-20 w-max min-w-48 max-w-sm rounded-lg border border-border bg-popover shadow-md overflow-hidden">
+      className="absolute z-20 w-max min-w-48 max-w-sm rounded-2xl bg-popover p-1 shadow-xl ring-1 ring-foreground/5 overflow-hidden">
       <div ref={listRef} className="max-h-48 overflow-y-auto py-1">
         {tasks.length === 0
           ? <div className="px-3 py-2 text-sm text-muted-foreground">{emptyLabel}</div>

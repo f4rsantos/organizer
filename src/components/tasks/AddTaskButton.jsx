@@ -22,6 +22,7 @@ export function AddTaskButton({
   dateToWeekFn = null,
   className,
   floating = false,
+  dockFor = null,
 }) {
   const [open, setOpen] = useState(false);
   const lang = useStore((s) => s.lang ?? "en");
@@ -30,7 +31,7 @@ export function AddTaskButton({
   return (
     <>
       {floating
-        ? <FloatingAddButton label={t.addTask} className={className} onClick={() => setOpen(true)} />
+        ? <FloatingAddButton label={t.addTask} className={className} dockFor={dockFor} onClick={() => setOpen(true)} />
         : (
           <Button size="icon" aria-label={t.addTask} className={className} onClick={() => setOpen(true)}>
             <Plus className="h-5 w-5" />
@@ -41,8 +42,7 @@ export function AddTaskButton({
           <DialogHeader>
             <DialogTitle>{t.addTask}</DialogTitle>
           </DialogHeader>
-          {open && (
-            <TaskForm
+          <TaskForm
               semesterId={semesterId}
               classes={classes}
               weekCount={weekCount}
@@ -52,7 +52,6 @@ export function AddTaskButton({
               dateToWeekFn={dateToWeekFn}
               onDone={() => setOpen(false)}
             />
-          )}
         </DialogContent>
       </Dialog>
     </>

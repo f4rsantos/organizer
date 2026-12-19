@@ -21,13 +21,13 @@ beforeEach(async () => {
 })
 afterEach(() => { vi.unstubAllGlobals() })
 
-describe('v9 state version', () => {
+describe('state version', () => {
   it('ticks the stored version so older builds treat synced state as newer', async () => {
     const { migrateState, CURRENT_VERSION } = await import('../../src/store/migrations.js')
-    const { state, status } = migrateState({ version: 8 })
-    expect(CURRENT_VERSION).toBe(9)
+    const { state, status } = migrateState({ version: 9 })
+    expect(CURRENT_VERSION).toBe(10)
     expect(status).toBe('migrated')
-    expect(state.version).toBe(9)
-    expect(migrateState({ version: 10 }).status).toBe('newer')
+    expect(state.version).toBe(10)
+    expect(migrateState({ version: 11 }).status).toBe('newer')
   })
 })

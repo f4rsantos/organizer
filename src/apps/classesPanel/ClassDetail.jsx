@@ -29,7 +29,10 @@ function DetailHero({ t, summary, onAddLesson }) {
         <span className="text-lg font-semibold tabular-nums">{Math.round(progress.pct * 100)}%</span>
       </ProgressRing>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-xl font-semibold tracking-tight">{cls.name}</h1>
+        <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight">
+          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls.color }} />
+          <span className="truncate">{cls.name}</span>
+        </h1>
         <p className="mt-0.5 text-sm text-muted-foreground">{t.classesLessonsStudied(sessions.length - pending, sessions.length)}</p>
         <Button size="sm" variant="outline" className="mt-3" onClick={onAddLesson}>
           <Plus />{t.classesAddLesson}

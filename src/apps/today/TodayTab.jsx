@@ -1,10 +1,14 @@
 import { useCallback, useMemo, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { useStore } from '@/store/useStore'
 import { cn } from '@/lib/utils'
 import { weatherCategory } from '@/lib/weather'
 import { dailyGreeting, dailyMotivation } from '@/lib/today/dailyPhrases'
 import { useWeatherForecast } from '@/hooks/useWeatherForecast'
-import { isPending } from '@/lib/habits'
+import { currentPeriodKey, isCheckedIn } from '@/lib/habits'
+import { dueTodayTasks } from '@/lib/today/dueToday'
+import { fireConfetti } from '@/lib/confetti'
+import { useLiquidGlass } from '@/hooks/useLiquidGlass'
 import { dayNotes } from '@/lib/today/dayNotes'
 import { NotesStrip } from './NotesStrip'
 import { useStrings } from '@/lib/strings'
@@ -20,7 +24,9 @@ import { useClassesSettings } from '@/apps/classesPanel/useClassesSettings'
 import { BriefHeadline } from './BriefHeadline'
 import { NextStepsSection, ScheduleSection, UpcomingSection } from './TodaySections'
 import { TodayWeather } from './TodayWeather'
+import { DueTodaySection, HabitsStrip } from './TodayChecklists'
 import { useTodaySettings } from './useTodaySettings'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const HEADLINE_GRID = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' }
 const MAX_UPCOMING = 5
@@ -31,12 +37,41 @@ function greetingFor(t, { today, forecastDay, name }) {
   return name ? `${t.todayHello(name)} ${phrase ?? ''}`.trim() : phrase
 }
 
-function useHabitsPending() {
+const EMPTY = []
+
+function useTodayHabits(onNavigate) {
   const enabled = useStore(s => s.settings?.apps?.habits === true)
-  const habits = useStore(s => s.habits)
-  if (!enabled) return 0
-  const now = new Date()
-  return (habits ?? []).filter(habit => isPending(habit, now)).length
+  const habits = useStore(s => s.habits ?? EMPTY)
+  const checkInHabit = useStore(s => s.checkInHabit)
+  const undoHabitCheckIn = useStore(s => s.undoHabitCheckIn)
+  const toggle = habit => {
+    const periodKey = currentPeriodKey(habit, new Date())
+    if (!periodKey) return
+    if (isCheckedIn(habit, periodKey)) {
+      undoHabitCheckIn(habit.id, periodKey)
+      return
+    }
+    if (habit.requireNote) {
+      onNavigate('habits')
+      return
+    }
+    checkInHabit(habit.id, periodKey, '')
+    void fireConfetti()
+  }
+  return { habits: enabled ? habits : EMPTY, toggle }
+}
+
+function useDueToday(allTasks, today) {
+  const toggleTask = useStore(s => s.toggleTask)
+  const [touched, setTouched] = useState(() => new Set())
+  const rows = dueTodayTasks(allTasks, today, touched)
+  const toggle = task => {
+    setTouched(prev => new Set(prev).add(task.id))
+    const closesTheDay = !task.done && rows.every(row => row.task.id === task.id || row.task.done)
+    toggleTask(task.id)
+    if (closesTheDay) void fireConfetti()
+  }
+  return { rows, toggle }
 }
 
 function useProviderEvents() {
@@ -46,10 +81,6 @@ function useProviderEvents() {
   }, [])
   const events = useMemo(() => Object.values(byProvider).flat(), [byProvider])
   return { events, onEvents }
-}
-
-function countOf(items, kind) {
-  return items.find(item => item.kind === kind)?.count ?? 0
 }
 
 function useAllScopedTasks(scopeId, mergedTasks) {
@@ -97,25 +128,29 @@ export function TodayTab() {
   const navigation = { classesPanelEnabled, onNavigate: setActiveTab }
   const forecast = useWeatherForecast()
   const forecastDay = forecast?.find(day => day.date === today) ?? null
-  const habitsPending = useHabitsPending()
+  const glass = useLiquidGlass()
+  const todayHabits = useTodayHabits(setActiveTab)
+  const dueToday = useDueToday(allTasks, today)
   const greeting = greetingFor(t, { today, forecastDay, name: settings.name })
   const notes = settings.showNotes
-    ? dayNotes({ forecastDay: settings.showWeather ? forecastDay : null, holiday: holidayToday(holidays, today), habitsPending })
+    ? dayNotes({ forecastDay: settings.showWeather ? forecastDay : null, holiday: holidayToday(holidays, today) })
     : []
   const motivation = settings.showMotivation ? dailyMotivation(t, today) : null
 
   return (
     <div className="relative h-tab-pane overflow-y-auto">
       <CalendarEventProviders onEvents={provider.onEvents} />
-      <AmbientGlow />
-      <div className="relative mx-auto max-w-2xl space-y-5 px-4 pt-6 pb-8 md:px-6">
+      {glass && <AmbientGlow />}
+      <div className="relative mx-auto max-w-2xl space-y-6 px-4 pt-6 pb-28 md:px-6 md:pt-10">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
-            <p className="text-sm text-muted-foreground">{greeting}</p>
-            <h1 className="text-2xl font-semibold tracking-tight">{longDate(t, today)}</h1>
+            <PageHeading overline={greeting ? longDate(t, today) : null} title={greeting || longDate(t, today)} />
             {motivation && <p className="text-sm italic text-muted-foreground">{motivation}</p>}
           </div>
-          {settings.showWeather && <TodayWeather today={today} />}
+          <div className="flex shrink-0 items-start gap-1">
+            {settings.showWeather && <TodayWeather today={today} />}
+            <HeaderBell />
+          </div>
         </header>
         {notes.length > 0 && <NotesStrip t={t} notes={notes} />}
         {headlines.length > 0 && (
@@ -126,9 +161,11 @@ export function TodayTab() {
           </div>
         )}
         {settings.showSchedule && (
-          <ScheduleSection t={t} lessons={lessonsToday} events={eventsToday}
-            tasksDue={countOf(items, 'tasksDue')} overdue={countOf(items, 'overdue')} onNavigate={setActiveTab} />
+          <ScheduleSection t={t} lessons={lessonsToday} events={eventsToday} onNavigate={setActiveTab} />
         )}
+        <DueTodaySection t={t} rows={dueToday.rows} classes={classes} onToggle={dueToday.toggle}
+          onOpen={() => setActiveTab('tasks')} />
+        <HabitsStrip t={t} habits={todayHabits.habits} now={new Date()} onToggle={todayHabits.toggle} />
         {settings.showUpcoming && upcoming.length > 0 && <UpcomingSection t={t} items={upcoming} onNavigate={setActiveTab} />}
         {recommendations.length > 0 && <NextStepsSection t={t} recs={recommendations} {...navigation} />}
       </div>

@@ -1,15 +1,20 @@
 import { GraduationCap, BookOpen } from 'lucide-react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ClassGradeCard } from './ClassGradeCard'
 import { PreviousSemestersSection } from './PreviousSemestersSection'
+import { GradesHero } from './GradesHero'
+import { accumulatedScore, failingFirst, passThresholdOf } from '@/lib/gradeUtils'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function GradesTab() {
   const semesters = useStore(s => s.semesters)
   const activeSemesterId = useStore(s => s.activeSemesterId)
   const allClasses = useStore(s => s.classes)
   const grades = useStore(s => s.grades)
+  const passThreshold = useStore(s => passThresholdOf(s.settings))
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
 
@@ -22,15 +27,19 @@ export function GradesTab() {
 
   return (
     <div className="h-tab-pane overflow-y-auto">
-    <div className="space-y-4 p-4 pt-6 pb-8">
-      <h1 className="text-xl font-semibold tracking-tight">{t.grades}</h1>
+    <div className="mx-auto max-w-5xl space-y-5 p-4 pt-6 pb-8 md:px-8 md:pt-10">
+      <header className="flex items-start justify-between gap-2">
+        <PageHeading title={t.grades} />
+        <HeaderBell />
+      </header>
 
       {classes.length === 0
         ? <EmptyState icon={BookOpen} title={t.noClassesYet} description={t.addClassesInSettings} />
         : (
           <>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {classes.map(cls => (
+            <GradesHero semId={activeSemesterId} classes={classes} />
+            <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
+              {failingFirst(classes, cls => accumulatedScore(grades[activeSemesterId]?.[cls.id]?.components ?? []), passThreshold).map(cls => (
                 <ClassGradeCard key={cls.id} cls={cls} semId={activeSemesterId}
                   gradeData={grades[activeSemesterId]?.[cls.id]} />
               ))}

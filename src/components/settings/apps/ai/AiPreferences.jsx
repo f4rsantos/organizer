@@ -29,10 +29,10 @@ export function AiPreferences({ t, value, onChange }) {
   }
 
   return (
-    <div className="space-y-1.5 border-t border-border/50 pt-4">
+    <div className="space-y-1.5 py-3">
       <Label>{t.aiPreferencesLabel}</Label>
       <textarea
-        className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs resize-none text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 transition"
+        className="w-full resize-none rounded-2xl bg-background px-3 py-2.5 text-sm shadow-[inset_0_0_0_1px_var(--border)] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 transition"
         rows={4}
         value={draft}
         onChange={handleChange}

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { PageHeading } from '@/components/common/PageHeading'
 import { fireConfetti } from "@/lib/confetti";
 import { useStore } from "@/store/useStore";
 import { useStrings } from "@/lib/strings";
@@ -13,6 +14,7 @@ import { TaskAlertsPanel } from './TaskAlertsPanel'
 import { SwipePager } from "@/components/calendar/SwipePager";
 import { ListChecks } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 function ClassRing({ groups, byClass }) {
   const withTasks = groups.filter((g) => g.tasks.length > 0);
@@ -39,7 +41,11 @@ function ClassRing({ groups, byClass }) {
   );
 }
 
-function MobileWeekPage({ week, currentWeek, activeSemesterId, classes, weekCount, weekStartDate, weekDateRange, dateToWeek, semesterTasks, weekDateBounds, t }) {
+function weekWheelLabel(allDone, overall, t) {
+  return allDone ? t.timeToRelax : `${Math.round(overall * 100)}% ${t.done}`;
+}
+
+function MobileWeekPage({ week, currentWeek, activeSemesterId, classes, semesterTasks, weekDateBounds, renderWeekSelector, t }) {
   const { overall, byClass, groups } = useTaskProgress(
     activeSemesterId,
     classes,
@@ -51,33 +57,16 @@ function MobileWeekPage({ week, currentWeek, activeSemesterId, classes, weekCoun
   const allDone = overall >= 1 && groups.some((g) => g.tasks.length > 0);
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 pt-2 space-y-5">
-      <div className="flex items-center gap-4">
-        <div className="flex-1" />
+    <div className="flex-1 min-h-0 overflow-y-auto space-y-5 p-4 pt-2 pb-24">
+      <div className="grid justify-items-center gap-1">
         <SvgProgressWheel
           pct={overall}
           size={160}
           strokeWidth={14}
           celebrate
-          label={
-            allDone
-              ? t.timeToRelax
-              : `${Math.round(overall * 100)}% ${t.done}`
-          }
-          sublabel={t.weekLabel(week)}
+          label={weekWheelLabel(allDone, overall, t)}
         />
-        <div className="flex-1 flex justify-end">
-          <AddTaskButton
-            semesterId={activeSemesterId}
-            classes={classes}
-            weekCount={weekCount}
-            currentWeek={week}
-            startDate={weekStartDate}
-            rangeFor={weekDateRange}
-            dateToWeekFn={dateToWeek}
-            floating
-          />
-        </div>
+        {renderWeekSelector(week)}
       </div>
       <ClassRing groups={groups} byClass={byClass} />
       <div className="space-y-3">
@@ -96,7 +85,7 @@ function MobileWeekPage({ week, currentWeek, activeSemesterId, classes, weekCoun
   );
 }
 
-function DesktopLayout({ overall, allDone, groups, byClass, t, children, onPrevWeek, onNextWeek, canPrevWeek, canNextWeek }) {
+function DesktopLayout({ overall, allDone, groups, byClass, t, weekSelector, onPrevWeek, onNextWeek, canPrevWeek, canNextWeek }) {
   const visibleGroups = groups.filter(
     (g) => g.tasks.length > 0 || g.cls.id !== "other",
   );
@@ -124,7 +113,7 @@ function DesktopLayout({ overall, allDone, groups, byClass, t, children, onPrevW
   };
 
   return (
-    <div className="hidden md:flex flex-1 overflow-hidden items-center gap-6 px-6 py-6" onWheel={handleWheel}>
+    <div className="hidden md:flex flex-1 overflow-hidden items-center gap-8 p-8" onWheel={handleWheel}>
       <div className="flex-1 min-h-0 overflow-y-auto space-y-3 max-h-full">
         {left.map(({ cls, tasks }) => (
           <ClassSection
@@ -136,17 +125,15 @@ function DesktopLayout({ overall, allDone, groups, byClass, t, children, onPrevW
         ))}
       </div>
 
-      <div className="flex flex-col items-center justify-center shrink-0">
+      <div className="grid shrink-0 justify-items-center gap-2">
         <SvgProgressWheel
           pct={overall}
           size={220}
           strokeWidth={18}
           celebrate
-          label={
-            allDone ? t.timeToRelax : `${Math.round(overall * 100)}% ${t.done}`
-          }
-          sublabel={children}
+          label={weekWheelLabel(allDone, overall, t)}
         />
+        {weekSelector}
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto space-y-3 max-h-full">
@@ -211,12 +198,14 @@ export function TasksTab() {
   if (!weeklyView) {
     const otherGroup = groups.find(g => g.cls.id === 'other')
     return (
-      <div className="flex flex-col h-tab-pane p-4 pt-8 gap-4">
-        <div className="flex items-center justify-between shrink-0">
-          <h1 className="text-lg font-semibold">{t.tasks}</h1>
-          <AddTaskButton semesterId={activeSemesterId} classes={[]} weekCount={1} currentWeek={1} startDate={null} className="h-9 w-9 rounded-full" />
+      <div className="relative flex flex-col h-tab-pane p-4 pt-8 gap-4 md:px-8">
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <PageHeading title={t.tasks} />
+          <HeaderBell />
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto space-y-3">
+        <AddTaskButton semesterId={activeSemesterId} classes={[]} weekCount={1} currentWeek={1} startDate={null}
+          className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6" floating dockFor="tasks" />
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pb-20">
           {otherGroup && otherGroup.tasks.length > 0
             ? <ClassSection cls={otherGroup.cls} tasks={otherGroup.tasks} ratio={byClass[otherGroup.cls.id] ?? 0} />
             : <EmptyState icon={ListChecks} title={t.noTasks} />
@@ -226,9 +215,9 @@ export function TasksTab() {
     )
   }
 
-  const weekSelector = (
+  const renderWeekSelector = (shownWeek) => (
     <WeekSelector
-      week={week}
+      week={shownWeek}
       weekCount={weekCount}
       startDate={weekStartDate}
       rangeFor={weekDateRange}
@@ -238,14 +227,21 @@ export function TasksTab() {
   );
 
   return (
-    <div className="flex flex-col h-tab-pane select-none">
-      <div className="shrink-0 px-4 md:px-6 pt-8 md:pt-12 md:pb-3">
-        <TaskAlertsPanel tasks={semesterTasks} classNameById={classNameById} />
+    <div className="relative flex flex-col h-tab-pane select-none">
+      <PageHeading title={t.tasks} className="pointer-events-none absolute top-10 left-8 z-10 hidden md:block" />
+      <div className="shrink-0 px-4 pt-6 md:px-6 md:pt-0">
+        <div className="mb-2 flex items-center justify-between gap-2 md:hidden">
+          <PageHeading title={t.tasks} />
+          <HeaderBell />
+        </div>
+        <div className="md:not-empty:pt-8">
+          <TaskAlertsPanel tasks={semesterTasks} classNameById={classNameById} />
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 md:hidden flex flex-col">
         <SwipePager
-          pageKey={`week:${week}`}
+          pageKey={`week:${week}`} pageGroup="week" pageOrder={week}
           canPrev={week > 1} canNext={week < weekCount}
           onPrev={() => setDisplayWeek(() => Math.max(1, week - 1))}
           onNext={() => setDisplayWeek(() => Math.min(weekCount, week + 1))}
@@ -255,12 +251,9 @@ export function TasksTab() {
               currentWeek={currentWeek}
               activeSemesterId={activeSemesterId}
               classes={classes}
-              weekCount={weekCount}
-              weekStartDate={weekStartDate}
-              weekDateRange={weekDateRange}
-              dateToWeek={dateToWeek}
               semesterTasks={semesterTasks}
               weekDateBounds={weekDateBounds}
+              renderWeekSelector={renderWeekSelector}
               t={t}
             />
           )}
@@ -277,25 +270,21 @@ export function TasksTab() {
         onNextWeek={() => setDisplayWeek(() => Math.min(weekCount, week + 1))}
         canPrevWeek={week > 1}
         canNextWeek={week < weekCount}
-      >
-        {t.weekLabel(week)}
-      </DesktopLayout>
+        weekSelector={renderWeekSelector(week)}
+      />
 
-      <div className="hidden md:flex justify-end px-4 pb-2 pt-2 shrink-0">
-        <AddTaskButton
-          semesterId={activeSemesterId}
-          classes={classes}
-          weekCount={weekCount}
-          currentWeek={week}
-          startDate={weekStartDate}
-          rangeFor={weekDateRange}
-          dateToWeekFn={dateToWeek}
-          floating
-        />
-      </div>
-      <div className="shrink-0 border-t border-border/50 bg-background/80 backdrop-blur-sm px-4 py-3">
-        {weekSelector}
-      </div>
+      <AddTaskButton
+        semesterId={activeSemesterId}
+        classes={classes}
+        weekCount={weekCount}
+        currentWeek={week}
+        startDate={weekStartDate}
+        rangeFor={weekDateRange}
+        dateToWeekFn={dateToWeek}
+        className="absolute bottom-4 right-4 z-20 md:bottom-6 md:right-6"
+        floating
+        dockFor="tasks"
+      />
     </div>
   );
 }

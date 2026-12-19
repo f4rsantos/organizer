@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { MessageSquare, LayoutGrid } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { cn } from '@/lib/utils'
@@ -8,6 +7,7 @@ import { ConversationPane } from './panes/ConversationPane'
 import { TargetPane } from './panes/TargetPane'
 import { ChatHistoryDrawer } from './panes/ChatHistoryDrawer'
 import { SwipePager } from '@/components/calendar/SwipePager'
+import { Segmented } from '@/components/common/Segmented'
 
 const VIEW_CONVERSATION = 'conversation'
 const VIEW_TARGET = 'target'
@@ -17,34 +17,13 @@ function contextGoalPrefill(request) {
 }
 
 function MobileViewSwitch({ view, onChange, t }) {
+  const options = [
+    { value: VIEW_CONVERSATION, label: t.aiViewConversation },
+    { value: VIEW_TARGET, label: t.aiViewTarget },
+  ]
   return (
-    <div className="flex items-center gap-4 px-3 pt-3 md:hidden">
-      <button
-        type="button"
-        onClick={() => onChange(VIEW_CONVERSATION)}
-        className={cn(
-          'flex items-center gap-1.5 pb-2 text-xs font-medium border-b-2 -mb-px transition-colors',
-          view === VIEW_CONVERSATION
-            ? 'border-primary text-foreground'
-            : 'border-transparent text-muted-foreground',
-        )}
-      >
-        <MessageSquare className="h-3.5 w-3.5" />
-        {t.aiViewConversation}
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange(VIEW_TARGET)}
-        className={cn(
-          'flex items-center gap-1.5 pb-2 text-xs font-medium border-b-2 -mb-px transition-colors',
-          view === VIEW_TARGET
-            ? 'border-primary text-foreground'
-            : 'border-transparent text-muted-foreground',
-        )}
-      >
-        <LayoutGrid className="h-3.5 w-3.5" />
-        {t.aiViewTarget}
-      </button>
+    <div className="px-4 pt-3 md:hidden">
+      <Segmented label={t.aiAssistant} value={view} options={options} onChange={onChange} />
     </div>
   )
 }
@@ -164,12 +143,12 @@ export function AiTab() {
         t={t}
       />
 
-      <div className="hidden md:flex flex-1 min-h-0 px-4 md:px-6 pt-3 md:pt-4 pb-4">
+      <div className="hidden min-h-0 flex-1 gap-6 px-8 pb-6 md:flex">
         <div className={cn('flex flex-col min-h-0 transition-all duration-300 ease-in-out', isTargetVisible ? 'w-[40%] min-w-[320px] max-w-[480px]' : 'flex-1')}>
           {conversation}
         </div>
         {isTargetVisible && (
-          <div className="flex-1 min-w-0 border-l border-border pl-3 md:pl-4 flex flex-col transition-all duration-300 ease-in-out animate-in fade-in">
+          <div className="flex min-w-0 flex-1 flex-col pl-6 pt-6 shadow-[inset_1px_0_0_var(--border)] animate-in fade-in">
             {target}
           </div>
         )}

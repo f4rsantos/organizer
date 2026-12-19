@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input'
 import { useStore } from '@/store/useStore'
 import { gradeScaleOf, parseGradeInput, isPartialDecimal } from '@/lib/gradeUtils'
 
-export function GradeInput({ value, onChange, className }) {
+export function GradeInput({ value, onChange, className, 'aria-label': ariaLabel }) {
   const scale = useStore(s => gradeScaleOf(s.settings))
   const [raw, setRaw] = useState(null)
   const focused = raw !== null
@@ -31,6 +31,7 @@ export function GradeInput({ value, onChange, className }) {
       onFocus={() => setRaw(value !== null && value !== undefined ? String(value) : '')}
       onBlur={handleBlur}
       onChange={handleChange}
+      aria-label={ariaLabel}
     />
   )
 }

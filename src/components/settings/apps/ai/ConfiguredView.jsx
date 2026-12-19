@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Switch } from '@/components/ui/switch'
 import { ModelSlotCard } from './ModelSlotCard'
 import { BudgetMeter } from './BudgetMeter'
 import { ToolSupportWarningBanner } from './ToolSupportWarningBanner'
@@ -7,9 +6,10 @@ import { AiGeneralSettings } from './AiGeneralSettings'
 import { AiPreferences } from './AiPreferences'
 import { ProactiveModeToggle } from './ProactiveModeToggle'
 import { SLOT_ORDER, isSlotFilled } from './aiSlotHelpers'
+import { cn } from '@/lib/utils'
 
 export function ConfiguredView({
-  t, slots, providers, isNativeBuild, enabled, onToggle,
+  t, slots, providers, isNativeBuild,
   onSlotChange, onSlotClear,
   autoMode, onAutoModeChange, defaultSlot, onDefaultSlotChange, shortcut, onShortcutChange,
   customInstructions, onCustomInstructionsChange,
@@ -23,21 +23,19 @@ export function ConfiguredView({
   }
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 min-w-0">
-      <div className="md:w-[280px] shrink-0 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-medium">{t.aiEnable}</p>
-          <Switch checked={enabled} onCheckedChange={onToggle} />
-        </div>
-
-        <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+    <div className="grid min-w-0 gap-6">
+      <div className="grid min-w-0 items-start gap-4 md:grid-cols-[17.5rem_minmax(0,1fr)]">
+        <div className="grid gap-3 rounded-3xl bg-card p-4">
           <div className="flex items-center gap-2 text-sm">
-            <div className={connected ? 'h-2 w-2 rounded-full bg-primary' : 'h-2 w-2 rounded-full bg-muted-foreground/40'} />
+            <span className={cn('h-2 w-2 rounded-full', connected ? 'bg-primary' : 'bg-line-strong')} />
             <span className="font-medium">{connected ? t.aiConfigured : t.aiNotConnected}</span>
           </div>
           <BudgetMeter t={t} slots={slots} />
         </div>
 
+        <section className="grid gap-2">
+          <h3 className="px-1 text-sm font-semibold">{t.aiBehaviourTitle}</h3>
+          <div className="divide-y divide-border rounded-3xl bg-card px-4">
         <AiGeneralSettings
           t={t}
           slots={slots}
@@ -52,13 +50,13 @@ export function ConfiguredView({
         <AiPreferences t={t} value={customInstructions} onChange={onCustomInstructionsChange} />
 
         <ProactiveModeToggle t={t} enabled={proactiveMode} onChange={onProactiveModeChange} />
+          </div>
+        </section>
       </div>
 
-      <div className="hidden md:block w-px bg-border self-stretch" />
-
-      <div className="flex-1 min-w-0 space-y-4 border-t border-border/50 pt-4 md:border-t-0 md:pt-0">
-        <p className="text-sm font-medium">{t.aiModelSlots}</p>
-        <div className="grid gap-3 grid-cols-1 lg:grid-cols-3 min-w-0">
+      <section className="grid min-w-0 gap-2">
+        <h3 className="px-1 text-sm font-semibold">{t.aiModelSlots}</h3>
+        <div className="grid min-w-0 grid-cols-1 items-start gap-3 lg:grid-cols-3">
           {SLOT_ORDER.map(slotName => (
             <div key={slotName} className="space-y-2 min-w-0">
               <ModelSlotCard t={t} slotName={slotName} slot={slots[slotName]} providers={providers}
@@ -69,7 +67,7 @@ export function ConfiguredView({
             </div>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   )
 }

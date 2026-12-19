@@ -41,6 +41,7 @@ export const SETTINGS_OWNERS = {
   breakActivity: 'breakActivity',
   classesPanel: 'classesPanel',
   todayBrief: 'today',
+  weeklyReviewGrades: 'weeklyReview',
   'apps.ai': 'aiAssistant',
   'apps.eisenhowerQuadrants': 'eisenhower',
   'apps.quickActionTripleTap': 'quickAction',

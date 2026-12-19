@@ -54,9 +54,9 @@ export function ModelSlotCard({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-3 min-w-0">
+    <div className="min-w-0 space-y-3 rounded-3xl bg-card p-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium">{t[SLOT_LABEL_KEYS[slotName]]}</p>
+        <p className="text-base font-semibold">{t[SLOT_LABEL_KEYS[slotName]]}</p>
         {slot && (
           <button type="button" onClick={onClear}
             className="text-xs text-muted-foreground hover:text-foreground transition-colors">

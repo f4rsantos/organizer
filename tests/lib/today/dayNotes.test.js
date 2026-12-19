@@ -21,8 +21,8 @@ describe('dayNotes', () => {
     expect(dayNotes({ forecastDay: { code: 1, max: 21, min: 12, rainFrom: null } })).toEqual([])
   })
 
-  it('mentions a holiday today and the habits still open', () => {
-    const notes = dayNotes({ holiday: { name: 'Implantação da República' }, habitsPending: 2 })
-    expect(notes).toEqual([{ kind: 'holiday', name: 'Implantação da República' }, { kind: 'habits', count: 2 }])
+  it('mentions a holiday today', () => {
+    const notes = dayNotes({ holiday: { name: 'Implantação da República' } })
+    expect(notes).toEqual([{ kind: 'holiday', name: 'Implantação da República' }])
   })
 })

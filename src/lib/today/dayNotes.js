@@ -15,10 +15,9 @@ function weatherNotes(day) {
   ].filter(Boolean)
 }
 
-export function dayNotes({ forecastDay, holiday, habitsPending }) {
+export function dayNotes({ forecastDay, holiday }) {
   return [
     holiday ? { kind: 'holiday', name: holiday.name } : null,
     ...weatherNotes(forecastDay),
-    habitsPending > 0 ? { kind: 'habits', count: habitsPending } : null,
   ].filter(Boolean)
 }

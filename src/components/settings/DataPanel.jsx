@@ -14,11 +14,11 @@ function ExportChoices({ t, onEncrypted, onReadable }) {
   return (
     <div className="flex gap-2 pb-3">
       <button type="button" onClick={onEncrypted}
-        className="flex-1 rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-secondary/60">
+        className="flex-1 rounded-2xl border border-border px-3 py-2 text-xs transition-colors hover:bg-secondary/60">
         {t.exportEncrypted}
       </button>
       <button type="button" onClick={onReadable}
-        className="flex-1 rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-secondary/60">
+        className="flex-1 rounded-2xl border border-border px-3 py-2 text-xs transition-colors hover:bg-secondary/60">
         {t.exportPlaintext}
       </button>
     </div>

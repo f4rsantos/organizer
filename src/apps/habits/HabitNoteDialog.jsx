@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export function HabitNoteDialog({ open, onOpenChange, onSubmit, t }) {
+export function HabitNoteDialog({ open, onOpenChange, onOpenChangeComplete, onSubmit, t }) {
   const [note, setNote] = useState('')
 
   const submit = () => {
@@ -12,7 +12,7 @@ export function HabitNoteDialog({ open, onOpenChange, onSubmit, t }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <DialogContent className="max-w-xs p-4" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{t.habitNotePrompt}</DialogTitle>
@@ -24,7 +24,7 @@ export function HabitNoteDialog({ open, onOpenChange, onSubmit, t }) {
           placeholder={t.habitNotePlaceholder}
           onKeyDown={e => e.key === 'Enter' && note.trim() && submit()}
         />
-        <DialogFooter className="-mx-4 -mb-4">
+        <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>{t.cancel}</Button>
           <Button onClick={submit} disabled={!note.trim()}>{t.save}</Button>
         </DialogFooter>

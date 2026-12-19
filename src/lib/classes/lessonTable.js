@@ -41,3 +41,14 @@ export function lessonTableRows(summaries, studySteps, { classId, type, status, 
     .filter(STATUS_FILTERS[status] ?? STATUS_FILTERS.all)
     .sort((a, b) => ordered(a, b) || COMPARATORS.date(b, a))
 }
+
+export function groupRowsByWeek(rows, weekOf) {
+  const groups = []
+  for (const row of rows) {
+    const week = weekOf(row.session.date)
+    const last = groups[groups.length - 1]
+    if (last && last.week === week) last.rows.push(row)
+    else groups.push({ week, rows: [row] })
+  }
+  return groups
+}

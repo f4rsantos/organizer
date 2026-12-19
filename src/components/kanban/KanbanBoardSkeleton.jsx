@@ -7,7 +7,7 @@ function SkeletonColumn({ cardCount }) {
       </div>
       <div className="flex flex-col gap-2">
         {Array.from({ length: cardCount }).map((_, i) => (
-          <div key={i} className="rounded-lg border border-border bg-card p-3 space-y-2">
+          <div key={i} className="rounded-2xl bg-card p-3.5 space-y-2 shadow-xs">
             <div className="h-4 w-4/5 rounded bg-muted animate-pulse" />
             <div className="h-3 w-2/5 rounded bg-muted animate-pulse" />
           </div>

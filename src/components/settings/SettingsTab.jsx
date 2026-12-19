@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { Info } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
@@ -21,7 +22,8 @@ import { AppsGrid } from './AppsGrid'
 import { DataPanel } from './DataPanel'
 import { SettingsSearch } from './SettingsSearch'
 import { APP_PLUGINS } from '@/apps/registry'
-import { SettingsGroup, SectionTrigger } from './SettingsSection'
+import { SettingsIndex } from './SettingsIndex'
+import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { KanbanSettings } from './KanbanSettings'
 import { FocusSettings } from './FocusSettings'
 import { NotificationBellSettings } from './notifications/NotificationBellSettings'
@@ -31,6 +33,7 @@ import { PresetOverlay } from '@/components/presets/PresetOverlay'
 import { GuidesOverlay } from '@/components/guides/GuidesOverlay'
 import { importState } from '@/store/persist'
 import { loadFirebaseConfig } from '@/lib/firebase'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 const ALWAYS_AVAILABLE_SECTIONS = ['semester', 'tasks', 'calendar', 'focus', 'notifications', 'general', 'navbar', 'data', 'apps']
 const REVEAL_FLASH_MS = 1600
@@ -96,9 +99,11 @@ export function SettingsTab({ syncStatus }) {
   const [showFirebaseGuide, setShowFirebaseGuide] = useState(false)
   const [importError, setImportError] = useState(null)
   const [query, setQuery] = useState('')
-  const [openSections, setOpenSections] = useState([])
+  const [activeSection, setActiveSection] = useState(null)
+  const isDesktop = useIsDesktopLayout()
   const [pendingReveal, setPendingReveal] = useState(null)
   const fileInputRef = useRef(null)
+  const scrollRef = useRef(null)
   const firebaseConnected = !!loadFirebaseConfig()
   const sections = useMemo(
     () => availableSections({ hasValidDates, hasClasses, workMode }),
@@ -122,9 +127,14 @@ export function SettingsTab({ syncStatus }) {
     return () => cancelAnimationFrame(frame)
   }, [pendingReveal])
 
+  const openSection = section => {
+    setActiveSection(section)
+    scrollRef.current?.scrollTo({ top: 0 })
+  }
+
   const reveal = (section, label) => {
     setQuery('')
-    setOpenSections([section])
+    setActiveSection(section)
     setPendingReveal({ section, label })
   }
 
@@ -148,17 +158,18 @@ export function SettingsTab({ syncStatus }) {
       <div className="h-full overflow-y-auto">
         <div className="space-y-5 p-4 pt-6 max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
-            <h1 className="text-lg font-semibold">{t.settings}</h1>
+            <PageHeading title={t.settings} />
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" aria-label={t.guides} onClick={() => setShowGuides(true)}>
                 <Info className="h-4 w-4" />
               </Button>
               <LangToggle />
               <ThemeToggle />
+              <HeaderBell />
             </div>
           </div>
           <Accordion type="multiple" defaultValue={[]} className="space-y-2">
-            <AccordionItem value="semester" className="rounded-xl border border-border bg-card px-4">
+            <AccordionItem value="semester" className="rounded-3xl bg-card px-5">
               <AccordionTrigger className="text-sm font-semibold py-3">{t.semester}</AccordionTrigger>
               <AccordionContent className="pb-4 space-y-4">
                 <SemesterDatesForm />
@@ -192,160 +203,88 @@ export function SettingsTab({ syncStatus }) {
     )
   }
 
+  const settingsSections = [
+    { id: 'semester', group: t.settingsGroupTerm, label: t.semester, summary: summaries.semester, content: (
+      <>
+        <SemesterDatesForm semester={semester} />
+        {showNextSemesterHint && (
+          <div className="flex items-center justify-between border-l-2 border-border py-1 pl-3">
+            <span className="text-xs text-muted-foreground">{t.nextSemesterDesc}</span>
+            <Button size="sm" variant="outline" className="ml-3 shrink-0 text-xs"
+              onClick={() => reopenNextSemester(activeSemesterId)}>
+              {t.loadNextSemester}
+            </Button>
+          </div>
+        )}
+        {!hasValidDates && <p className="text-xs text-muted-foreground">{t.addUnlocks}</p>}
+      </>
+    ) },
+    sections.has('classes') && { id: 'classes', group: t.settingsGroupTerm, label: workMode ? t.groups : t.classes, summary: summaries.classes, content: (
+      <ClassesForm semesterId={activeSemesterId} classes={classes} workMode={workMode} />
+    ) },
+    sections.has('holidays') && { id: 'holidays', group: t.settingsGroupTerm, label: t.holidays, content: (
+      <HolidaysForm semesterId={activeSemesterId} />
+    ) },
+    sections.has('grades') && { id: 'grades', group: t.settingsGroupTerm, label: t.gradeComponents, content: (
+      <>
+        <GradeScaleSettings />
+        {classes.map(cls => (
+          <div key={cls.id} className="space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cls.color }} />
+              <span className="text-sm font-medium">{cls.name}</span>
+            </div>
+            <GradeConfigForm semesterId={activeSemesterId} cls={cls}
+              components={grades[activeSemesterId]?.[cls.id]?.components ?? []} />
+          </div>
+        ))}
+      </>
+    ) },
+    { id: 'tasks', group: t.settingsGroupWorkflow, label: t.tasks, content: <TaskSettings /> },
+    sections.has('kanban') && { id: 'kanban', group: t.settingsGroupWorkflow, label: t.kanban, content: (
+      <KanbanSettings semesterId={activeSemesterId} columns={kanban[activeSemesterId]?.columns ?? []} />
+    ) },
+    { id: 'calendar', group: t.settingsGroupWorkflow, label: t.calendar, content: (
+      <CalendarSettings semesterId={activeSemesterId} semesterStart={semester?.startDate ?? null} semesterEnd={semester?.endDate ?? null} />
+    ) },
+    { id: 'focus', group: t.settingsGroupWorkflow, label: t.focus, content: <FocusSettings /> },
+    { id: 'notifications', group: t.settingsGroupApp, label: t.notifications, content: <NotificationBellSettings /> },
+    { id: 'general', group: t.settingsGroupApp, label: t.general, summary: summaries.general, content: <GeneralSettings /> },
+    { id: 'navbar', group: t.settingsGroupApp, label: t.navbar, content: <NavbarSettings /> },
+    { id: 'data', group: t.settingsGroupData, label: t.data, summary: summaries.data, content: <DataPanel syncStatus={syncStatus} /> },
+    { id: 'apps', group: t.settingsGroupData, label: t.apps, summary: summaries.apps, bare: true, content: <AppsGrid /> },
+  ].filter(Boolean)
+
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="space-y-5 p-4 pt-6 max-w-2xl mx-auto">
+    <div ref={scrollRef} className="h-full overflow-y-auto">
+      <div className="mx-auto max-w-2xl space-y-5 p-4 pt-6 md:max-w-5xl md:px-8 md:pt-10">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold">{t.settings}</h1>
+          <PageHeading title={t.settings} />
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label={t.guides} onClick={() => setShowGuides(true)}>
               <Info className="h-4 w-4" />
             </Button>
             <LangToggle />
             <ThemeToggle />
+            <HeaderBell />
           </div>
         </div>
 
-        <SettingsSearch query={query} onQueryChange={setQuery} sections={sections} onReveal={reveal} />
-
-        {!searching && (
-          <Accordion value={openSections} onValueChange={setOpenSections} className="space-y-5">
-            <SettingsGroup label={t.settingsGroupTerm}>
-              <AccordionItem id="settings-section-semester" value="semester" className="px-4">
-                <SectionTrigger section="semester" summary={summaries.semester}>{t.semester}</SectionTrigger>
-                <AccordionContent className="pb-4 space-y-3">
-                  <SemesterDatesForm semester={semester} />
-                  {showNextSemesterHint && (
-                    <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2">
-                      <span className="text-xs text-muted-foreground">{t.nextSemesterDesc}</span>
-                      <Button size="sm" variant="outline" className="ml-3 shrink-0 text-xs"
-                        onClick={() => reopenNextSemester(activeSemesterId)}>
-                        {t.loadNextSemester}
-                      </Button>
-                    </div>
-                  )}
-                  {!hasValidDates && (
-                    <p className="text-xs text-muted-foreground">{t.addUnlocks}</p>
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-
-              {hasValidDates && (
-                <AccordionItem id="settings-section-classes" value="classes" className="px-4">
-                  <SectionTrigger section="classes" summary={summaries.classes}>{workMode ? t.groups : t.classes}</SectionTrigger>
-                  <AccordionContent className="pb-4">
-                    <ClassesForm semesterId={activeSemesterId} classes={classes} workMode={workMode} />
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-
-              {hasValidDates && (
-                <AccordionItem id="settings-section-holidays" value="holidays" className="px-4">
-                  <SectionTrigger section="holidays">{t.holidays}</SectionTrigger>
-                  <AccordionContent className="pb-4">
-                    <HolidaysForm semesterId={activeSemesterId} />
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-
-              {hasValidDates && hasClasses && !workMode && (
-                <AccordionItem id="settings-section-grades" value="grades" className="px-4">
-                  <SectionTrigger section="grades">{t.gradeComponents}</SectionTrigger>
-                  <AccordionContent className="pb-4 space-y-5">
-                    <GradeScaleSettings />
-                    {classes.map(cls => (
-                      <div key={cls.id} className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cls.color }} />
-                          <span className="text-sm font-medium">{cls.name}</span>
-                        </div>
-                        <GradeConfigForm semesterId={activeSemesterId} cls={cls}
-                          components={grades[activeSemesterId]?.[cls.id]?.components ?? []} />
-                      </div>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-
-            </SettingsGroup>
-            <SettingsGroup label={t.settingsGroupWorkflow}>
-              <AccordionItem id="settings-section-tasks" value="tasks" className="px-4">
-                <SectionTrigger section="tasks">{t.tasks}</SectionTrigger>
-                <AccordionContent className="pb-4">
-                  <TaskSettings />
-                </AccordionContent>
-              </AccordionItem>
-
-              {hasValidDates && (
-                <AccordionItem id="settings-section-kanban" value="kanban" className="px-4">
-                  <SectionTrigger section="kanban">{t.kanban}</SectionTrigger>
-                  <AccordionContent className="pb-4">
-                    <KanbanSettings semesterId={activeSemesterId} columns={kanban[activeSemesterId]?.columns ?? []} />
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-
-              <AccordionItem id="settings-section-calendar" value="calendar" className="px-4">
-                <SectionTrigger section="calendar">{t.calendar}</SectionTrigger>
-                <AccordionContent className="pb-4">
-                  <CalendarSettings
-                    semesterId={activeSemesterId}
-                    semesterStart={semester?.startDate ?? null}
-                    semesterEnd={semester?.endDate ?? null}
-                  />
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem id="settings-section-focus" value="focus" className="px-4">
-                <SectionTrigger section="focus">{t.focus}</SectionTrigger>
-                <AccordionContent className="pb-4">
-                  <FocusSettings />
-                </AccordionContent>
-              </AccordionItem>
-
-            </SettingsGroup>
-            <SettingsGroup label={t.settingsGroupApp}>
-              <AccordionItem id="settings-section-notifications" value="notifications" className="px-4">
-                <SectionTrigger section="notifications">{t.notifications}</SectionTrigger>
-                <AccordionContent className="pb-4 space-y-4">
-                  <NotificationBellSettings />
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem id="settings-section-general" value="general" className="px-4">
-                <SectionTrigger section="general" summary={summaries.general}>{t.general}</SectionTrigger>
-                <AccordionContent className="pb-4 space-y-4">
-                  <GeneralSettings />
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem id="settings-section-navbar" value="navbar" className="px-4">
-                <SectionTrigger section="navbar">{t.navbar}</SectionTrigger>
-                <AccordionContent className="pb-4">
-                  <NavbarSettings />
-                </AccordionContent>
-              </AccordionItem>
-
-            </SettingsGroup>
-            <SettingsGroup label={t.settingsGroupData}>
-              <AccordionItem id="settings-section-data" value="data" className="px-4">
-                <SectionTrigger section="data" summary={summaries.data}>{t.data}</SectionTrigger>
-                <AccordionContent className="pb-4">
-                  <DataPanel syncStatus={syncStatus} />
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem id="settings-section-apps" value="apps" className="px-4">
-                <SectionTrigger section="apps" summary={summaries.apps}>{t.apps}</SectionTrigger>
-                <AccordionContent className="pb-4">
-                  <AppsGrid />
-                </AccordionContent>
-              </AccordionItem>
-            </SettingsGroup>
-          </Accordion>
+        {!(activeSection && !isDesktop) && (
+          <SettingsSearch query={query} onQueryChange={setQuery} sections={sections} onReveal={reveal} />
         )}
 
-        {hasValidDates && !searching && <DangerZone semesterId={activeSemesterId} />}
+        {!searching && (
+          <SettingsIndex
+            sections={settingsSections}
+            activeId={activeSection}
+            onSelect={openSection}
+            onBack={() => setActiveSection(null)}
+            isDesktop={isDesktop}
+            backLabel={t.back}
+            footer={hasValidDates && <DangerZone semesterId={activeSemesterId} />}
+          />
+        )}
 
         <p className="pt-1 text-center text-[12px] text-muted-foreground/70">
           <a

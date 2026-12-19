@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, CircleDashed, CloudOff, Loader2, X, ShieldAlert, KeyRound } from 'lucide-react'
+import { Cloud, CloudOff, Loader2, ShieldAlert, KeyRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
@@ -19,43 +19,17 @@ import { KeyManagementPanel } from '@/components/crypto/KeyManagementPanel'
 import { PlaintextSyncWarning } from '@/components/crypto/PlaintextSyncWarning'
 import { SecretPrompt } from '@/components/crypto/SecretPrompt'
 import { RulesBox } from '@/components/settings/RulesBox'
+import { FirebaseSetupGuide } from '@/components/settings/FirebaseSetupGuide'
+import { OverlayPage } from '@/components/settings/OverlayPage'
 import { useFirebaseConnect } from '@/hooks/useFirebaseConnect'
-import { cn } from '@/lib/utils'
-
-const STEPS = ['firebaseStep1', 'firebaseStep2', 'firebaseStepAuth', 'firebaseStep3', 'firebaseStep4']
-const RULES_STEP = 'firebaseStep2'
-const LAST_STEP_INDEX = STEPS.length - 1
-
-function SetupStep({ titleKey, t, active, done, onClick, children }) {
-  return (
-    <div className={`flex gap-3 transition-opacity cursor-default ${active || done ? 'opacity-100' : 'opacity-35'} ${done ? 'cursor-pointer' : ''}`}
-      onClick={onClick}>
-      <div className="mt-0.5 shrink-0">
-        {done
-          ? <CheckCircle2 className="h-4 w-4 text-primary" />
-          : <CircleDashed className={`h-4 w-4 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
-        }
-      </div>
-      <div className="space-y-1.5 min-w-0">
-        <p className="text-sm font-medium leading-snug">{t[titleKey + 'Title']}</p>
-        {active && (
-          <>
-            <p className="text-xs text-muted-foreground leading-relaxed">{t[titleKey + 'Desc']}</p>
-            {children}
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
 
 function UnauthenticatedWarning({ t }) {
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 flex gap-2.5">
+    <div className="flex gap-3 rounded-3xl bg-danger-soft p-5">
       <ShieldAlert className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-      <div className="space-y-1.5">
-        <p className="text-xs font-medium text-destructive">{t.firebaseOpenRulesWarningTitle}</p>
-        <p className="text-xs text-muted-foreground leading-relaxed">{t.firebaseOpenRulesWarningDesc}</p>
+      <div className="min-w-0 flex-1 space-y-2">
+        <p className="text-sm font-medium text-destructive">{t.firebaseOpenRulesWarningTitle}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t.firebaseOpenRulesWarningDesc}</p>
         <RulesBox label={t.firebaseRulesTemplateLink} />
       </div>
     </div>
@@ -140,7 +114,7 @@ function EncryptionSection({ config, t, remote, onRemoteChange }) {
 
   if (remote?.encrypted) {
     return (
-      <p className="text-xs text-destructive leading-relaxed">
+      <p className="text-sm leading-relaxed text-destructive">
         {remote?.hasWraps ? t.encRemoteAlreadyEncrypted : t.encRemoteUnrecoverable}
       </p>
     )
@@ -163,12 +137,12 @@ function UnlockRemotePrompt({ config, t, remote, onUnlocked }) {
   }
 
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+    <div className="space-y-3 rounded-3xl bg-danger-soft p-5">
       <div className="flex items-center gap-2">
         <KeyRound className="h-4 w-4 text-destructive" />
         <span className="text-sm font-medium">{t.encUnlockTitle}</span>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed">{t.encRemoteAlreadyEncrypted}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{t.encRemoteAlreadyEncrypted}</p>
       <SecretPrompt t={t} hint={getHint(remote.wraps)} onUnlock={handleUnlock}
         submitLabel={t.encUnlockTitle} autoFocus={false} />
     </div>
@@ -197,31 +171,31 @@ function ConnectedView({ config, syncStatus, t, onDisconnect }) {
   const unrecoverable = Boolean(remote?.encrypted && !remote?.hasWraps)
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {syncStatus === 'syncing'
-            ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-            : <div className="h-2 w-2 rounded-full bg-primary" />
-          }
-          <span className="text-sm font-medium">{t.firebaseConnected}</span>
+    <div className="grid gap-4">
+      <section className="grid gap-3 rounded-3xl bg-card p-5">
+        <div className="flex items-center gap-4">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+            {syncStatus === 'syncing' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Cloud className="h-5 w-5" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold">{syncStatus === 'syncing' ? t.firebaseSyncing : t.firebaseConnected}</p>
+            <p className="truncate font-mono text-xs text-muted-foreground">{config.projectId}</p>
+          </div>
+          <Button variant="outline" onClick={onDisconnect}>
+            <CloudOff /> {t.firebaseDisconnect}
+          </Button>
         </div>
-        {syncStatus === 'error' && (
-          <span className="text-xs text-destructive">{t.firebaseError}</span>
+        {syncStatus === 'error' && <p className="text-sm text-destructive">{t.firebaseError}</p>}
+        {syncStatus === 'remote-newer' && <p className="text-sm leading-relaxed text-destructive">{t.firebaseRemoteNewer}</p>}
+        {syncStatus === 'key-required' && !needsRemoteUnlock && (
+          <p className="text-sm leading-relaxed text-destructive">{t.encRemoteAlreadyEncrypted}</p>
         )}
-      </div>
-      {syncStatus === 'remote-newer' && (
-        <p className="text-xs text-destructive leading-relaxed">{t.firebaseRemoteNewer}</p>
-      )}
-      {syncStatus === 'key-required' && !needsRemoteUnlock && (
-        <p className="text-xs text-destructive leading-relaxed">{t.encRemoteAlreadyEncrypted}</p>
-      )}
-      <p className="text-xs text-muted-foreground font-mono">{config.projectId}</p>
+      </section>
 
       {loadCollabRulesTag() !== 1 && <UnauthenticatedWarning t={t} />}
 
       {unrecoverable && (
-        <p className="text-xs text-destructive leading-relaxed">{t.encRemoteUnrecoverable}</p>
+        <p className="text-sm leading-relaxed text-destructive">{t.encRemoteUnrecoverable}</p>
       )}
 
       {needsRemoteUnlock && (
@@ -235,11 +209,6 @@ function ConnectedView({ config, syncStatus, t, onDisconnect }) {
       {remote && !needsRemoteUnlock && !unrecoverable && (
         <EncryptionSection config={config} t={t} remote={remote} onRemoteChange={setRemote} />
       )}
-
-      <button onClick={onDisconnect}
-        className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-        <CloudOff className="h-3.5 w-3.5" /> {t.firebaseDisconnect}
-      </button>
     </div>
   )
 }
@@ -256,12 +225,12 @@ export function ConnectUnlockPrompt({ t, pending, onUnlocked, onCancel }) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+    <div className="space-y-3 rounded-3xl bg-card p-5">
       <div className="flex items-center gap-2">
         <KeyRound className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium">{t.encUnlockTitle}</span>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed">{t.encRemoteAlreadyEncrypted}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{t.encRemoteAlreadyEncrypted}</p>
       <SecretPrompt t={t} hint={getHint(pending.remote.wraps)} onUnlock={handleUnlock}
         submitLabel={t.encUnlockTitle} />
       <button onClick={onCancel}
@@ -272,58 +241,11 @@ export function ConnectUnlockPrompt({ t, pending, onUnlocked, onCancel }) {
   )
 }
 
-export function FirebaseConfigInput({ t, connection, className }) {
-  const { raw, setRaw, error, testing, submit } = connection
-  return (
-    <div className={cn('space-y-2', className)}>
-      <textarea
-        className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-mono resize-none text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 transition"
-        rows={5}
-        placeholder={t.firebaseConfigPlaceholder}
-        value={raw}
-        onChange={e => setRaw(e.target.value)}
-      />
-      {error && <p className="text-xs text-destructive">{error}</p>}
-      <Button className="w-full" onClick={submit} disabled={!raw.trim() || testing}>
-        {testing
-          ? <><Loader2 className="h-3.5 w-3.5 animate-spin mr-2" />{t.firebaseSyncing}</>
-          : t.firebaseSave}
-      </Button>
-    </div>
-  )
-}
-
-function SetupGuide({ t, connection }) {
-  const [step, setStep] = useState(0)
-  return (
-    <div className="space-y-6">
-      <div className="space-y-5">
-        {STEPS.map((key, i) => (
-          <SetupStep key={key} titleKey={key} t={t}
-            active={i === step} done={i < step}
-            onClick={() => i < step && setStep(i)}>
-            {key === RULES_STEP && <RulesBox label={t.firebaseRulesTemplateLink} />}
-          </SetupStep>
-        ))}
-      </div>
-      {step < LAST_STEP_INDEX
-        ? <Button className="w-full" onClick={() => setStep(s => s + 1)}>{t.firebaseNext}</Button>
-        : <FirebaseConfigInput t={t} connection={connection} />}
-    </div>
-  )
-}
-
 export function FirebaseGuideModal({ onClose, syncStatus }) {
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const [config, setConfig] = useState(() => loadFirebaseConfig())
   const connection = useFirebaseConnect({ t, onConnected: setConfig })
-
-  useEffect(() => {
-    const handler = e => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [onClose])
 
   const handleDisconnect = () => {
     forceSaveState(useStore.getState())
@@ -338,22 +260,12 @@ export function FirebaseGuideModal({ onClose, syncStatus }) {
         onUnlocked={connection.completePending} onCancel={connection.cancelPending} />
     }
     if (config) return <ConnectedView config={config} syncStatus={syncStatus} t={t} onDisconnect={handleDisconnect} />
-    return <SetupGuide t={t} connection={connection} />
+    return <FirebaseSetupGuide t={t} connection={connection} />
   }
 
   return (
-    <div data-native-chrome-cover className="fixed inset-0 z-50 bg-background overflow-y-auto p-safe">
-      <div className="flex min-h-full flex-col items-center justify-center py-16 px-8">
-        <div className="w-full max-w-xs space-y-8">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="text-xl font-semibold tracking-tight">{t.firebaseSetupTitle}</h2>
-            <button onClick={onClose} className="mt-1 shrink-0 text-muted-foreground hover:text-foreground transition-colors">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          {body()}
-        </div>
-      </div>
-    </div>
+    <OverlayPage title={config ? t.firebaseSync : t.firebaseSetupTitle} subtitle={t.dataSyncDesc} closeLabel={t.close} onClose={onClose}>
+      {body()}
+    </OverlayPage>
   )
 }

@@ -1,10 +1,24 @@
 import { useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import { useStore } from '@/store/useStore'
+import { readableTextColor } from '@/lib/calendar/contrast'
+import { isDarkTheme, playThemeReveal, revealCircle } from '@/lib/motion/themeReveal'
+import { morphView } from '@/lib/viewMorph'
 
 const THEME_ORDER = ['light', 'dark', 'system']
 
 function getSystemPrefersDark() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  return typeof window !== 'undefined' && window.matchMedia(DARK_QUERY).matches
+}
+
+const HIGH_CONTRAST_RATIO = 7
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+const CONTRAST_QUERY = '(prefers-contrast: more)'
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+function wantsHighContrast(contrast) {
+  if (contrast === 'more') return true
+  return contrast !== 'normal' && window.matchMedia(CONTRAST_QUERY).matches
 }
 
 function hexToRgb(hex) {
@@ -89,7 +103,9 @@ function syncThemeColorMeta(root) {
 export function useTheme() {
   const theme = useStore(s => s.theme)
   const setTheme = useStore(s => s.setTheme)
-  const themeFontColor = useStore(s => s.settings?.themeFontColor)
+  const customAccent = useStore(s => s.settings?.themeFontColor)
+  const contrast = useStore(s => s.settings?.contrast ?? 'system')
+  const serifHeadings = useStore(s => s.settings?.serifHeadings !== false)
   const themeBgColor = useStore(s => s.settings?.themeBgColor)
   const themeHighlightColor = useStore(s => s.settings?.themeHighlightColor)
   const themeDoneColor = useStore(s => s.settings?.themeDoneColor)
@@ -100,11 +116,14 @@ export function useTheme() {
     const root = document.documentElement
 
     const applyTheme = () => {
-      const resolved = theme === 'system'
-        ? (getSystemPrefersDark() ? 'dark' : 'light')
-        : theme
-      const isDark = resolved === 'dark'
+      const isDark = isDarkTheme(theme, getSystemPrefersDark())
+      const isHighContrast = wantsHighContrast(contrast)
       root.classList.toggle('dark', isDark)
+      root.classList.toggle('hc', isHighContrast)
+      root.classList.toggle('plain-headings', !serifHeadings)
+      const themeFontColor = customAccent && isHighContrast
+        ? readableTextColor(customAccent, { background: themeBgColor || (isDark ? '#000000' : '#ffffff'), minRatio: HIGH_CONTRAST_RATIO })
+        : customAccent
 
       if (themeFontColor) {
         const accentBg = mix(themeFontColor, isDark ? '#000000' : '#ffffff', isDark ? 0.75 : 0.85)
@@ -177,18 +196,26 @@ export function useTheme() {
 
     applyTheme()
 
-    if (theme !== 'system') return undefined
+    const queries = [DARK_QUERY, CONTRAST_QUERY].map(query => window.matchMedia(query))
+    queries.forEach(media => media.addEventListener('change', applyTheme))
+    return () => queries.forEach(media => media.removeEventListener('change', applyTheme))
+  }, [theme, contrast, serifHeadings, customAccent, themeBgColor, themeHighlightColor, themeDoneColor])
 
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => applyTheme()
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [theme, themeFontColor, themeBgColor, themeHighlightColor, themeDoneColor])
-
-  const toggle = () => {
+  const toggle = event => {
     const current = THEME_ORDER.includes(theme) ? theme : 'system'
     const currentIndex = THEME_ORDER.indexOf(current)
-    setTheme(THEME_ORDER[(currentIndex + 1) % THEME_ORDER.length])
+    const next = THEME_ORDER[(currentIndex + 1) % THEME_ORDER.length]
+    const prefersDark = getSystemPrefersDark()
+    if (isDarkTheme(next, prefersDark) === isDarkTheme(current, prefersDark)) {
+      setTheme(next)
+      return
+    }
+    playThemeReveal({
+      root: document.documentElement,
+      circle: revealCircle(event.currentTarget.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight }),
+      morph: update => morphView(update, { doc: document, reducedMotion: window.matchMedia(REDUCED_MOTION_QUERY).matches }),
+      update: () => flushSync(() => setTheme(next)),
+    })
   }
 
   return { theme, toggle }

@@ -1,24 +1,36 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Circle, CircleCheck, Kanban, Menu, Pencil, Share2, Trash2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { useMemo, useState } from 'react'
+import { Check, MoreHorizontal } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ShareToTeamDialog } from '@/components/collab/ShareToTeamDialog'
 import { useStore } from '@/store/useStore'
 import { cn, sortByOrder } from '@/lib/utils'
 import { useStrings } from '@/lib/strings'
 import { computeWeekCount } from '@/lib/semesterUtils'
+import { undoToasts } from '@/lib/undoToast'
 import { TaskForm } from './TaskForm'
+import { TaskActionsMenu, TaskBadge, TaskCheckbox, TaskMetaLine } from './TaskRowParts'
+import { useSwipeRow } from '@/hooks/useSwipeRow'
+import { SwipeReveal } from '@/components/common/SwipeReveal'
 import { useCollabActions } from '@/hooks/useCollabActions'
 import { useMergedKanbanBoard } from '@/hooks/useMergedKanbanBoard'
 import { useWeekContext } from '@/hooks/useWeekContext'
 import { useCompactActions } from '@/hooks/useCompactActions'
-import { PRIORITY_COLORS } from '@/lib/constants'
-import { formatDueDate } from '@/lib/dueDate'
+import { dueStatus, formatDueDate } from '@/lib/dueDate'
 import { getMemberColor } from '@/lib/collab/teamColors'
 import { useTeamUserId, entityTeamId } from '@/hooks/useTeamIdentity'
 
 const FREE_BOARD_ID = '__free__'
+const PRIORITY_LABEL_KEYS = { high: 'high', medium: 'medium', low: 'low' }
+
+function rowBadge(task, done, t) {
+  if (done) return null
+  const status = task.carriedOver ? 'overdue' : dueStatus(task.dueDate, new Date())
+  if (status === 'overdue') return { tone: 'danger', label: t.taskOverduePill }
+  if (status === 'soon') return { tone: 'due', label: t.taskDueSoonPill }
+  const key = PRIORITY_LABEL_KEYS[task.priority]
+  if (key) return { tone: 'neutral', label: t[key] }
+  return null
+}
 
 export function TaskItem({ task }) {
   const [editOpen, setEditOpen] = useState(false)
@@ -26,7 +38,7 @@ export function TaskItem({ task }) {
   const [shareOpen, setShareOpen] = useState(false)
   const [shareTeamId, setShareTeamId] = useState('')
   const [optimisticSharedInKanban, setOptimisticSharedInKanban] = useState(false)
-  const menuRef = useRef(null)
+  const restoreTask = useStore(s => s.restoreTask)
   const toggleTask = useStore(s => s.toggleTask)
   const toggleRecurringOccurrence = useStore(s => s.toggleRecurringOccurrence)
   const deleteTask = useStore(s => s.deleteTask)
@@ -125,19 +137,6 @@ export function TaskItem({ task }) {
   const shouldClearOptimistic = optimisticSharedInKanban && (!isSharedRemote || hasSharedCard)
   if (shouldClearOptimistic) setOptimisticSharedInKanban(false)
 
-  useEffect(() => {
-    if (!menuOpen) return
-    const handler = e => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false)
-    }
-    document.addEventListener('mousedown', handler)
-    document.addEventListener('touchstart', handler)
-    return () => {
-      document.removeEventListener('mousedown', handler)
-      document.removeEventListener('touchstart', handler)
-    }
-  }, [menuOpen])
-
   const addToKanban = async () => {
     if (alreadyInKanban) return
     if (isSharedRemote) {
@@ -189,7 +188,12 @@ export function TaskItem({ task }) {
       await deleteSharedTask({ teamId: sharedTeamId, sharedTaskId })
       return
     }
-    deleteTask(task.isRecurringOccurrence ? task.templateId : task.id)
+    const targetId = task.isRecurringOccurrence ? task.templateId : task.id
+    const tasks = useStore.getState().tasks
+    const index = tasks.findIndex(item => item.id === targetId)
+    const snapshot = tasks[index]
+    deleteTask(targetId)
+    if (snapshot) undoToasts.show({ message: t.taskDeleted, undo: () => restoreTask(snapshot, index) })
   }
 
   const handleShare = async () => {
@@ -216,105 +220,48 @@ export function TaskItem({ task }) {
     setShareOpen(true)
   }
 
+  const swipe = useSwipeRow({ onComplete: toggleDone, onMore: () => setMenuOpen(true), enabled: compactActions })
+  const badge = rowBadge(task, isDoneShared, t)
+  const facts = [
+    task.dueDate && formatDueDate(task.dueDate),
+    task.weekStart !== task.weekEnd && t.weekLabel(`${task.weekStart}–${task.weekEnd}`),
+    isShared && (taskTeamName ?? t.collabShared),
+  ].filter(Boolean)
+  const openEdit = () => { if (!swipe.swiped()) setEditOpen(true) }
+
   return (
     <>
-      <div className={cn('flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-secondary/40 group', isDoneShared && 'opacity-60')}>
-        <button onClick={toggleDone} className="mt-0.5 shrink-0 text-muted-foreground hover:text-primary transition-colors">
-          {isDoneShared
-            ? <CircleCheck className="h-5 w-5 text-primary" />
-            : <Circle className="h-5 w-5" />
-          }
-        </button>
-        <div className="flex-1 min-w-0">
-          <span className={cn('text-sm leading-snug', isDoneShared && 'line-through text-muted-foreground')}>
-            {task.title}
-          </span>
-          <div className="flex flex-wrap gap-1.5 mt-1">
-            {task.priority && (
-              <span className={cn('inline-block h-2 w-2 rounded-full mt-1 shrink-0', PRIORITY_COLORS[task.priority])} />
-            )}
-            {task.carriedOver && !isDoneShared && (
-              <Badge variant="destructive" className="text-xs h-5">{t.taskOverduePill}</Badge>
-            )}
-            {task.dueDate && (
-              <Badge variant="secondary" className="text-xs h-5">{formatDueDate(task.dueDate)}</Badge>
-            )}
-            {task.weekStart !== task.weekEnd && (
-              <Badge variant="outline" className="text-xs h-5">{t.weekLabel(`${task.weekStart}–${task.weekEnd}`)}</Badge>
-            )}
-            {isShared && (
-              <Badge variant="outline" className="text-xs h-5">{taskTeamName ?? 'shared'}</Badge>
-            )}
-            {assigneeBadge && (
-              <Badge variant="secondary" className="text-xs h-5 gap-1">
-                <span
-                  className="h-2 w-2 rounded-full shrink-0"
-                  style={{ backgroundColor: assigneeBadge.color }}
-                />
-                {assigneeBadge.alias}
-              </Badge>
+      <div className="relative overflow-hidden rounded-2xl" data-swipe-ignore={compactActions ? '' : undefined}>
+        <SwipeReveal swipe={swipe} completeIcon={Check} moreIcon={MoreHorizontal} />
+        <div role="button" tabIndex={0} onClick={openEdit}
+          onKeyDown={e => { if (e.key === 'Enter') setEditOpen(true) }}
+          {...swipe.handlers}
+          style={swipe.style}
+          className={cn('group relative flex cursor-pointer items-center gap-3 rounded-2xl bg-card px-3 py-2.5 hover:bg-secondary',
+            swipe.dragging ? 'transition-none' : 'transition-[background-color,transform] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none')}>
+          <TaskCheckbox checked={isDoneShared} label={task.title} onToggle={toggleDone} />
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <span className={cn('truncate text-sm leading-snug', isDoneShared ? 'text-ink-subtle line-through decoration-1' : 'font-semibold')}>
+              {task.title}
+            </span>
+            {(facts.length > 0 || assigneeBadge || badge) && (
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <TaskMetaLine facts={facts} assignee={assigneeBadge} />
+                {badge && <TaskBadge tone={badge.tone}>{badge.label}</TaskBadge>}
+              </span>
             )}
           </div>
+          <TaskActionsMenu
+            t={t}
+            onEdit={() => setEditOpen(true)}
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            alwaysVisible={compactActions}
+            onAddToBoard={alreadyInKanban ? null : addToKanban}
+            onShare={!isShared && teams.length > 0 ? openShare : null}
+            onDelete={handleDelete}
+          />
         </div>
-
-        {compactActions ? (
-          <div ref={menuRef} className="flex items-center gap-1 shrink-0">
-            {menuOpen ? (
-              <>
-                {!alreadyInKanban && (
-                  <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                    title={t.addToKanban}
-                    onClick={() => { addToKanban(); setMenuOpen(false) }}>
-                    <Kanban className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-                <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                  onClick={() => { setEditOpen(true); setMenuOpen(false) }}>
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-                {!isShared && teams.length > 0 && (
-                  <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                    onClick={() => { openShare(); setMenuOpen(false) }}>
-                    <Share2 className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-                <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive"
-                  onClick={() => { handleDelete(); setMenuOpen(false) }}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </>
-            ) : (
-              <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                onClick={() => setMenuOpen(true)}>
-                <Menu className="h-3.5 w-3.5" />
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center gap-1 shrink-0">
-            {!alreadyInKanban && (
-              <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
-                title={t.addToKanban}
-                onClick={addToKanban}>
-                <Kanban className="h-3.5 w-3.5" />
-              </Button>
-            )}
-            <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
-              onClick={() => setEditOpen(true)}>
-              <Pencil className="h-3.5 w-3.5" />
-            </Button>
-            {!isShared && teams.length > 0 && (
-              <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
-                onClick={openShare}>
-                <Share2 className="h-3.5 w-3.5" />
-              </Button>
-            )}
-            <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
-              onClick={handleDelete}>
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        )}
       </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -322,8 +269,7 @@ export function TaskItem({ task }) {
           <DialogHeader>
             <DialogTitle>{t.editTask}</DialogTitle>
           </DialogHeader>
-          {editOpen && (
-            <TaskForm
+          <TaskForm
               semesterId={task.semesterId}
               classes={classes}
               weekCount={weekCount}
@@ -336,7 +282,6 @@ export function TaskItem({ task }) {
               onSubmitTask={handleEditSubmit}
               onDone={() => setEditOpen(false)}
             />
-          )}
         </DialogContent>
       </Dialog>
 

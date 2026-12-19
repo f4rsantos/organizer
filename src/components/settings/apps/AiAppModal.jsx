@@ -1,14 +1,10 @@
-import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { listProviders } from '@/lib/ai/providers'
-import { aiAssistantApp } from '@/apps/aiAssistant'
 import { SetupFlow } from './ai/SetupFlow'
 import { ConfiguredView } from './ai/ConfiguredView'
 import { isSlotFilled, withSlotPatch, withSlotCleared } from './ai/aiSlotHelpers'
-import { SettingToggle } from '../SettingRow'
 
 const DEFAULT_AI_SETTINGS = { optimizeFor: 'requests', slots: {} }
 
@@ -22,8 +18,6 @@ export function AiAppModal({ open, onOpenChange }) {
   const apps = useStore(s => s.settings?.apps) ?? {}
   const aiSettings = useStore(s => s.settings?.apps?.ai) ?? DEFAULT_AI_SETTINGS
   const updateSettings = useStore(s => s.updateSettings)
-  const disableApp = useStore(s => s.disableApp)
-  const [confirmOff, setConfirmOff] = useState(false)
 
   const providers = listProviders()
   const enabled = apps.aiAssistant === true
@@ -41,12 +35,6 @@ export function AiAppModal({ open, onOpenChange }) {
 
   const handleSetupSlotClear = () => {
     persistAiSettings(withSlotCleared(aiSettings, 'medium'))
-  }
-
-  const toggle = value => {
-    if (!value) { setConfirmOff(true); return }
-    const currentApps = useStore.getState().settings?.apps ?? {}
-    updateSettings({ apps: { ...currentApps, aiAssistant: true } })
   }
 
   const handleSlotChange = (slotName, patch) => {
@@ -81,12 +69,6 @@ export function AiAppModal({ open, onOpenChange }) {
   const shortcut = apps.aiAssistantShortcut ?? null
   const defaultSlot = aiSettings.selectedSlot ?? 'medium'
 
-  const handleDisableConfirmed = () => {
-    disableApp(aiAssistantApp.id, aiAssistantApp.cleanup)
-    const currentApps = useStore.getState().settings?.apps ?? {}
-    updateSettings({ apps: { ...currentApps, aiAssistant: false, ai: DEFAULT_AI_SETTINGS } })
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[95vw] overflow-hidden sm:max-w-5xl">
@@ -95,13 +77,8 @@ export function AiAppModal({ open, onOpenChange }) {
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain -mx-4 px-4 space-y-4">
-          {!configured && (
-            <SettingToggle label={t.aiEnable} desc={t.aiEnableDesc} checked={enabled} onChange={toggle} />
-          )}
-
           {enabled && (configured ? (
             <ConfiguredView t={t} slots={slots} providers={providers} isNativeBuild={isNativeBuild()}
-              enabled={enabled} onToggle={toggle}
               onSlotChange={handleSlotChange} onSlotClear={handleSlotClear}
               autoMode={aiSettings.autoMode === true} onAutoModeChange={handleAutoModeChange}
               defaultSlot={defaultSlot} onDefaultSlotChange={handleDefaultSlotChange}
@@ -111,7 +88,7 @@ export function AiAppModal({ open, onOpenChange }) {
               proactiveMode={aiSettings.proactiveMode === true}
               onProactiveModeChange={handleProactiveModeChange} />
           ) : (
-            <div className="space-y-6 border-t border-border/50 pt-4">
+            <div className="space-y-6">
               <p className="text-xs text-muted-foreground leading-relaxed">{t.aiSetupIntro}</p>
               <SetupFlow t={t} mediumSlot={slots.medium} providers={providers} isNativeBuild={isNativeBuild()}
                 onSlotChange={handleSetupSlotChange} onSlotClear={handleSetupSlotClear} />
@@ -119,8 +96,6 @@ export function AiAppModal({ open, onOpenChange }) {
           ))}
         </div>
 
-        <ConfirmDialog open={confirmOff} onOpenChange={setConfirmOff}
-          title={t.aiDisableTitle} description={t.aiDisableDesc} onConfirm={handleDisableConfirmed} />
       </DialogContent>
     </Dialog>
   )

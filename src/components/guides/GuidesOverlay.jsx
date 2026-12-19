@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { GuidesPage } from './GuidesPage'
 
 export function GuidesOverlay({ open, onClose }) {
@@ -11,9 +12,10 @@ export function GuidesOverlay({ open, onClose }) {
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <div data-native-chrome-cover className="fixed inset-0 z-50 bg-background p-safe">
       <GuidesPage onClose={onClose} />
-    </div>
+    </div>,
+    document.body,
   )
 }

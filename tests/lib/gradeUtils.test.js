@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseGradeInput, isPartialDecimal, gradedFraction, subcomponentWeights, setSubcomponentShare, roundedPercents, weightedAverage } from '../../src/lib/gradeUtils'
+import { parseGradeInput, isPartialDecimal, gradedFraction, subcomponentWeights, setSubcomponentShare, roundedPercents, weightedAverage, failingFirst } from '../../src/lib/gradeUtils'
 
 describe('gradedFraction', () => {
   it('is zero with no components', () => {
@@ -200,5 +200,18 @@ describe('roundedPercents', () => {
 
   it('gives the leftover tenth to the part with the largest remainder', () => {
     expect(roundedPercents([1 / 3, 1 / 3, 1 / 3], 1)).toEqual([33.4, 33.3, 33.3])
+  })
+})
+
+describe('failingFirst', () => {
+  const classes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }]
+  const scores = { a: 14, b: 8, c: null, d: 9.4 }
+
+  it('moves classes below the pass mark to the top, keeping the rest in order', () => {
+    expect(failingFirst(classes, cls => scores[cls.id], 9.5).map(c => c.id)).toEqual(['b', 'd', 'a', 'c'])
+  })
+
+  it('does not treat an ungraded class as failing', () => {
+    expect(failingFirst([{ id: 'c' }, { id: 'a' }], cls => scores[cls.id], 9.5).map(c => c.id)).toEqual(['c', 'a'])
   })
 })

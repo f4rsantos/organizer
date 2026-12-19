@@ -37,6 +37,7 @@ function createRow(item, ctx) {
     repeats: Boolean(item.recurrence),
     alsoCalendar: Boolean(item.showOnCalendar),
     color: cls?.color ?? null,
+    column: column?.title ?? null,
   }
 }
 

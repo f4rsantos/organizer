@@ -10,11 +10,11 @@ import { normalizeLessons } from '../lib/classes/lessons'
 import { normalizeClassesSettings } from '../lib/classes/classesSettings'
 import { normalizeTodaySettings } from '../lib/today/todaySettings'
 
-export const CURRENT_VERSION = 9
+export const CURRENT_VERSION = 10
 export const FREE_BOARD_ID = '__free__'
 export const NAV_ADD_ID = '__add__'
 export const DEFAULT_TAB_ORDER = ['tasks', 'kanban', 'grades', 'calendar', 'focus', 'settings']
-export const APP_TAB_IDS = ['notes', 'eisenhower', 'habits', 'today', 'classesPanel', 'aiAssistant']
+export const APP_TAB_IDS = ['notes', 'eisenhower', 'habits', 'today', 'classesPanel', 'weeklyReview', 'quietMode', 'aiAssistant']
 export const NAV_VISIBILITY_MODES = ['both', 'none', 'desktop', 'mobile']
 export const STANDBY_PANES = ['wheel', 'wheel-time', 'calendar', 'focus', 'kanban', 'tasks-by-category']
 
@@ -27,6 +27,7 @@ const MIGRATIONS = [
   { toVersion: 7, migrate: migrateV7GoalsToHabits },
   { toVersion: 8, migrate: migrateV8UnifyNotifications },
   { toVersion: 9, migrate: migrateV9PrivateSyncDoc },
+  { toVersion: 10, migrate: migrateV10DatedPomodoroTotals },
 ]
 
 export function migrateState(raw) {
@@ -41,6 +42,10 @@ export function migrateState(raw) {
     if (state.version < toVersion) state = { ...migrate(state), version: toVersion }
   }
   return { state, status: state.version > startVersion ? 'migrated' : 'ok' }
+}
+
+function migrateV10DatedPomodoroTotals(state) {
+  return state
 }
 
 function migrateV2UnifyTasks(state) {

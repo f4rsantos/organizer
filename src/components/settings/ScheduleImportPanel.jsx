@@ -150,7 +150,7 @@ export function ScheduleImportPanel({ semesterId, semesterStart, semesterEnd }) 
           <div className="space-y-2 overflow-y-auto -mx-1 px-1">
             <RepeatModePicker t={t} mode={mode} onModeChange={setMode} range={range} onRangeChange={setRange} />
 
-            <div className="rounded-lg border border-border divide-y divide-border/60">
+            <div className="rounded-2xl border border-border divide-y divide-border/60">
               {result.rows.map((row, i) => (
                 <div key={i} className="flex items-center gap-1.5 p-1.5">
                   <span className="h-7 w-1 shrink-0 rounded-full"
@@ -206,7 +206,7 @@ export function ScheduleImportPanel({ semesterId, semesterStart, semesterEnd }) 
         <div className="space-y-1.5 pt-1">
           <p className="text-xs font-medium">{t.scheduleImportHistory}</p>
           {imports.map(imp => (
-            <div key={imp.id} className="flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1.5 text-[11px] text-muted-foreground">
+            <div key={imp.id} className="flex items-center gap-2 rounded-xl bg-secondary/60 px-2 py-1.5 text-[11px] text-muted-foreground">
               <span className="flex-1 truncate tabular-nums">
                 {format(imp.at, 'd MMM HH:mm')} · {imp.count}
               </span>

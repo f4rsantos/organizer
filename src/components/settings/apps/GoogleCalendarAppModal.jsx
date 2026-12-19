@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
 import { Loader2, CheckCircle2, CircleDashed, CloudOff } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { useStore } from '@/store/useStore'
@@ -76,7 +75,7 @@ export function GoogleCalendarAppModal({ open, onOpenChange }) {
         </DialogHeader>
 
         {connected ? (
-          <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
             <div className="flex items-center gap-2">
               <div className="h-2 w-2 rounded-full bg-primary" />
               <span className="text-sm font-medium">{t.gcalConnected}</span>
@@ -113,13 +112,6 @@ export function GoogleCalendarAppModal({ open, onOpenChange }) {
                 </Button>
               </div>
             )}
-          </div>
-        )}
-
-        {enabled && !connected && (
-          <div className="flex items-center justify-between pt-2">
-            <p className="text-sm">{t.gcalEnable}</p>
-            <Switch checked={false} onCheckedChange={() => setConfirmOff(true)} />
           </div>
         )}
 

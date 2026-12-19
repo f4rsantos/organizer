@@ -49,7 +49,7 @@ export function DatesStep({ t, onPresets }) {
   return (
     <div>
       <StepHeading title={t.obDatesTitle} desc={t.obDatesDesc} />
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+      <div className="space-y-4 rounded-3xl bg-card p-4">
         <div className="grid grid-cols-2 gap-3">
           <div className="min-w-0 space-y-1.5">
             <Label>{t.startDate}</Label>

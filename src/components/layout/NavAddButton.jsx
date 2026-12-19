@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { Plus, CheckSquare, Kanban, CalendarDays, StickyNote, Zap } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { TaskForm } from '@/components/tasks/TaskForm'
-import { QuickActionBar } from '@/components/tasks/QuickActionBar'
+import { SpotlightOverlay } from '@/apps/quickAction/SpotlightOverlay'
 import { EventForm } from '@/components/calendar/EventForm'
+import { useExitingValue } from '@/hooks/useExitingValue'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
 import { useWeekContext } from '@/hooks/useWeekContext'
@@ -12,6 +13,7 @@ import { matchesShortcut } from '@/lib/shortcuts'
 import { ADD_ACTION_LABEL_KEYS, addPickerActionIds } from '@/lib/navAddActions'
 import { onNativeTabSelected } from '@/lib/nativeChrome'
 import { ADD_ID } from './useNavTabs'
+import { SIDE_ICON_CLASS, SIDE_ITEM_CLASS, SIDE_LABEL_CLASS } from './sideNavClasses'
 
 const ACTION_ICONS = {
   task: CheckSquare,
@@ -24,6 +26,7 @@ const ACTION_ICONS = {
 export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
   const [dialog, setDialog] = useState(null)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const eventDialog = useExitingValue(dialog === 'event' ? 'event' : null)
   const lang = useStore(s => s.lang ?? 'en')
   const t = useStrings(lang)
   const allClasses = useStore(s => s.classes)
@@ -73,17 +76,14 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
   const label = customLabel || (configured === 'picker' ? t.add : t[ADD_ACTION_LABEL_KEYS[configured] ?? 'addTask'])
   const showIcon = labelMode !== 'names'
   const showLabel = labelMode !== 'icons'
+  const isSidebar = variant === 'sidebar' || variant === 'sidebar-collapsed'
   const trigger =
     variant === 'native' ? null
-    : variant === 'sidebar' ? (
-      <button onClick={onClick}
-        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-primary hover:bg-primary/10 transition-colors text-left">
-        {showIcon && <Plus className="h-4 w-4 shrink-0" />} {showLabel && label}
-      </button>
-    ) : variant === 'sidebar-collapsed' ? (
-      <button onClick={onClick}
-        className="flex items-center justify-center rounded-lg px-3 py-2.5 text-primary hover:text-primary transition-colors">
-        <Plus className="h-4 w-4" />
+    : isSidebar ? (
+      <button type="button" onClick={onClick} title={variant === 'sidebar-collapsed' ? label : undefined}
+        className={cn(SIDE_ITEM_CLASS, 'w-full text-primary hover:bg-card group-data-[open=false]/sidebar:bg-transparent')}>
+        {(showIcon || variant === 'sidebar-collapsed') && <Plus strokeWidth={1.75} className={SIDE_ICON_CLASS} />}
+        <span className={SIDE_LABEL_CLASS}>{label}</span>
       </button>
     ) : variant === 'menu' ? (
       <button onClick={onClick}
@@ -99,7 +99,7 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
     )
 
   const pickerActions = addPickerActionIds({ notesEnabled, quickActionEnabled: quickActionAppEnabled })
-  const menuAnchor = variant === 'sidebar' || variant === 'sidebar-collapsed'
+  const menuAnchor = isSidebar
     ? 'left-0 bottom-full mb-2'
     : 'right-0 bottom-full mb-2'
 
@@ -163,8 +163,7 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
       <Dialog open={dialog === 'task'} onOpenChange={v => !v && setDialog(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>{t.addTask}</DialogTitle></DialogHeader>
-          {dialog === 'task' && (
-            <TaskForm
+          <TaskForm
               semesterId={scopeId}
               classes={classes}
               weekCount={weekCount}
@@ -174,23 +173,16 @@ export function NavAddButton({ variant = 'bottom', labelMode = 'both' }) {
               dateToWeekFn={dateToWeekFn}
               onDone={() => setDialog(null)}
             />
-          )}
         </DialogContent>
       </Dialog>
 
-      {dialog === 'event' && (
-        <EventForm open onOpenChange={v => !v && setDialog(null)}
+      {eventDialog.value && (
+        <EventForm open={eventDialog.open} onOpenChange={v => !v && setDialog(null)}
+          onOpenChangeComplete={eventDialog.onExitComplete}
           event={null} semesterId={scopeId} defaultDate={null} />
       )}
 
-      <Dialog open={dialog === 'quickaction'} onOpenChange={v => !v && setDialog(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>{t.quickAction}</DialogTitle></DialogHeader>
-          {dialog === 'quickaction' && (
-            <QuickActionBar onDone={() => setDialog(null)} />
-          )}
-        </DialogContent>
-      </Dialog>
+      <SpotlightOverlay open={dialog === 'quickaction'} onClose={() => setDialog(null)} />
     </div>
   )
 }

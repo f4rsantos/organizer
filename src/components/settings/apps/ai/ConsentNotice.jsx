@@ -7,7 +7,7 @@ export function ConsentNotice({ t, provider, providerLabel, baseUrl, onAccept })
 
   if (local) {
     return (
-      <div className="flex items-start gap-2 rounded-lg border border-border/60 bg-muted/40 p-3">
+      <div className="flex items-start gap-2 border-l-2 border-border py-1 pl-3">
         <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
         <p className="text-xs text-muted-foreground leading-relaxed">{t.aiConsentLocalNotice}</p>
       </div>
@@ -15,7 +15,7 @@ export function ConsentNotice({ t, provider, providerLabel, baseUrl, onAccept })
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-border/60 bg-muted/40 p-3">
+    <div className="space-y-2 border-l-2 border-border py-1 pl-3">
       <div className="flex items-start gap-2">
         <ShieldAlert className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
         <p className="text-xs text-muted-foreground leading-relaxed">

@@ -29,13 +29,13 @@ export function ReadyStep({ t }) {
     <div className="flex flex-col items-center gap-6 text-center">
       <AppMark className="h-20 w-20 animate-in zoom-in-50 fade-in duration-700" />
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.obReadyTitle}</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{t.obReadyTitle}</h1>
         <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">{t.obReadyDesc}</p>
       </div>
       <ul className="flex max-w-md flex-wrap justify-center gap-2">
         {chips.map(({ id, icon: Icon, label }, i) => (
           <li key={id} style={{ animationDelay: `${CHIP_START_MS + i * CHIP_STAGGER_MS}ms` }}
-            className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500">
+            className="flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-medium animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500">
             <Icon className="h-3.5 w-3.5 text-primary" />
             {label}
           </li>

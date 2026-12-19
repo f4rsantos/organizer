@@ -9,6 +9,7 @@ function isEnabled(state) {
 export const googleCalendarApp = {
   id: 'googleCalendar',
   labelKey: 'googleCalendar',
+  descKey: 'googleCalendarAppDesc',
   icon: CalendarClock,
   keywords: ['google', 'calendar', 'calendário', 'sync', 'sincronização', 'oauth'],
   isEnabled,

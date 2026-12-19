@@ -10,25 +10,31 @@ import { CollabAppModal } from './apps/CollabAppModal'
 import { appKeywords } from '@/lib/settings/settingsSearch'
 import { APP_PLUGINS, getAppById } from '@/apps/registry'
 
-const COLLAB = { id: 'collab', labelKey: 'collabApp', icon: Users, keywords: ['collab', 'colaboração', 'teams', 'share', 'firebase'] }
+const COLLAB = { id: 'collab', labelKey: 'collabApp', descKey: 'collabAppDesc', icon: Users, keywords: ['collab', 'colaboração', 'teams', 'share', 'firebase'] }
 
-function AppRow({ app, t, onToggle, onOpenSettings }) {
+function AppTile({ app, t, onToggle, onOpenSettings }) {
   const Icon = app.icon
   const canOpen = app.active && app.hasSettings
   return (
-    <div className="flex items-center gap-3 py-3">
-      <Icon className={cn('h-[18px] w-[18px] shrink-0 transition-colors', app.active ? 'text-primary' : 'text-muted-foreground')} />
-      <button type="button" onClick={canOpen ? onOpenSettings : () => onToggle(!app.active)} className="min-w-0 flex-1 text-left">
-        <span className="block text-sm font-medium">{t[app.labelKey]}</span>
-        {app.descKey && <span className="block truncate text-xs text-muted-foreground">{t[app.descKey]}</span>}
+    <div className={cn('relative grid grid-rows-[auto_1fr_auto] gap-3 rounded-3xl p-4 transition-colors',
+      app.active ? 'bg-card' : 'shadow-[inset_0_0_0_1px_var(--border)]')}>
+      <div className="flex items-start justify-between gap-2">
+        <span className={cn('grid h-9 w-9 place-items-center rounded-full transition-colors',
+          app.active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]')}>
+          <Icon className="h-4 w-4" />
+        </span>
+        {canOpen && (
+          <button type="button" onClick={onOpenSettings} aria-label={`${t[app.labelKey]} · ${t.settings}`}
+            className="-mt-1 -mr-1 grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+            <Settings2 className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={canOpen ? onOpenSettings : () => onToggle(!app.active)} className="grid min-w-0 content-start gap-0.5 text-left">
+        <span className={cn('text-sm font-semibold', !app.active && 'text-muted-foreground')}>{t[app.labelKey]}</span>
+        {app.descKey && <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{t[app.descKey]}</span>}
       </button>
-      {canOpen && (
-        <button type="button" onClick={onOpenSettings} aria-label={t.settings}
-          className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
-          <Settings2 className="h-4 w-4" />
-        </button>
-      )}
-      <Switch checked={app.active} onCheckedChange={onToggle} />
+      <Switch aria-label={t[app.labelKey]} checked={app.active} onCheckedChange={onToggle} />
     </div>
   )
 }
@@ -79,16 +85,16 @@ export function AppsGrid() {
 
   return (
     <>
-      <div className="relative mb-1">
-        <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.appsSearch} className="h-8 pl-8" />
+      <div className="relative mb-3">
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.appsSearch} className="h-10 rounded-full bg-card pl-10" />
       </div>
-      <div className="divide-y divide-border/60">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
         {entries.map(app => (
-          <AppRow key={app.id} app={app} t={t} onToggle={v => toggle(app.id, v)} onOpenSettings={() => setModal(app.id)} />
+          <AppTile key={app.id} app={app} t={t} onToggle={v => toggle(app.id, v)} onOpenSettings={() => setModal(app.id)} />
         ))}
-        {!entries.length && <p className="py-4 text-center text-xs text-muted-foreground">{t.appsNoResults}</p>}
       </div>
+      {!entries.length && <p className="py-4 text-center text-xs text-muted-foreground">{t.appsNoResults}</p>}
       <CollabAppModal open={modal === COLLAB.id} onOpenChange={v => !v && setModal(null)} />
       {ActiveModal && <ActiveModal open onOpenChange={v => !v && setModal(null)} />}
       <ConfirmDialog open={Boolean(confirmOff)} onOpenChange={v => !v && setConfirmOff(null)}

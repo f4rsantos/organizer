@@ -1,17 +1,23 @@
 import { useState } from 'react'
+import { PageHeading } from '@/components/common/PageHeading'
 import { SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store/useStore'
+import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { fmtClockLabel, fmtMins } from './focusTab/formatters'
 import { CenterPomodoro } from './focusTab/CenterPomodoro'
+import { FocusControls } from './focusTab/FocusControls'
 import { FocusWheel } from './focusTab/FocusWheel'
 import { FocusSettingsPanel } from './focusTab/FocusSettingsPanel'
 import { FocusPomodoroStats } from './focusTab/FocusPomodoroStats'
 import { useFocusPresentation } from './focusTab/useFocusPresentation'
+import { cn } from '@/lib/utils'
+import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell'
 
 export function FocusTab() {
   const updateFocusSettings = useStore(s => s.updateFocusSettings)
   const [showSettings, setShowSettings] = useState(false)
+  const isDesktop = useIsDesktopLayout()
   const [newTimeH, setNewTimeH] = useState(16)
   const [newTimeM, setNewTimeM] = useState(30)
 
@@ -20,12 +26,29 @@ export function FocusTab() {
     isBreak, ringPct, focusPct, centerSize, activeFocusText, displayBreakLabel, handleReset,
   } = useFocusPresentation()
 
-  const { running, phase, cycleElapsed, totalElapsed, nextScheduled,
-    start, pause, resume, skipBreak } = clock
+  const { running, phase, cycleElapsed, nextScheduled } = clock
+
+  const settingsPanel = (
+    <FocusSettingsPanel
+      t={t}
+      lang={lang}
+      focus={focus}
+      newTimeH={newTimeH}
+      newTimeM={newTimeM}
+      setNewTimeH={setNewTimeH}
+      setNewTimeM={setNewTimeM}
+      updateFocusSettings={updateFocusSettings}
+    />
+  )
 
   return (
-    <div className="h-full overflow-y-auto flex flex-col">
-      <div className="relative flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 select-none overflow-hidden">
+    <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-6 md:px-8 md:pt-10">
+        <PageHeading title={t.focus} />
+        <HeaderBell />
+      </div>
+      <div className="flex flex-1 flex-col md:flex-row md:px-8 md:pb-8">
+      <div className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-6 py-8 select-none">
         {pomodoroEnabled && <FocusPomodoroStats />}
 
         <FocusWheel data-tomato-obstacle pct={ringPct} isBreak={isBreak}
@@ -41,21 +64,7 @@ export function FocusTab() {
           sublabel={isBreak ? displayBreakLabel : running ? activeFocusText : t.focusReady} />
 
         <div data-tomato-obstacle className="relative z-20 flex items-center gap-3">
-          {!running && totalElapsed === 0 && !isBreak && (
-            <Button onClick={start} className="w-28">{t.focusStart}</Button>
-          )}
-          {running && !isBreak && (
-            <Button variant="outline" onClick={pause} className="w-28">{t.focusPause}</Button>
-          )}
-          {!running && totalElapsed > 0 && !isBreak && (
-            <>
-              <Button onClick={resume} className="w-28">{t.focusResume}</Button>
-              <Button variant="ghost" size="sm" onClick={handleReset}>{t.focusReset}</Button>
-            </>
-          )}
-          {isBreak && (
-            <Button variant="outline" onClick={skipBreak}>{t.focusSkipBreak}</Button>
-          )}
+          <FocusControls t={t} clock={clock} isBreak={isBreak} onReset={handleReset} />
         </div>
 
         {focus.useScheduled && nextScheduled !== null && !isBreak && (
@@ -65,24 +74,21 @@ export function FocusTab() {
         )}
 
         <div data-tomato-obstacle className="relative z-20 flex items-center justify-center">
-          <button onClick={() => setShowSettings(v => !v)}
-            className="text-muted-foreground hover:text-foreground transition-colors p-1">
+          <button type="button" onClick={() => setShowSettings(v => !v)} aria-label={t.focusSettingsTitle} aria-expanded={showSettings}
+            className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground aria-expanded:bg-card aria-expanded:text-foreground">
             <SlidersHorizontal className="h-4 w-4" />
           </button>
         </div>
 
-        {showSettings && (
-          <FocusSettingsPanel
-            t={t}
-            lang={lang}
-            focus={focus}
-            newTimeH={newTimeH}
-            newTimeM={newTimeM}
-            setNewTimeH={setNewTimeH}
-            setNewTimeM={setNewTimeM}
-            updateFocusSettings={updateFocusSettings}
-          />
-        )}
+        {showSettings && !isDesktop && settingsPanel}
+      </div>
+      {isDesktop && (
+        <div inert={!showSettings}
+          className={cn('shrink-0 self-center overflow-hidden transition-[width,opacity] duration-(--dur-liquid) ease-(--spring-liquid) motion-reduce:transition-none',
+            showSettings ? 'w-88 opacity-100' : 'w-0 opacity-0')}>
+          <div className="w-88">{settingsPanel}</div>
+        </div>
+      )}
       </div>
     </div>
   )

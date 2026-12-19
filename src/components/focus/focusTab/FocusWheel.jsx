@@ -1,4 +1,4 @@
-const DEFAULT_SIZE = 200
+const DEFAULT_SIZE = 224
 const STROKE_WIDTH_RATIO = 12 / 200
 
 export function FocusWheel({ pct, isBreak, label, sublabel, centerOverlay = null, size = DEFAULT_SIZE, ...rest }) {

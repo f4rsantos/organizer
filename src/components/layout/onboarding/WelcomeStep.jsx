@@ -9,7 +9,7 @@ export function WelcomeStep({ t, onChoosePath }) {
     <div className="flex flex-col items-center gap-8 text-center">
       <AppMark className="h-16 w-16 animate-in zoom-in-75 fade-in duration-700" />
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.obWelcomeTitle}</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{t.obWelcomeTitle}</h1>
         <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">{t.obWelcomeDesc}</p>
       </div>
       <div className="flex items-center gap-1">

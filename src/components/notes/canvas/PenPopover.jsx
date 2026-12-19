@@ -3,7 +3,7 @@ import { INK } from '@/lib/notes/canvasRender'
 import { PillSwitch } from '@/components/common/PillSwitch'
 import { CANVAS_PALETTE, CANVAS_SIZES, ERASER_MODES, ERASER_SIZES } from './canvasTools'
 
-const POPOVER = 'absolute left-1/2 top-12 z-30 w-64 -translate-x-1/2 space-y-3 rounded-xl border border-border bg-popover p-3 shadow-lg'
+const POPOVER = 'absolute bottom-12 left-1/2 z-30 w-64 -translate-x-1/2 space-y-3 rounded-2xl bg-popover p-3 shadow-xl ring-1 ring-foreground/5'
 const PICKER_INPUT = 'absolute inset-0 h-full w-full cursor-pointer appearance-none border-0 bg-transparent p-0 opacity-0'
 
 function Swatch({ color, active, label, onPick }) {

@@ -235,7 +235,7 @@ export function TaskAlertsPanel({ tasks, classNameById }) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-3 space-y-2">
+    <div className="rounded-3xl bg-card p-4 space-y-2">
       <div className="flex items-center gap-2 text-muted-foreground">
         <BellRing className="h-4 w-4" />
         <span className="text-sm font-medium">{t.taskDueTodayTitle(dueToday.length + leadReminders.length)}</span>
@@ -307,7 +307,7 @@ export function TaskAlertsPanel({ tasks, classNameById }) {
             value={reminderTime}
             onChange={e => setReminderTime(e.target.value)}
           />
-          <DialogFooter className="-mx-4 -mb-4">
+          <DialogFooter>
             <Button variant="ghost" onClick={() => setReminderTask(null)}>{t.cancel}</Button>
             <Button onClick={() => handleRemindAt(reminderTask)} disabled={!reminderTask || !reminderTime}>{t.save}</Button>
           </DialogFooter>

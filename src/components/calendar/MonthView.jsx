@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { startOfWeek, format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from 'date-fns'
 import { useStore } from '@/store/useStore'
 import { useStrings } from '@/lib/strings'
+import { CLASS_COLORS } from '@/lib/constants'
 import { itemsForDay } from './calendarUtils'
 import { readableTextColor } from '@/lib/calendar/contrast'
 import { useWeatherForecast } from '@/hooks/useWeatherForecast'
@@ -34,17 +35,17 @@ function DayCell({ day, isCurrentMonth, tasks, holidays, events, classes, onOpen
 
   const chips = [
     ...dayHolidays.map(h => ({ key: 'h' + h.id, color: '#d97706', label: h.name })),
-    ...dayEvents.map(e => ({ key: 'e' + e.id, color: e.color ?? '#6366f1', label: e.title })),
+    ...dayEvents.map(e => ({ key: 'e' + e.id, color: e.color ?? CLASS_COLORS[0], label: e.title })),
     ...dayTasks.map(tk => {
       const cls = classes.find(c => c.id === tk.classId)
-      return { key: 't' + tk.id, color: cls?.color ?? '#6366f1', label: cls ? `${tk.title} - ${cls.name}` : tk.title }
+      return { key: 't' + tk.id, color: cls?.color ?? CLASS_COLORS[0], label: cls ? `${tk.title} - ${cls.name}` : tk.title }
     }),
   ]
   const shown = chips.slice(0, maxChips)
   const overflow = chips.length - shown.length
 
   return (
-    <div role="button" tabIndex={0} onClick={() => onOpen(day)}
+    <div data-calendar-day={format(day, 'yyyy-MM-dd')} role="button" tabIndex={0} onClick={() => onOpen(day)}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(day) } }}
       className={`min-h-[76px] h-full text-left px-0.5 pt-1 pb-0.5 border-t border-border/25 flex flex-col gap-0.5 overflow-hidden transition-colors hover:bg-accent/30 cursor-pointer ${!isCurrentMonth ? 'opacity-35' : ''} ${highlighted ? 'rounded-lg bg-primary/[0.06] ring-1 ring-inset ring-primary/25' : ''}`}>
       <div className="flex items-center justify-center gap-1 mb-0.5">
@@ -110,7 +111,7 @@ export function MonthView({ month, tasks, holidays, events, classes, onOpenDay, 
     <div className="flex-1 min-h-0 overflow-auto flex flex-col">
       <div className="grid grid-cols-7 shrink-0">
         {DOW.map(d => (
-          <div key={d} className="text-[9px] text-muted-foreground text-center py-1.5 uppercase tracking-wide">
+          <div key={d} className="py-1.5 text-center text-[11px] font-medium text-muted-foreground">
             {d}
           </div>
         ))}
