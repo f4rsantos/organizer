@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { hasSemesterEnded } from '@/lib/semesterUtils'
 import { useStore } from '@/store/useStore'
 import { checkPresetUpdateAvailable } from '@/lib/presetsFirebase'
 import { fetchPreset, updatePreset } from '@/lib/presets'
@@ -23,16 +24,17 @@ export function PresetUpdateDialog() {
   const [updating, setUpdating] = useState(false)
 
   const semester = semesters.find(s => s.id === activeSemesterId)
+  const hasEnded = hasSemesterEnded(semester, new Date())
   const storedUpdatedAt = semester?.presetKey ? (presetUpdatedAt[semester.presetKey] ?? null) : null
 
   useEffect(() => {
-    if (!semester?.presetKey) return
+    if (!semester?.presetKey || hasEnded) return
     let cancelled = false
     checkPresetUpdateAvailable(semester.presetKey, storedUpdatedAt).then(result => {
       if (!cancelled) setAvailable(result)
     })
     return () => { cancelled = true }
-  }, [semester?.presetKey, activeSemesterId, storedUpdatedAt])
+  }, [semester?.presetKey, activeSemesterId, storedUpdatedAt, hasEnded])
 
   const handleUpdate = async () => {
     if (!semester?.presetKey || !activeSemesterId) return

@@ -11,7 +11,7 @@ import { NativeTabBar } from '@/components/layout/NativeTabBar'
 import { useLiquidGlass } from '@/hooks/useLiquidGlass'
 import { useIsDesktopLayout } from '@/hooks/useIsDesktopLayout'
 import { Onboarding } from '@/components/layout/Onboarding'
-import { NextSemesterDialog } from '@/components/layout/NextSemesterDialog'
+import { NextSemesterPrompt } from '@/components/semester/NextSemesterPrompt'
 import { PresetUpdateDialog } from '@/components/layout/PresetUpdateDialog'
 import { TasksTab } from '@/components/tasks/TasksTab'
 import { KanbanTab } from '@/components/kanban/KanbanTab'
@@ -381,7 +381,7 @@ export default function App() {
         <SyncLockedBanner onOpenSettings={() => setActiveTab('settings')} />
       )}
       <NewerVersionBanner />
-      <NextSemesterDialog />
+      <NextSemesterPrompt />
       <PresetUpdateDialog />
       {showStorageWarning && <StorageWarningModal onDismiss={() => setShowStorageWarning(false)} />}
       <SpotlightOverlay open={spotlightOpen} onClose={() => setSpotlightOpen(false)} />

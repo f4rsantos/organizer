@@ -2,6 +2,7 @@ import { parseISO, isValid } from 'date-fns'
 import { fetchPresetFromFirebase, fetchPresetMetaFromFirebase } from './presetsFirebase'
 import { nanoid } from '@/lib/ids'
 import { selectSemesterGPA } from '@/store/selectors'
+import { FINISH } from '@/lib/classes/classCarry'
 
 const NEXT_KEY_MAP = {
   '1a1s': '1a2s',
@@ -131,23 +132,21 @@ export function replaceWithPreset(data, actions, presetKey) {
   return semId
 }
 
-export async function transitionSemester(oldSemId, nextKey, carry, actions) {
-  const { getState, setPresetUpdatedAt, reassignSemesterData, advanceCourseAvg, deleteSemester, setActiveSemester } = actions
+function finishedGPA(state, semId, choices) {
+  const finished = state.classes.filter(cls => (choices?.[cls.id] ?? FINISH) === FINISH)
+  return selectSemesterGPA(semId, { ...state, classes: finished })
+}
 
-  const data = await fetchPreset(nextKey, setPresetUpdatedAt)
-
-  const stateBefore = getState()
-  const oldSem = stateBefore.semesters.find(s => s.id === oldSemId)
-  const oldGPA = selectSemesterGPA(oldSemId, stateBefore)
-
-  const { start } = assertPresetDates(data, nextKey)
-
-  const previousPresetKey = nextKey === 'summer' ? (oldSem?.presetKey ?? null) : null
-  const newSemId = applyPreset(data, actions, nextKey, previousPresetKey)
+function moveToSemester(oldSemId, start, carry, actions, createSemester) {
+  const { getState, reassignSemesterData, advanceCourseAvg, deleteSemester, setActiveSemester } = actions
+  const before = getState()
+  const oldSem = before.semesters.find(s => s.id === oldSemId)
+  const gpa = finishedGPA(before, oldSemId, carry.classes)
+  const newSemId = createSemester(oldSem)
 
   try {
     reassignSemesterData(oldSemId, newSemId, carry, start)
-    advanceCourseAvg(oldGPA, countsTowardCourseAvg(oldSem?.presetKey))
+    advanceCourseAvg(gpa, countsTowardCourseAvg(oldSem?.presetKey))
     deleteSemester(oldSemId)
     setActiveSemester(newSemId)
   } catch (err) {
@@ -157,6 +156,20 @@ export async function transitionSemester(oldSemId, nextKey, carry, actions) {
   }
 
   return newSemId
+}
+
+export function startPresetSemester(oldSemId, presetKey, data, carry, actions) {
+  const { start } = assertPresetDates(data, presetKey)
+  return moveToSemester(oldSemId, start, carry, actions, oldSem => (
+    applyPreset(data, actions, presetKey, presetKey === 'summer' ? oldSem?.presetKey : null)
+  ))
+}
+
+export function startManualSemester(oldSemId, draft, carry, actions) {
+  const { start, end } = assertPresetDates(draft, draft.name)
+  return moveToSemester(oldSemId, start, carry, actions, () => (
+    actions.addSemester({ name: draft.name, startDate: start, endDate: end })
+  ))
 }
 
 export function updatePreset(semId, data, actions) {

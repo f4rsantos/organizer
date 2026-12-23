@@ -10,6 +10,7 @@ import { ThemeToggle } from '@/components/common/ThemeToggle'
 import { LangToggle } from '@/components/common/LangToggle'
 import { Button } from '@/components/ui/button'
 import { SemesterDatesForm } from './SemesterDatesForm'
+import { NextSemesterActions } from '@/components/semester/NextSemesterActions'
 import { ClassesForm } from './ClassesForm'
 import { GradeConfigForm } from './GradeConfigForm'
 import { GradeScaleSettings } from './GradeScaleSettings'
@@ -81,8 +82,6 @@ export function SettingsTab({ syncStatus }) {
   const grades = useStore(s => s.grades)
   const kanban = useStore(s => s.kanban)
   const workMode = useStore(s => s.settings?.workMode ?? false)
-  const dismissed = useStore(s => s.dismissedNextSemester ?? {})
-  const reopenNextSemester = useStore(s => s.reopenNextSemester)
   const importData = useStore(s => s.importData)
 
   const noneMode = useStore(s => s.settings?.semesterMode === 'none')
@@ -150,9 +149,6 @@ export function SettingsTab({ syncStatus }) {
     e.target.value = ''
   }
 
-  const semesterEnded = semester?.endDate && new Date(semester.endDate) < new Date()
-  const showNextSemesterHint = semesterEnded && semester?.presetKey && dismissed[activeSemesterId]
-
   if (!semesters.length && !noneMode) {
     return (
       <div className="h-full overflow-y-auto">
@@ -207,15 +203,7 @@ export function SettingsTab({ syncStatus }) {
     { id: 'semester', group: t.settingsGroupTerm, label: t.semester, summary: summaries.semester, content: (
       <>
         <SemesterDatesForm semester={semester} />
-        {showNextSemesterHint && (
-          <div className="flex items-center justify-between border-l-2 border-border py-1 pl-3">
-            <span className="text-xs text-muted-foreground">{t.nextSemesterDesc}</span>
-            <Button size="sm" variant="outline" className="ml-3 shrink-0 text-xs"
-              onClick={() => reopenNextSemester(activeSemesterId)}>
-              {t.loadNextSemester}
-            </Button>
-          </div>
-        )}
+        {semester && hasValidDates && !noneMode && <NextSemesterActions t={t} semester={semester} />}
         {!hasValidDates && <p className="text-xs text-muted-foreground">{t.addUnlocks}</p>}
       </>
     ) },

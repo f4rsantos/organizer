@@ -6,6 +6,10 @@ export function computeWeekCount(startDate, endDate) {
   return Math.max(1, differenceInCalendarWeeks(end, start, { weekStartsOn: 1 }) + 1)
 }
 
+export function hasSemesterEnded(semester, now) {
+  return Boolean(semester?.endDate) && format(now, 'yyyy-MM-dd') > semester.endDate
+}
+
 export function computeCurrentWeek(startDate, endDate) {
   const today = new Date()
   const start = parseISO(startDate)

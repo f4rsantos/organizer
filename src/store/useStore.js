@@ -8,7 +8,7 @@ import { sortByOrder } from '@/lib/utils'
 import { foldSemesterIntoAvg } from '@/lib/gradeUtils'
 import { gradeBaselineFor } from '@/lib/weeklyReview/weeklyReview'
 import { selectSemesterGPA } from './selectors'
-import { buildClassIdMap, remapCarriedTasks, remapCarriedEvents } from '@/lib/semesterTransition'
+import { carryClasses, remapCarriedTasks, remapCarriedEvents } from '@/lib/semesterTransition'
 import { cacheCollabUserId } from '@/lib/collab/identity'
 import { mergeAppToggles, mergeSyncedState } from '@/lib/sync/threeWayMerge'
 import { APP_TOGGLES_DEPTH, APP_TOGGLES_KEY, createSyncBase, syncBaseFor } from '@/lib/sync/syncBase'
@@ -442,11 +442,13 @@ export const useStore = create((set, get) => ({
   })),
   setActiveSemester: id => set(s => persist({ ...s, activeSemesterId: id })),
   reassignSemesterData: (oldId, newId, carry, fromDate) => set(s => {
-    const classIdByOldId = buildClassIdMap(s.classes, oldId, newId)
-    const opts = { oldSemesterId: oldId, newSemesterId: newId, fromDate, carry, classIdByOldId }
+    const { classIdByOldId, tasks, ...carried } = carryClasses(s, { oldSemesterId: oldId, newSemesterId: newId, carry })
+    const weekCtx = getWeekContext({ mode: 'semesters', semester: s.semesters.find(sem => sem.id === newId) })
+    const opts = { oldSemesterId: oldId, newSemesterId: newId, fromDate, carry, classIdByOldId, weekCtx }
     return persist({
       ...s,
-      tasks: remapCarriedTasks(s.tasks, opts),
+      ...carried,
+      tasks: remapCarriedTasks(tasks, opts),
       events: remapCarriedEvents(s.events ?? [], opts),
     })
   }),
@@ -1154,10 +1156,6 @@ export const useStore = create((set, get) => ({
       const { focusSecs: _focusSecs, createdAt: _createdAt, day: _day, ...rest } = p
       return rest
     }), () => true),
-  })),
-  reopenNextSemester: semId => set(s => persist({
-    ...s,
-    dismissedNextSemester: Object.fromEntries(Object.entries(s.dismissedNextSemester ?? {}).filter(([k]) => k !== semId)),
   })),
   dismissNextSemester: semId => set(s => persist({
     ...s, dismissedNextSemester: { ...(s.dismissedNextSemester ?? {}), [semId]: true }

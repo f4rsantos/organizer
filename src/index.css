@@ -296,9 +296,12 @@
     *::-webkit-scrollbar-thumb:hover {
         background-color: var(--muted-foreground);
     }
-    [class*="overflow-y-auto"],
-    [class*="overflow-auto"],
     [class*="overflow-x-auto"] {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+    [class*="overflow-y-auto"],
+    [class*="overflow-auto"] {
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
     }

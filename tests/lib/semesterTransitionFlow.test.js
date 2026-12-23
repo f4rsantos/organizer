@@ -11,7 +11,17 @@ vi.mock('@/lib/presetsFirebase', () => ({
 }))
 
 const { useStore } = await import('@/store/useStore')
-const { transitionSemester } = await import('@/lib/presets')
+const { fetchPreset, startManualSemester, startPresetSemester } = await import('@/lib/presets')
+
+const storeActions = () => ({
+  ...useStore.getState(),
+  getState: useStore.getState,
+  getClasses: () => useStore.getState().classes,
+})
+
+async function transitionSemester(oldId, key, carry, actions) {
+  return startPresetSemester(oldId, key, await fetchPreset(key), carry, actions)
+}
 
 describe('transitionSemester end to end', () => {
   beforeEach(() => {
@@ -110,5 +120,31 @@ describe('transitionSemester end to end', () => {
     expect(s.tasks.map(t => t.title)).toEqual(['stay put'])
     expect(s.tasks[0].semesterId).toBe(oldId)
     expect(s.courseAvg).toEqual({ previousAvg: 14, numSemesters: 3 })
+  })
+
+  it('keeps a continued class out of the average until it finishes, then counts it once', () => {
+    const store = useStore.getState()
+    const oldId = store.addSemester({ name: 'S1', startDate: '2026-09-14', endDate: '2027-01-29' })
+    store.addClass({ semesterId: oldId, name: 'Anual', ects: 6 })
+    store.addClass({ semesterId: oldId, name: 'Física', ects: 6 })
+    const [annual, physics] = useStore.getState().classes
+    store.setGradeComponents(oldId, annual.id, [{ id: 'a', name: 'E', weight: 1, grade: 10 }])
+    store.setGradeComponents(oldId, physics.id, [{ id: 'f', name: 'E', weight: 1, grade: 18 }])
+    const carry = choice => ({ kanban: true, tasks: true, events: true, classes: { [annual.id]: choice } })
+
+    const nextId = startManualSemester(oldId, { name: 'S2', startDate: '2027-02-08', endDate: '2027-06-04' }, carry('continue'), storeActions())
+    expect(useStore.getState().courseAvg).toEqual({ previousAvg: 15, numSemesters: 4 })
+    expect(useStore.getState().classes).toEqual([{ ...annual, semesterId: nextId }])
+
+    startManualSemester(nextId, { name: 'S3', startDate: '2027-09-13', endDate: '2028-01-28' }, carry('finish'), storeActions())
+    expect(useStore.getState().courseAvg).toEqual({ previousAvg: 14, numSemesters: 5 })
+    expect(useStore.getState().classes).toEqual([])
+  })
+
+  it('changes nothing when the new semester ends before it starts', () => {
+    const store = useStore.getState()
+    const oldId = store.addSemester({ name: 'S1', startDate: '2026-09-14', endDate: '2027-01-29' })
+    expect(() => startManualSemester(oldId, { name: 'S2', startDate: '2027-06-04', endDate: '2027-02-08' }, {}, storeActions())).toThrow()
+    expect(useStore.getState().semesters.map(s => s.id)).toEqual([oldId])
   })
 })

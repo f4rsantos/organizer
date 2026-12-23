@@ -53,7 +53,7 @@ function PresetGroup({ title, keys, lang, pillProps }) {
   )
 }
 
-export function PresetPicker({ onBack, onLoaded }) {
+export function PresetPicker({ onBack, onLoaded, onPick }) {
   const lang = useStore(s => s.lang ?? 'pt')
   const t = useStrings(lang)
   const addSemester = useStore(s => s.addSemester)
@@ -99,7 +99,7 @@ export function PresetPicker({ onBack, onLoaded }) {
     }
   }
 
-  const pillProps = { available, checked, loading, onSelect: handleSelect }
+  const pillProps = { available, checked, loading, onSelect: onPick ?? handleSelect }
 
   return (
     <div className="flex h-full min-h-full flex-col items-center justify-center overflow-y-auto px-6 py-12">

@@ -51,6 +51,12 @@ describe('lessonTableRows', () => {
 })
 
 describe('groupRowsByWeek', () => {
+  it('gathers every lesson from before the semester into one group', () => {
+    const rows = [{ session: { date: 'x' } }, { session: { date: 'y' } }, { session: { date: 'z' } }]
+    const weeks = { x: 1, y: 0, z: -9 }
+    expect(groupRowsByWeek(rows, date => weeks[date]).map(g => [g.week, g.rows.length])).toEqual([[1, 1], [0, 2]])
+  })
+
   const row = date => ({ session: { date } })
   const weekOf = date => ({ '2026-12-16': 12, '2026-12-14': 12, '2026-12-10': 11, '2026-12-17': 12 })[date] ?? null
 

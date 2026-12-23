@@ -4,12 +4,11 @@ import { ArrowDown, ArrowUp, Check, ListChecks, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Segmented } from '@/components/common/Segmented'
-import { ProgressRing } from '@/components/common/ProgressRing'
 import { useWeekContext } from '@/hooks/useWeekContext'
 import { useStore } from '@/store/useStore'
 import { cn } from '@/lib/utils'
 import { shortDate } from '@/lib/dateLabels'
-import { groupRowsByWeek, lessonTableRows } from '@/lib/classes/lessonTable'
+import { BEFORE_SEMESTER, groupRowsByWeek, lessonTableRows } from '@/lib/classes/lessonTable'
 import { OTHER_LESSON_TYPE } from '@/lib/classes/classEvents'
 import { LessonSheet } from './LessonSheet'
 import { lessonTypeLabel, progressColor, studyTypeLabel } from './labels'
@@ -17,8 +16,6 @@ import { HeaderBell } from '@/components/notifications/ConnectedNotificationBell
 
 const DEFAULT_SORT = { key: 'date', dir: 'desc' }
 const FIXED_COLUMNS = 6
-const ROW_RING_SIZE = 18
-const ROW_RING_STROKE = 3
 
 function percent(pct) {
   return `${Math.round(pct * 100)}%`
@@ -38,6 +35,15 @@ function CompactSelect({ value, onChange, options, className, prefix }) {
   )
 }
 
+function ProgressLine({ pct, color, className, ...props }) {
+  return (
+    <span className={cn('block overflow-hidden rounded-full bg-secondary', className)} {...props}>
+      <span className="block h-full rounded-full transition-[width] duration-(--dur-spring) ease-(--spring)"
+        style={{ width: percent(pct), backgroundColor: color }} />
+    </span>
+  )
+}
+
 function StripTile({ active, onClick, dotColor, label, pct, lineColor }) {
   return (
     <button type="button" aria-pressed={active} onClick={onClick}
@@ -48,9 +54,7 @@ function StripTile({ active, onClick, dotColor, label, pct, lineColor }) {
         <span className="min-w-0 flex-1 truncate">{label}</span>
         <span className="text-xs tabular-nums opacity-70">{percent(pct)}</span>
       </span>
-      <span className="block h-[3px] overflow-hidden rounded-full bg-secondary">
-        <span className="block h-full rounded-full" style={{ width: percent(pct), backgroundColor: lineColor }} />
-      </span>
+      <ProgressLine pct={pct} color={lineColor} className="h-[3px]" />
     </button>
   )
 }
@@ -83,12 +87,10 @@ function StepMark({ checked, label, onToggle }) {
   )
 }
 
-function RowProgress({ progress, steps }) {
+function RowProgress({ progress, color, label }) {
   return (
-    <span className="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
-      <ProgressRing pct={progress} size={ROW_RING_SIZE} strokeWidth={ROW_RING_STROKE} color="var(--primary)" />
-      {Math.round(progress * steps)}/{steps}
-    </span>
+    <ProgressLine pct={progress} color={progressColor(progress, color)} className="h-1.5 w-full min-w-12"
+      role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} />
   )
 }
 
@@ -167,7 +169,7 @@ function LessonTableRow({ t, row, studySteps, lessonTypes, onPatch, onOpen }) {
     <tr className="group border-t border-border/70 transition-colors hover:bg-secondary/60">
       <td className="px-2 py-1.5">
         <CellInput key={`${session.key}:n:${session.number ?? ''}`} value={session.number} placeholder="—"
-          onSave={number => onPatch({ number })} className="w-14 tabular-nums" />
+          onSave={number => onPatch({ number })} className="w-10 tabular-nums" />
       </td>
       <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">
         <DateCell t={t} session={session} onSave={date => onPatch({ date })} />
@@ -185,7 +187,7 @@ function LessonTableRow({ t, row, studySteps, lessonTypes, onPatch, onOpen }) {
       <td className="px-2 py-1.5">
         <span className="flex items-center gap-1">
           <CellInput key={`${session.key}:${session.theme}`} value={session.theme} placeholder={t.classesThemePlaceholder}
-            onSave={theme => onPatch({ theme })} className="min-w-[8rem]" />
+            onSave={theme => onPatch({ theme })} className="min-w-[6.5rem]" />
           <Button variant="ghost" size="icon" onClick={onOpen} title={t.classesLessonDetails} aria-label={t.classesLessonDetails}
             className="h-7 w-7 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100">
             <ListChecks className="h-3.5 w-3.5" />
@@ -193,13 +195,13 @@ function LessonTableRow({ t, row, studySteps, lessonTypes, onPatch, onOpen }) {
         </span>
       </td>
       {studySteps.map(step => (
-        <td key={step.id} className="px-2 py-1.5 text-center">
+        <td key={step.id} className="px-1.5 py-1.5 text-center">
           <StepMark checked={Boolean(session.studied?.[step.id])} label={studyTypeLabel(t, step)}
             onToggle={done => onPatch({ studied: { ...session.studied, [step.id]: done } })} />
         </td>
       ))}
-      <td className="px-3 py-1.5">
-        <RowProgress progress={progress} steps={studySteps.length} />
+      <td className="w-24 px-3 py-1.5">
+        <RowProgress progress={progress} color={cls.color} label={t.classesColProgress} />
       </td>
     </tr>
   )
@@ -234,6 +236,7 @@ export function ClassesTable({ t, summaries, studySteps, lessonTypes, today }) {
     : [{ week: null, rows }]
   const columnCount = FIXED_COLUMNS + studySteps.length
   const weekHeading = week => {
+    if (week === BEFORE_SEMESTER) return t.classesBeforeSemester
     const range = weekCtx.weekDateRange(week)
     return range ? `${t.weekLabel(week)} · ${range.start} – ${range.end}` : t.weekLabel(week)
   }
@@ -264,7 +267,7 @@ export function ClassesTable({ t, summaries, studySteps, lessonTypes, today }) {
               <SortHeader label={t.classesColType} sortKey="type" {...headerProps} />
               <th className="px-3 py-2 text-left font-medium">{t.classesColTheme}</th>
               {studySteps.map(step => (
-                <th key={step.id} className="max-w-[5.5rem] px-2 py-2 text-center font-medium">
+                <th key={step.id} className="max-w-[4.25rem] px-1.5 py-2 text-center font-medium">
                   <span className="block truncate" title={studyTypeLabel(t, step)}>{studyTypeLabel(t, step)}</span>
                 </th>
               ))}
